@@ -167,6 +167,7 @@ aldex_heatmap_plot <- function(table,
         stop("Number of conditions does not match number of samples.")
     }
 
+    .mbm_require("circlize")
     aldex_results <- suppressMessages(ALDEx2::aldex(
         reads                  = table_counts,
         conditions             = conditions,

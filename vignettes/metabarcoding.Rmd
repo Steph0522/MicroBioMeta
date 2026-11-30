@@ -64,12 +64,14 @@ library("MicroBioMeta")
 Let's also load the other packages we'll need:
 
 ```{r data-1, warning=FALSE, message=FALSE}
-library(tidyverse)
+library(dplyr)
+library(tibble)
+library(ggplot2)
 ```
 
-[`tidyverse`](https://tidyverse.org/) is used for all the data wrangling and visualizations.
+[`dplyr`](https://dplyr.tidyverse.org/) and [`tibble`](https://tibble.tidyverse.org/) are used for data wrangling and [`ggplot2`](https://ggplot2.tidyverse.org/) to save figures.
 
-Next, we load the data and reformat it. This dataset was processed in [`QIIME2`](https://qiime2.org/) [@bolyen2019qiime2], so its `.qza` artifacts were originally imported into R with the [`qiime2R`](https://github.com/jbisanz/qiime2R) package [@bisanz2018qiime2r] (MIT License, © 2018 Jordan Bisanz), whose `read_qza()` `MicroBioMeta`'s own taxonomy parser is adapted from. If you have your own `.qza` artifacts, `qiime2R::read_qza()` (`devtools::install_github("jbisanz/qiime2R")`) is the way to bring them into R.
+Next, we load the data and reformat it. This dataset was processed in [`QIIME2`](https://qiime2.org/) [@bolyen2019qiime2], so its `.qza` artifacts were originally imported into R with the [`qiime2R`](https://github.com/jbisanz/qiime2R) package [@bisanz2018qiime2r] (MIT License, © 2018 Jordan Bisanz), whose `parse_taxonomy()` `MicroBioMeta`'s own taxonomy parser is adapted from. If you have your own `.qza` artifacts, `qiime2R::read_qza()` (`devtools::install_github("jbisanz/qiime2R")`) is the way to bring them into R.
 
 For this vignette, that same data is shipped with the package already exported as plain `.txt` files (under `inst/extdata/`), so building it doesn't require `qiime2R` (a GitHub-only package) to be installed:
 

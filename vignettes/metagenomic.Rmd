@@ -35,11 +35,13 @@ The data comes from forest soils along the Iztaccíhuatl-Popocatépetl (PNIP) an
 Raw data, metadata and the original analysis scripts: [github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML](https://github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML)
 
 ## Loading data
-First, let's load `MicroBioMeta` and `tidyverse` (used for data wrangling):
+First, let's load `MicroBioMeta`, plus `dplyr`, `tidyr` and `ggplot2` (used for data wrangling and saving figures):
 
 ```{r load, message=FALSE}
 library("MicroBioMeta")
-library(tidyverse)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
 ```
 
 Each sample was processed separately, so `bracken_species` reports were merged into a single table beforehand (one column per sample, named `kraken_pluspfp_<id_metagenome>_report_bracken_species`) with a **`taxonomy`** column already attached as the last column:

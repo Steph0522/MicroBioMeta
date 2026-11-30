@@ -126,7 +126,7 @@ beta_decay_plot <- function(
     }
 
     requireNamespace("vegan", quietly = TRUE)
-    requireNamespace("geosphere", quietly = TRUE)
+    .mbm_require("geosphere")
 
     sample_col <- colnames(metadata)[1]
     tax_idx <- grep("^taxonomy$", colnames(table), ignore.case = TRUE)

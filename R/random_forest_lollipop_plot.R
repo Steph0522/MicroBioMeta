@@ -28,7 +28,6 @@
 #'   function to make the result reproducible.
 #'
 #' @return A ggplot object.
-#' @importFrom randomForest randomForest importance
 #' @export
 #'
 #' @examples
@@ -80,6 +79,7 @@ random_forest_lollipop_plot <- function(table,
         stop("The variable to predict must contain at least two classes.")
     }
 
+    .mbm_require("randomForest")
     rf_model <- randomForest::randomForest(
         x = otu_filtered,
         y = response,

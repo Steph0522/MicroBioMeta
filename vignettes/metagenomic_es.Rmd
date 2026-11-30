@@ -35,11 +35,13 @@ Los datos provienen de suelos forestales a lo largo de los transectos Iztaccíhu
 Datos crudos, metadatos y los scripts originales del análisis: [github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML](https://github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML)
 
 ## Cargar los datos
-Primero, carguemos `MicroBioMeta` y `tidyverse` (usado para el manejo de datos):
+Primero, carguemos `MicroBioMeta`, además de `dplyr`, `tidyr` y `ggplot2` (para el manejo de datos y guardar figuras):
 
 ```{r load, message=FALSE}
 library("MicroBioMeta")
-library(tidyverse)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
 ```
 
 Cada muestra se procesó por separado, así que los reportes `bracken_species` se combinaron de antemano en una sola tabla (una columna por muestra, llamada `kraken_pluspfp_<id_metagenome>_report_bracken_species`) con una columna **`taxonomy`** ya agregada como última columna:

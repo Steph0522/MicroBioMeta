@@ -119,7 +119,6 @@ beta_ord_plot <- function(table, metadata,
     requireNamespace("vegan")
     requireNamespace("ggplot2")
     requireNamespace("ggrepel")
-    requireNamespace("ALDEx2")
     requireNamespace("dplyr")
     requireNamespace("stringr")
     distance <- tolower(distance)

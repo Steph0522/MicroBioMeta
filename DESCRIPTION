@@ -8,7 +8,9 @@ Authors@R: c(
     person("Nina", "Montoya Ciriaco", , "aninck298@hotmail.com", role = "aut",
            comment = c(ORCID = "0009-0000-3555-0692")),
     person("Karla", "Zarco González", , "estephania_zarcogg@cinvestav.mx", role = "aut",
-           comment = c(ORCID = "0009-0003-3407-9036")))
+           comment = c(ORCID = "0009-0003-3407-9036")),
+    person("Jordan", "Bisanz", role = "cph",
+           comment = "qiime2R::parse_taxonomy(), adapted in the taxonomy parser (MIT License)"))
 Description: The goal of MicroBioMeta is to support beginners in microbiome
     data analysis, whether working with metagenomic or metabarcoding datasets.
     It enables users with limited experience in R to explore, visualize, and
@@ -46,13 +48,7 @@ Imports:
     stats,
     grDevices,
     grid,
-    randomForest,
-    ggvenn,
-    ggVennDiagram,
     ComplexHeatmap,
-    ANCOMBC,
-    circlize,
-    geosphere,
     tools
 Suggests:
     BiocStyle,
@@ -61,10 +57,16 @@ Suggests:
     rmarkdown,
     sessioninfo,
     testthat,
+    withr,
     magick,
     BiocManager,
     networkD3,
-    tidyverse,
+    ANCOMBC,
+    randomForest,
+    ggvenn,
+    ggVennDiagram,
+    circlize,
+    geosphere,
     phyloseq,
     SummarizedExperiment,
     TreeSummarizedExperiment

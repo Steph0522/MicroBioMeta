@@ -419,6 +419,7 @@ abundance_heatmap_plot <- function(table,
 
     pd.legends <- do.call(ComplexHeatmap::packLegend, legend_list)
 
+    .mbm_require("circlize")
     heats <- ComplexHeatmap::Heatmap(
         heatmap,
         # fixed scale: a plain color vector would stretch over the classes present

@@ -26,8 +26,6 @@
 #'   \code{save_table = TRUE}). Default \code{"venn_taxa_sets.txt"}.
 #'
 #' @return A ggplot object.
-#' @importFrom ggvenn ggvenn
-#' @importFrom ggVennDiagram ggVennDiagram
 #' @export
 #' @examples
 #' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
@@ -127,6 +125,7 @@ venn_plot <- function(table, metadata, merge_by,
     }
 
     if (tolower(method) == "ggvenndiagram") {
+        .mbm_require("ggVennDiagram")
         venn_plot <- ggVennDiagram::ggVennDiagram(
             lista,
             label_alpha = 0,
@@ -138,6 +137,7 @@ venn_plot <- function(table, metadata, merge_by,
                 na.value = NA, name = "Count"
             )
     } else if (tolower(method) == "ggvenn") {
+        .mbm_require("ggvenn")
         venn_plot <- ggvenn::ggvenn(lista,
             fill_color = group_colors,
             fill_alpha = 0.5,
