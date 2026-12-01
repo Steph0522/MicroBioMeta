@@ -84,6 +84,7 @@ Their sources and how they were prepared are described in
 - Stephanie Hereira - lead developer.
 - Nina Montoya - co-developer and functions.
 - Karla Zarco - co-developer and functions.
+- Laura Afanador - co-developer and functions. 
 
 ## 🙌 Code of Conduct
 
