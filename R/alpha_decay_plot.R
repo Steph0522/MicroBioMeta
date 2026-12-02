@@ -148,7 +148,13 @@ alpha_decay_plot <- function(
 
     meta_sub <- metadata
     meta_sub[[sample_col]] <- as.character(meta_sub[[sample_col]])
-    meta_sub[[cont_var]] <- suppressWarnings(as.numeric(meta_sub[[cont_var]]))
+    cont_values <- utils::type.convert(meta_sub[[cont_var]], as.is = TRUE)
+    if (!is.numeric(cont_values)) {
+        stop("Column '", cont_var, "' of metadata must be numeric.",
+            call. = FALSE
+        )
+    }
+    meta_sub[[cont_var]] <- cont_values
 
     hills_meta <- dplyr::left_join(hills, meta_sub,
         by = stats::setNames(sample_col, ".sample")

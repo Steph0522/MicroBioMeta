@@ -91,7 +91,6 @@
 #' # hand: group_colors (difference bars, named after the groups),
 #' # effect_colors (negative, zero and positive effect size), pvalue_colors
 #' # (one color per p-value class) and heatmap_colors (median clr values)
-#' \donttest{
 #' aldex_heatmap_plot(
 #'     table = table,
 #'     metadata = metadata,
@@ -107,7 +106,6 @@
 #'     ),
 #'     heatmap_colors = "BuOr"
 #' )
-#' }
 #'
 aldex_heatmap_plot <- function(table,
                                metadata,
@@ -168,6 +166,7 @@ aldex_heatmap_plot <- function(table,
     }
 
     .mbm_require("circlize")
+    # ALDEx2 prints progress messages even with verbose = FALSE
     aldex_results <- suppressMessages(ALDEx2::aldex(
         reads                  = table_counts,
         conditions             = conditions,

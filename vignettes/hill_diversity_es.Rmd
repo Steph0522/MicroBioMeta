@@ -1,7 +1,7 @@
 ---
 title: "Números de Hill: diversidad taxonómica, filogenética y funcional"
 output:
-  rmarkdown::html_vignette:
+  BiocStyle::html_document:
     toc: true
     toc_depth: 3
     fig_caption: true
@@ -26,6 +26,17 @@ knitr::opts_chunk$set(
 ```
 
 `MicroBioMeta` calcula la diversidad y devuelve la figura lista para publicar. Este tutorial explica el marco de los números de Hill y cómo usarlo en las funciones que trabajan con él: `alpha_hill_plot()` y `alpha_diversity_plot()` para diversidad alfa, y `beta_ord_plot()` y `beta_test_table()` para diversidad beta. Los cálculos con árbol o con rasgos vienen de `hilldiv3` [@alberdi2019guide].
+
+## Instalación
+
+Instala `MicroBioMeta` desde Bioconductor con:
+
+```{r install, eval=FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("MicroBioMeta")
+```
 
 ## Por qué números de Hill
 

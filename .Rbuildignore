@@ -8,7 +8,6 @@
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
-^\.claude$
 ^vignettes/articles/installation\.Rmd$
 ^MicroBioMeta\.BiocCheck$
 ^MicroBioMeta_.*\.tar\.gz$

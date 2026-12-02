@@ -132,7 +132,6 @@ aldex_heatmap_plot(
 # hand: group_colors (difference bars, named after the groups),
 # effect_colors (negative, zero and positive effect size), pvalue_colors
 # (one color per p-value class) and heatmap_colors (median clr values)
-\donttest{
 aldex_heatmap_plot(
     table = table,
     metadata = metadata,
@@ -148,6 +147,5 @@ aldex_heatmap_plot(
     ),
     heatmap_colors = "BuOr"
 )
-}
 
 }

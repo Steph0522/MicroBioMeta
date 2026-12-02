@@ -1,7 +1,7 @@
 ---
 title: "Hill numbers: taxonomic, phylogenetic and functional diversity"
 output:
-  rmarkdown::html_vignette:
+  BiocStyle::html_document:
     toc: true
     toc_depth: 3
     fig_caption: true
@@ -26,6 +26,17 @@ knitr::opts_chunk$set(
 ```
 
 `MicroBioMeta` computes diversity and returns the figure ready for publication. This tutorial explains the Hill-number framework and how to use it in the functions that work with it: `alpha_hill_plot()` and `alpha_diversity_plot()` for alpha diversity, and `beta_ord_plot()` and `beta_test_table()` for beta diversity. The calculations with a tree or with traits come from `hilldiv3` [@alberdi2019guide].
+
+## Installation
+
+Install `MicroBioMeta` from Bioconductor with:
+
+```{r install, eval=FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("MicroBioMeta")
+```
 
 ## Why Hill numbers
 

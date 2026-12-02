@@ -2,7 +2,7 @@
 #'
 #' Runs a PERMANOVA (vegan::adonis2()) or a test of homogeneity of dispersions
 #' (vegan::betadisper()) on the distances between samples and returns the
-#' results as a table figure.
+#' results as a data frame or, with \code{output = "plot"}, as a table figure.
 #'
 #' @param table A data frame with taxa in rows and samples in columns.
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
@@ -58,9 +58,15 @@
 #'   The p-values come from permutations; call \code{set.seed()} before the
 #'   function to make the result reproducible.
 #'
-#' @return A ggplot object (\code{ggpubr::ggtexttable()}) with the results
-#'   table; significant p-values are in bold. Use \code{save_table = TRUE}
-#'   to get the results as a tab-delimited file.
+#' @param output Character. What to return: \code{"table"} (default), a data
+#'   frame with the results, or \code{"plot"}, the same results drawn as a
+#'   table figure ready to publish. Case-insensitive.
+#'
+#' @return With \code{output = "table"}, a data frame with one row per term
+#'   (\code{Term}, degrees of freedom, sums of squares, \code{R2},
+#'   \code{F}, p-value), numbers rounded to \code{digits}. With
+#'   \code{output = "plot"}, a ggplot object (\code{ggpubr::ggtexttable()})
+#'   with the same table; significant p-values are in bold.
 #' @export
 #'
 #' @examples
@@ -70,7 +76,7 @@
 #' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
-#' # Example using a data frame
+#' # Example using a data frame: the results as a data frame...
 #' beta_test_table(
 #'     table = table,
 #'     metadata = metadata,
@@ -79,6 +85,18 @@
 #'     test = "permanova",
 #'     permutations = 999,
 #'     strata_var = "Plot"
+#' )
+#'
+#' # ...or as a table figure
+#' beta_test_table(
+#'     table = table,
+#'     metadata = metadata,
+#'     formula_str = "Location*Treatment",
+#'     distance = "bray",
+#'     test = "permanova",
+#'     permutations = 999,
+#'     strata_var = "Plot",
+#'     output = "plot"
 #' )
 #'
 #' # Example using a distance matrix
@@ -117,8 +135,10 @@ beta_test_table <- function(table,
                             diversity = "taxonomic",
                             tree = NULL,
                             traits = NULL,
-                            tau = NULL) {
+                            tau = NULL,
+                            output = c("table", "plot")) {
     test <- match.arg(tolower(test), c("permanova", "betadisper"))
+    output <- match.arg(tolower(output), c("table", "plot"))
     distance <- tolower(distance)
     is_square_dist <- is.matrix(table) && nrow(table) == ncol(table) &&
         isSymmetric(unname(table)) && all(diag(table) == 0)
@@ -230,6 +250,12 @@ beta_test_table <- function(table,
     }
 
     col_p_name <- grep("Pr", names(tabla), ignore.case = TRUE, value = TRUE)
+
+    results <- tabla[, c("Term", setdiff(names(tabla), "Term"))]
+    to_round <- vapply(results, is.numeric, logical(1)) &
+        !names(results) %in% col_p_name
+    results[to_round] <- lapply(results[to_round], round, digits = digits)
+
     tabla <- tabla %>%
         dplyr::mutate(across(where(is.numeric) & !dplyr::any_of(col_p_name), ~ round(., digits))) %>%
         dplyr::mutate(across(dplyr::any_of(col_p_name), ~ .mbm_format_pval(.))) %>%
@@ -242,6 +268,10 @@ beta_test_table <- function(table,
             quote = FALSE, row.names = FALSE
         )
         message("Table saved as: ", table_filename)
+    }
+
+    if (output == "table") {
+        return(results)
     }
 
     tabla_display <- tabla
@@ -276,7 +306,9 @@ beta_test_table <- function(table,
     if (length(col_p) > 0) {
         p_text <- tabla[[col_p]]
         is_below_threshold <- startsWith(p_text, "<")
-        p_values <- suppressWarnings(as.numeric(p_text))
+        is_number <- grepl("[0-9]", p_text) & !is_below_threshold
+        p_values <- rep(NA_real_, length(p_text))
+        p_values[is_number] <- as.numeric(p_text[is_number])
         filas_signif <- which(is_below_threshold | (!is.na(p_values) & p_values < 0.05))
         if (length(filas_signif) > 0) {
             for (fila in filas_signif) {

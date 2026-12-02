@@ -20,7 +20,8 @@ beta_test_table(
   diversity = "taxonomic",
   tree = NULL,
   traits = NULL,
-  tau = NULL
+  tau = NULL,
+  output = c("table", "plot")
 )
 }
 \arguments{
@@ -86,16 +87,22 @@ tab-delimited file. Default \code{FALSE}.}
 distance or more count as different functional groups. \code{NULL} (default)
 uses the mean distance between two reads of the pooled samples (Chao et al.
 2019). Used when \code{diversity = "functional"}.}
+
+\item{output}{Character. What to return: \code{"table"} (default), a data
+frame with the results, or \code{"plot"}, the same results drawn as a
+table figure ready to publish. Case-insensitive.}
 }
 \value{
-A ggplot object (\code{ggpubr::ggtexttable()}) with the results
-table; significant p-values are in bold. Use \code{save_table = TRUE}
-to get the results as a tab-delimited file.
+With \code{output = "table"}, a data frame with one row per term
+(\code{Term}, degrees of freedom, sums of squares, \code{R2},
+\code{F}, p-value), numbers rounded to \code{digits}. With
+\code{output = "plot"}, a ggplot object (\code{ggpubr::ggtexttable()})
+with the same table; significant p-values are in bold.
 }
 \description{
 Runs a PERMANOVA (vegan::adonis2()) or a test of homogeneity of dispersions
 (vegan::betadisper()) on the distances between samples and returns the
-results as a table figure.
+results as a data frame or, with \code{output = "plot"}, as a table figure.
 }
 \details{
 The first column of \code{metadata} must hold the sample IDs;
@@ -111,7 +118,7 @@ table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
-# Example using a data frame
+# Example using a data frame: the results as a data frame...
 beta_test_table(
     table = table,
     metadata = metadata,
@@ -120,6 +127,18 @@ beta_test_table(
     test = "permanova",
     permutations = 999,
     strata_var = "Plot"
+)
+
+# ...or as a table figure
+beta_test_table(
+    table = table,
+    metadata = metadata,
+    formula_str = "Location*Treatment",
+    distance = "bray",
+    test = "permanova",
+    permutations = 999,
+    strata_var = "Plot",
+    output = "plot"
 )
 
 # Example using a distance matrix

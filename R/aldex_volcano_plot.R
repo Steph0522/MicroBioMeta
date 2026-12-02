@@ -149,6 +149,7 @@ aldex_volcano_plot <- function(table,
     }
     other_cond <- setdiff(groups, cond)[1]
 
+    # ALDEx2 prints progress messages even with verbose = FALSE
     aldex_clr <- suppressMessages(ALDEx2::aldex(
         table, conditions,
         mc.samples = mc_samples, denom = "all", verbose = FALSE

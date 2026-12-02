@@ -57,14 +57,14 @@
 #' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
-#' \donttest{
-#' ancombc_plot(
-#'     table = table,
-#'     metadata = metadata,
-#'     group_col = "Location",
-#'     min_prevalence = 0.3,
-#'     p_adjust_method = "BH"
-#' )
+#' if (requireNamespace("ANCOMBC", quietly = TRUE)) {
+#'     ancombc_plot(
+#'         table = table,
+#'         metadata = metadata,
+#'         group_col = "Location",
+#'         min_prevalence = 0.3,
+#'         p_adjust_method = "BH"
+#'     )
 #' }
 ancombc_plot <- function(table,
                          metadata,

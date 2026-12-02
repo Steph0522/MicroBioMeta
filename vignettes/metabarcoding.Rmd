@@ -1,7 +1,7 @@
 ---
 title: "Metabarcoding"
 output:
-  rmarkdown::html_vignette:
+  BiocStyle::html_document:
     toc: true
     toc_depth: 3
     fig_caption: true
@@ -28,16 +28,9 @@ knitr::opts_chunk$set(
 
 ## Installation
 
-`MicroBioMeta` is not on Bioconductor yet. For now, install it from GitHub:
+Install `MicroBioMeta` from Bioconductor with:
 
-```{r install-github, eval=FALSE}
-# install.packages("remotes")
-remotes::install_github("Steph0522/MicroBioMeta")
-```
-
-Once it is accepted in Bioconductor, it will be installed with:
-
-```{r install-bioc, eval=FALSE}
+```{r install, eval=FALSE}
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
@@ -622,7 +615,7 @@ The `permutations` parameter determines the number of permutations used to estim
 
 `distance` matches the ordination of each dataset above (`compositional` for bacteria, `aitchison` for microbial eukaryotes), so the significance test evaluates the same notion of dissimilarity shown in the plot.
 
-The result is a table figure (a ggplot), so it can be combined with other plots (e.g. `cowplot::plot_grid()`) or saved with `ggplot2::ggsave()`. Use `save_table = TRUE` to also get the results as a text file.
+By default the result is a data frame with the numbers of the test (first example). With `output = "plot"` (second example) the same results come as a table figure (a ggplot), ready to combine with other plots (e.g. `cowplot::plot_grid()`) or to save with `ggplot2::ggsave()`.
 
 ```{r permanova-1, fig.width=8, fig.height=4}
 set.seed(123)
@@ -645,7 +638,8 @@ beta_test_table(
     formula_str = "Type_of_soil*Treatment",
     distance = "aitchison",
     test = "permanova",
-    permutations = 999
+    permutations = 999,
+    output = "plot"
 )
 ```
 

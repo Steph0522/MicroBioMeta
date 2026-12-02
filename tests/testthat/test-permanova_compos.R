@@ -1,4 +1,4 @@
-test_that("beta_test_table runs a compositional PERMANOVA and returns a table figure", {
+test_that("beta_test_table runs a compositional PERMANOVA and draws a table figure", {
     toy <- make_toy_community()
 
     set.seed(1)
@@ -7,11 +7,32 @@ test_that("beta_test_table runs a compositional PERMANOVA and returns a table fi
         formula_str = "Group",
         distance = "compositional",
         test = "permanova",
-        permutations = 99
+        permutations = 99,
+        output = "plot"
     )
 
     expect_s3_class(res, "ggplot")
     expect_no_error(print(res))
+})
+
+test_that("beta_test_table returns a data frame with the results by default", {
+    toy <- make_toy_community()
+    d <- vegan::vegdist(t(toy$table[, toy$metadata$SampleID]), method = "bray")
+
+    set.seed(1)
+    res <- beta_test_table(d, toy$metadata,
+        formula_str = "Group", permutations = 99
+    )
+    set.seed(1)
+    ref <- vegan::adonis2(d ~ Group, data = toy$metadata,
+        permutations = 99, by = "terms"
+    )
+
+    expect_s3_class(res, "data.frame")
+    expect_identical(names(res)[1], "Term")
+    expect_true(is.numeric(res$R2))
+    expect_equal(res$R2[res$Term == "Group"], round(ref$R2[1], 3))
+    expect_equal(res[["Pr(>F)"]][res$Term == "Group"], ref[["Pr(>F)"]][1])
 })
 
 test_that("beta_test_table saves a PERMANOVA table with the tested term, R2 and p-value", {
@@ -48,7 +69,8 @@ test_that("beta_test_table also accepts a plain ecological distance (bray)", {
         formula_str = "Group",
         distance = "bray",
         test = "permanova",
-        permutations = 99
+        permutations = 99,
+        output = "plot"
     )
 
     expect_s3_class(res, "ggplot")

@@ -97,7 +97,6 @@
 #'     name_legend_condition2 = "Treatment",
 #'     name_legend_condition3 = "Plot"
 #' )
-#' \donttest{
 #' heat <- abundance_heatmap_plot(
 #'     table = table,
 #'     metadata = metadata,
@@ -117,7 +116,6 @@
 #'     draw = FALSE
 #' )
 #' heat # printing the returned object draws the heatmap
-#' }
 abundance_heatmap_plot <- function(table,
                                    metadata = NULL,
                                    condition1 = NULL,

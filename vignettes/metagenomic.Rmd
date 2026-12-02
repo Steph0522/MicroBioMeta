@@ -1,7 +1,7 @@
 ---
 title: "Metagenomic"
 output:
-  rmarkdown::html_vignette:
+  BiocStyle::html_document:
     toc: true
     toc_depth: 3
     fig_caption: true
@@ -33,6 +33,17 @@ The data comes from forest soils along the Iztaccíhuatl-Popocatépetl (PNIP) an
 [Hereira-Pacheco, S. E. et al. (2025). Metagenomic analysis of fungal assemblages at a regional scale in high-altitude temperate forest soils: alternative methods to determine diversity, composition and environmental drivers. *PeerJ*, 13, e18323.](https://peerj.com/articles/18323/)
 
 Raw data, metadata and the original analysis scripts: [github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML](https://github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML)
+
+## Installation
+
+Install `MicroBioMeta` from Bioconductor with:
+
+```{r install, eval=FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("MicroBioMeta")
+```
 
 ## Loading data
 First, let's load `MicroBioMeta`, plus `dplyr`, `tidyr` and `ggplot2` (used for data wrangling and saving figures):
@@ -252,7 +263,8 @@ beta_test_table(
     formula_str = "Polygon*Site",
     distance = "bray",
     test = "permanova",
-    permutations = 999
+    permutations = 999,
+    output = "plot"
 )
 ```
 
