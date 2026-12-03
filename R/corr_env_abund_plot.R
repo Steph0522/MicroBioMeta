@@ -4,7 +4,8 @@
 #' it with environmental variables, and shows the correlations as a heatmap
 #' (tile) or a bubble plot (circle).
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -57,6 +58,7 @@
 #'   \code{save_table = TRUE}). Default \code{"corr.txt"}.
 #'
 #' @return A ggplot object.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -95,7 +97,13 @@ corr_env_abund_plot <- function(table,
                                 p_adjust_method = "BH",
                                 x_label_angle = 45,
                                 save_table = FALSE,
-                                table_filename = "corr.txt") {
+                                table_filename = "corr.txt",
+                                assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     geom <- match.arg(tolower(geom), c("tile", "circle"))
 
     taxonomy_db <- .mbm_taxonomy_db(taxonomy_db)

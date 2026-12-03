@@ -3,7 +3,8 @@
 #' Creates a heatmap (with ComplexHeatmap) of the relative abundance of the
 #' most abundant features (ASVs, OTUs or taxa).
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata. Its first column
 #'   must hold the sample IDs (the column names of `table`). Optional: if
@@ -76,6 +77,7 @@
 #'   \code{top_n} most abundant features. Printing it (e.g. typing its name)
 #'   draws the heatmap; it can also be combined with other plots (e.g.
 #'   \code{cowplot::plot_grid()}, \code{patchwork::wrap_elements()}).
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -138,7 +140,13 @@ abundance_heatmap_plot <- function(table,
                                    feature_prefix = "",
                                    max_label_length = 35,
                                    composite_names = TRUE,
-                                   draw = TRUE) {
+                                   draw = TRUE,
+                                   assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     .mbm_check_table(table)
     tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")

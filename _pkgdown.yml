@@ -25,6 +25,10 @@ navbar:
         href: articles/metagenomic.html
       - text: Hill numbers
         href: articles/hill_diversity.html
+      - text: TreeSummarizedExperiment
+        href: articles/tse.html
+      - text: Comparison with phyloseq and microbiome
+        href: articles/comparison.html
       - text: -------
       - text: Español
       - text: Amplicón
@@ -33,6 +37,10 @@ navbar:
         href: articles/metagenomic_es.html
       - text: Números de Hill
         href: articles/hill_diversity_es.html
+      - text: TreeSummarizedExperiment
+        href: articles/tse_es.html
+      - text: Comparación con phyloseq y microbiome
+        href: articles/comparison_es.html
     installation:
       text: Installation
       href: articles/installation.html

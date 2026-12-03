@@ -15,7 +15,8 @@
 #' \code{condition2_col} keeps only pairs from the same level (e.g. the same
 #' treatment) and facets by it, so the comparison is not confounded by it.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -73,6 +74,7 @@
 #'   \code{save_table = TRUE}). Default \code{"betadiv_turnover.txt"}.
 #'
 #' @return A ggplot object.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -117,7 +119,13 @@ beta_turnover_plot <- function(table,
                                stat = NULL,
                                p_adjust_method = "holm",
                                save_table = FALSE,
-                               table_filename = "betadiv_turnover.txt") {
+                               table_filename = "betadiv_turnover.txt",
+                               assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     colnames(metadata)[1] <- "OTUID"
 
     tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)

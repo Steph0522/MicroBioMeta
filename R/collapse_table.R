@@ -6,7 +6,8 @@
 #' also summed when they share the same taxonomy. Optionally
 #' converts the counts to relative abundance and saves the collapsed table.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' All the other columns are taken as samples, in the order of the table.
 #' @param level Character. Taxonomic level: \code{"kingdom"}, \code{"phylum"},
@@ -20,7 +21,13 @@
 #'   \code{save_table = TRUE}). Default \code{"collapsed_table.txt"}.
 #' @return A list with two elements: \code{collapsed_table} (wide format,
 #'   one row per collapsed taxon) and \code{long_format} (the same data
-#'   pivoted to one row per taxon/sample combination).
+#'   pivoted to one row per taxon/sample combination). If \code{table} is a
+#'   \code{(Tree)SummarizedExperiment}, an object of the same class instead,
+#'   with the collapsed counts (assay \code{assay.type}, or
+#'   \code{"relabundance"} if \code{rel_abun = TRUE}), the ranks and the
+#'   taxonomy string in \code{rowData} and the \code{colData} of the input
+#'   (the tree is dropped).
+#' @inheritParams from_tse
 #' @export
 #' @examples
 #' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
@@ -36,7 +43,13 @@ collapse_table <- function(table,
                            level = "genus",
                            rel_abun = FALSE,
                            save_table = FALSE,
-                           table_filename = "collapsed_table.txt") {
+                           table_filename = "collapsed_table.txt",
+                           assay.type = "counts") {
+    input_se <- NULL
+    if (methods::is(table, "SummarizedExperiment")) {
+        input_se <- table
+        table <- from_tse(table, assay.type)$table
+    }
     if (is.data.frame(level)) {
         stop("collapse_table() no longer takes `metadata`: call it as ",
             "collapse_table(table, level = ...).",
@@ -123,6 +136,11 @@ collapse_table <- function(table,
             col.names = NA
         )
         message("Table saved as: ", table_filename)
+    }
+
+    if (!is.null(input_se)) {
+        assay_out <- if (rel_abun) "relabundance" else assay.type
+        return(.mbm_as_se(table_final, input_se, assay_out))
     }
 
     return(list(

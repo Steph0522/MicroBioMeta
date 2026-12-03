@@ -24,11 +24,13 @@ beta_dissimilarity_plot(
   strip_text_color = "black",
   aspect_ratio = NULL,
   save_table = FALSE,
-  table_filename = "betadiv_table.txt"
+  table_filename = "betadiv_table.txt",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata.
@@ -100,6 +102,10 @@ a tab-delimited file. Default \code{FALSE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"betadiv_table.txt"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object.

@@ -5,7 +5,8 @@
 #' elevation, pH). It reports the Spearman rank correlation coefficient (rho, or Pearson r),
 #' its p-value, and optionally the linear regression \eqn{R^2} and slope.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -58,6 +59,7 @@
 #'   set by \code{panel_label_case} or \code{panel_labels}. It can still be
 #'   modified: \code{p & theme(...)} changes every panel, \code{p[[2]] +
 #'   labs(...)} a single one.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -111,8 +113,14 @@ alpha_decay_plot <- function(
   panel_label_case = "upper",
   panel_labels = NULL,
   panel_label_bold = TRUE,
-  strip_text_bold = FALSE
+  strip_text_bold = FALSE,
+  assay.type = "counts"
 ) {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     method <- match.arg(method, c("spearman", "pearson"))
 
     if (!cont_var %in% colnames(metadata)) {

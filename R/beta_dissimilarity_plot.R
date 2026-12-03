@@ -4,7 +4,8 @@
 #' turnover or nestedness) and plots it as box plots, one box per pair of
 #' groups.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -59,6 +60,7 @@
 #'   \code{save_table = TRUE}). Default \code{"betadiv_table.txt"}.
 #'
 #' @return A ggplot object.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -97,8 +99,14 @@ beta_dissimilarity_plot <- function(
   strip_text_color = "black",
   aspect_ratio = NULL,
   save_table = FALSE,
-  table_filename = "betadiv_table.txt"
+  table_filename = "betadiv_table.txt",
+  assay.type = "counts"
 ) {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
     if (length(tax_col) == 1) table <- table[, -tax_col]
 

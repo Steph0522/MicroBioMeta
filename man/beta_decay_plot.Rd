@@ -22,11 +22,13 @@ beta_decay_plot(
   annotation_size = 3.5,
   x_axis_title = "Spatial distance (km)",
   y_axis_title = NULL,
-  title = NULL
+  title = NULL,
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata. Its first column
@@ -85,6 +87,10 @@ distance (km)"}.}
 (default), it is built automatically.}
 
 \item{title}{Character. Plot title. \code{NULL} (default) shows no title.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object.

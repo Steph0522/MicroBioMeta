@@ -14,11 +14,13 @@ venn_plot(
   method = "ggvenn",
   group_colors = NULL,
   save_table = FALSE,
-  table_filename = "venn_taxa_sets.txt"
+  table_filename = "venn_taxa_sets.txt",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata. Its first column
@@ -48,6 +50,10 @@ colorblind-friendly Okabe-Ito palette is used.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"venn_taxa_sets.txt"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object.

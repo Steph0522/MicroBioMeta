@@ -30,9 +30,11 @@
 #'   \item `vignette("metabarcoding", package = "MicroBioMeta")`
 #'   \item `vignette("metagenomic", package = "MicroBioMeta")`
 #'   \item `vignette("hill_diversity", package = "MicroBioMeta")`
+#'   \item `vignette("tse", package = "MicroBioMeta")`
+#'   \item `vignette("comparison", package = "MicroBioMeta")`
 #' }
 #' Spanish versions: `metabarcoding_es`, `metagenomic_es`,
-#' `hill_diversity_es`.
+#' `hill_diversity_es`, `tse_es`, `comparison_es`.
 #'
 #' @keywords internal
 "_PACKAGE"

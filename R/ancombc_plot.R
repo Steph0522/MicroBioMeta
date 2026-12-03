@@ -3,7 +3,8 @@
 #' Runs ANCOMBC2 on a table and metadata, then visualizes differentially
 #' abundant taxa.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -48,6 +49,7 @@
 #'   \code{save_table = TRUE}). Default \code{"ancombc_results.txt"}.
 #' @return A ggplot object: a bar plot (2 groups) or a heatmap (3 or more
 #'   groups).
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -80,7 +82,13 @@ ancombc_plot <- function(table,
                          y_axis_title = NULL,
                          bar_colors = c("#56B4E9", "#E69F00"),
                          save_table = FALSE,
-                         table_filename = "ancombc_results.txt") {
+                         table_filename = "ancombc_results.txt",
+                         assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     if (length(bar_colors) < 2) {
         stop("`bar_colors` must have at least 2 colors.")
     }

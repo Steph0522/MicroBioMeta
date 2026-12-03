@@ -1,0 +1,184 @@
+---
+title: "Using MicroBioMeta with TreeSummarizedExperiment"
+output:
+  BiocStyle::html_document:
+    toc: true
+    toc_depth: 2
+    fig_caption: true
+vignette: >
+  %\VignetteIndexEntry{Using MicroBioMeta with TreeSummarizedExperiment}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+    fig.align = "center",
+    fig.retina = 1,
+    out.width = "100%",
+    fig.width = 9,
+    fig.height = 5,
+    dpi = 72,
+    warning = FALSE,
+    message = FALSE
+)
+```
+
+MicroBioMeta is built around plain tables: the feature table and the metadata
+that QIIME 2, Kraken2 or any other pipeline exports, read with `read.delim()`.
+That is the route of the other vignettes, and the one we recommend to
+newcomers to R.
+
+If your data are already in a `TreeSummarizedExperiment` (TSE), the
+Bioconductor container used by `mia` and related packages, you do not need to
+convert anything: every MicroBioMeta function takes the TSE directly as its
+first argument. This vignette shows how.
+
+## Installation
+
+```{r install, eval=FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("MicroBioMeta")
+```
+
+## What MicroBioMeta takes from a TSE
+
+| Piece | Taken from | Plain-table equivalent |
+|---|---|---|
+| Counts | `assay(tse, assay.type)` (default `"counts"`) | `table` |
+| Taxonomy | `rowData(tse)`: a `taxonomy` column or one column per rank (Kingdom, Phylum, ..., Species) | last column `taxonomy` of `table` |
+| Sample metadata | `colData(tse)` | `metadata` |
+| Tree | `rowTree(tse)` | `tree` |
+
+If you also give `metadata` or `tree`, they are used instead of the ones in
+the object.
+
+## Building a TSE from the example data
+
+We use the 18S example (microbial eukaryotes, mostly fungi) and its tree. If
+you work with `mia`, you would usually get this object directly from its
+import functions.
+
+```{r build}
+library(MicroBioMeta)
+library(TreeSummarizedExperiment)
+
+table_fungi <- read.delim(
+    system.file("extdata", "table_fungi.txt", package = "MicroBioMeta"),
+    row.names = 1, check.names = FALSE
+)
+taxonomy_fungi <- read.delim(
+    system.file("extdata", "taxonomy_fungi.txt", package = "MicroBioMeta"),
+    check.names = FALSE
+)
+metadata_fungi <- read.delim(
+    system.file("extdata", "metadata_fungi.txt", package = "MicroBioMeta"),
+    check.names = FALSE
+)
+tree_fungi <- ape::read.tree(
+    system.file("extdata", "tree_fungi.nwk", package = "MicroBioMeta")
+)
+
+# samples with counts; taxa in the tree (three Unassigned ASVs were removed)
+metadata_fungi <- metadata_fungi[metadata_fungi$SAMPLEID %in% colnames(table_fungi), ]
+taxa <- intersect(rownames(table_fungi), tree_fungi$tip.label)
+counts <- as.matrix(table_fungi[taxa, metadata_fungi$SAMPLEID])
+
+tse <- TreeSummarizedExperiment(
+    assays = list(counts = counts),
+    rowData = data.frame(
+        taxonomy = taxonomy_fungi$Taxon[match(taxa, taxonomy_fungi$Feature.ID)],
+        row.names = taxa
+    ),
+    colData = data.frame(metadata_fungi, row.names = metadata_fungi$SAMPLEID),
+    rowTree = tree_fungi
+)
+tse
+```
+
+## Plots and tests from the TSE
+
+The calls are the same as with tables, without `metadata` and `tree`:
+
+```{r alpha, fig.height=8}
+alpha_hill_plot(
+    tse,
+    x_col = "Type_of_soil",
+    fill_col = "Type_of_soil",
+    facet_by = "Treatment",
+    x_axis_title = "Type of soil",
+    show_legend = FALSE,
+    stat = "kruskal.test",
+    diversity = "phylogenetic"
+)
+```
+
+```{r permanova}
+beta_test_table(
+    tse,
+    formula_str = "Type_of_soil * Treatment",
+    distance = "U",
+    q = 1,
+    diversity = "phylogenetic"
+)
+```
+
+```{r bar, fig.height=6}
+abundance_bar_plot(
+    tse,
+    x_col = "Treatment",
+    facet_by = "Type_of_soil",
+    add_remained = TRUE,
+    label = "Genera",
+    x_label_angle = 45
+)
+```
+
+## Functions that return a TSE
+
+`collapse_table()` and `merge_feature_taxonomy()` return an object of the same
+class they receive. With a TSE, `collapse_table()` gives the agglomerated
+counts, with the ranks and the taxonomy string in `rowData` and the same
+`colData`:
+
+```{r collapse}
+tse_genus <- collapse_table(tse, level = "genus")
+tse_genus
+genera <- rowData(tse_genus)
+head(genera[!is.na(genera$Genus), c("Phylum", "Family", "Genus")])
+```
+
+With `rel_abun = TRUE` the assay is called `"relabundance"`. Pass
+`assay.type = "relabundance"` to use it in other functions.
+
+`merge_feature_taxonomy()` adds a taxonomy table to a TSE that has only
+counts, matching the features by ID:
+
+```{r merge}
+tse_counts <- TreeSummarizedExperiment(assays = list(counts = counts))
+taxonomy_table <- data.frame(
+    taxonomy = taxonomy_fungi$Taxon,
+    row.names = taxonomy_fungi$Feature.ID
+)
+tse_merged <- suppressWarnings(merge_feature_taxonomy(tse_counts, taxonomy_table))
+head(rowData(tse_merged))
+```
+
+## From the TSE to plain tables
+
+`from_tse()` returns the two data frames that the other vignettes use, in case
+you want to inspect or edit them:
+
+```{r from-tse}
+mbm <- from_tse(tse)
+mbm$table[1:3, c(1:3, ncol(mbm$table))]
+head(mbm$metadata[, 1:4], 3)
+```
+
+## Session information
+
+```{r session}
+sessionInfo()
+```

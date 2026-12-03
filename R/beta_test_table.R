@@ -4,7 +4,8 @@
 #' (vegan::betadisper()) on the distances between samples and returns the
 #' results as a data frame or, with \code{output = "plot"}, as a table figure.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -67,6 +68,7 @@
 #'   \code{F}, p-value), numbers rounded to \code{digits}. With
 #'   \code{output = "plot"}, a ggplot object (\code{ggpubr::ggtexttable()})
 #'   with the same table; significant p-values are in bold.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -136,7 +138,14 @@ beta_test_table <- function(table,
                             tree = NULL,
                             traits = NULL,
                             tau = NULL,
-                            output = c("table", "plot")) {
+                            output = c("table", "plot"),
+                            assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, tree, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+        tree <- x$tree
+    }
     test <- match.arg(tolower(test), c("permanova", "betadisper"))
     output <- match.arg(tolower(output), c("table", "plot"))
     distance <- tolower(distance)

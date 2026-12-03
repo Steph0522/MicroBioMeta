@@ -5,7 +5,8 @@
 #' from the sample coordinates in metadata, and tests their relationship with a
 #' Mantel test.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata. Its first column
 #'   must hold the sample IDs (the column names of `table`). It must also have
@@ -49,6 +50,7 @@
 #' @param title Character. Plot title. \code{NULL} (default) shows no title.
 #'
 #' @return A ggplot object.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -110,8 +112,14 @@ beta_decay_plot <- function(
   annotation_size = 3.5,
   x_axis_title = "Spatial distance (km)",
   y_axis_title = NULL,
-  title = NULL
+  title = NULL,
+  assay.type = "counts"
 ) {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     method <- match.arg(tolower(method), c("spearman", "pearson"))
     distance <- tolower(distance)
 

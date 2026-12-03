@@ -35,7 +35,7 @@
     )
     if (n <= 2) return(safe[seq_len(n)])
     if (n <= 12) return(c(safe[seq_len(n - 1)], "#888888"))
-    grDevices::colorRampPalette(safe[1:11])(n)
+    grDevices::colorRampPalette(safe[seq_len(11)])(n)
 }
 
 # CARTO "Earth" (brown to teal); best for two groups or ordered groups

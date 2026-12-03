@@ -1,6 +1,6 @@
 Package: MicroBioMeta
 Title: Analysis and Visualization of Microbiome Diversity, Composition, and Differential Abundance
-Version: 0.99.2
+Version: 0.99.3
 Date: 2026-10-12
 Authors@R: c(
     person("Stephanie", "Hereira Pacheco", , "shereirap@gmail.com", role = c("aut", "cre"),
@@ -49,7 +49,10 @@ Imports:
     grDevices,
     grid,
     ComplexHeatmap,
-    tools
+    tools,
+    SummarizedExperiment,
+    TreeSummarizedExperiment,
+    S4Vectors
 Suggests:
     BiocStyle,
     knitr,
@@ -68,8 +71,7 @@ Suggests:
     circlize,
     geosphere,
     phyloseq,
-    SummarizedExperiment,
-    TreeSummarizedExperiment
+    microbiome
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0

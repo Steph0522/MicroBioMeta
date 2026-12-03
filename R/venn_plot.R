@@ -3,7 +3,8 @@
 #' Creates a Venn diagram of the taxa shared between groups of samples, with
 #' ggvenn or ggVennDiagram.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata. Its first column
 #'   must hold the sample IDs (the column names of `table`).
@@ -26,6 +27,7 @@
 #'   \code{save_table = TRUE}). Default \code{"venn_taxa_sets.txt"}.
 #'
 #' @return A ggplot object.
+#' @inheritParams from_tse
 #' @export
 #' @examples
 #' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
@@ -62,7 +64,13 @@ venn_plot <- function(table, metadata, merge_by,
                       title = NULL, method = "ggvenn",
                       group_colors = NULL,
                       save_table = FALSE,
-                      table_filename = "venn_taxa_sets.txt") {
+                      table_filename = "venn_taxa_sets.txt",
+                      assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     table <- as.data.frame(table)
     metadata <- as.data.frame(metadata)
 

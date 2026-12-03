@@ -1,0 +1,192 @@
+---
+title: "MicroBioMeta, phyloseq y microbiome: una comparación breve"
+output:
+  BiocStyle::html_document:
+    toc: true
+    toc_depth: 2
+    fig_caption: true
+vignette: >
+  %\VignetteIndexEntry{MicroBioMeta, phyloseq y microbiome: una comparación breve}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+has_pkgs <- requireNamespace("phyloseq", quietly = TRUE) &&
+    requireNamespace("microbiome", quietly = TRUE)
+knitr::opts_chunk$set(
+    eval = has_pkgs,
+    fig.align = "center",
+    fig.retina = 1,
+    out.width = "100%",
+    fig.width = 9,
+    fig.height = 5,
+    dpi = 72,
+    warning = FALSE,
+    message = FALSE
+)
+```
+
+Esta viñeta hace las mismas dos figuras, una gráfica de barras de composición
+y una de diversidad alfa, con MicroBioMeta, `phyloseq` y `microbiome`. No es un
+benchmark: muestra en qué cambia el flujo de trabajo. `phyloseq` y
+`microbiome` se basan en un objeto `phyloseq` que el usuario arma y transforma
+paso a paso;
+MicroBioMeta se enfoca en obtener una figura terminada, con su estadística, en
+una sola llamada.
+
+## Instalación
+
+```{r install, eval=FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install(c("MicroBioMeta", "phyloseq", "microbiome"))
+```
+
+## Datos
+
+Usamos el ejemplo de 18S del paquete (eucariontes microbianos, sobre todo
+hongos).
+
+```{r data}
+library(MicroBioMeta)
+library(phyloseq)
+library(microbiome)
+library(ggplot2)
+
+table_fungi <- read.delim(
+    system.file("extdata", "table_fungi.txt", package = "MicroBioMeta"),
+    row.names = 1, check.names = FALSE
+)
+taxonomy_fungi <- read.delim(
+    system.file("extdata", "taxonomy_fungi.txt", package = "MicroBioMeta"),
+    check.names = FALSE
+)
+metadata_fungi <- read.delim(
+    system.file("extdata", "metadata_fungi.txt", package = "MicroBioMeta"),
+    check.names = FALSE
+)
+metadata_fungi <- metadata_fungi[metadata_fungi$SAMPLEID %in% colnames(table_fungi), ]
+table_fungi <- table_fungi[, metadata_fungi$SAMPLEID]
+```
+
+MicroBioMeta solo necesita agregar la taxonomía a la tabla:
+
+```{r mbm-input}
+table_fung <- merge_feature_taxonomy(table = table_fungi, taxonomy = taxonomy_fungi)
+```
+
+`phyloseq` y `microbiome` necesitan un objeto `phyloseq`, con la taxonomía
+separada en una columna por rango:
+
+```{r ps-input}
+ranks <- c("Domain", "Phylum", "Class", "Order", "Family", "Genus", "Species")
+tax <- strsplit(sub("^Unassigned$", "", taxonomy_fungi$Taxon), "; ?")
+tax <- t(vapply(tax, function(x) {
+    x <- sub("^[a-z]__", "", x)
+    c(x, rep(NA, 7))[seq_len(7)]
+}, character(7)))
+dimnames(tax) <- list(taxonomy_fungi$Feature.ID, ranks)
+
+ps <- phyloseq(
+    otu_table(as.matrix(table_fungi), taxa_are_rows = TRUE),
+    tax_table(tax),
+    sample_data(data.frame(metadata_fungi, row.names = metadata_fungi$SAMPLEID))
+)
+```
+
+## Gráfica de barras de composición
+
+**MicroBioMeta**: abundancia relativa por filo, promediada por tipo de suelo y
+separada por tratamiento.
+
+```{r bar-mbm}
+abundance_bar_plot(
+    table = table_fung,
+    metadata = metadata_fungi,
+    level = "phylum",
+    top_n = 10,
+    x_col = "Type_of_soil",
+    facet_by = "Treatment",
+    add_remained = TRUE,
+    label = "Filo",
+    x_label_angle = 45
+)
+```
+
+**phyloseq**: aglomerar, transformar y graficar cada muestra; agrupar y
+promediar requiere pasos extra.
+
+```{r bar-ps}
+ps_phylum <- tax_glom(ps, "Phylum")
+ps_phylum <- transform_sample_counts(ps_phylum, function(x) 100 * x / sum(x))
+plot_bar(ps_phylum, fill = "Phylum") +
+    facet_wrap(~Type_of_soil, scales = "free_x") +
+    theme(axis.text.x = element_blank())
+```
+
+**microbiome**: agrupar los filos raros y promediar por grupo.
+
+```{r bar-microbiome}
+ps_rel <- aggregate_rare(ps, level = "Phylum", detection = 1 / 100, prevalence = 10 / 100)
+ps_rel <- microbiome::transform(ps_rel, "compositional")
+plot_composition(ps_rel, average_by = "Type_of_soil")
+```
+
+## Diversidad alfa
+
+**MicroBioMeta**: números de Hill de orden 0, 1 y 2 por tipo de suelo,
+separados por tratamiento, con una prueba de Kruskal-Wallis en cada panel.
+
+```{r alpha-mbm, fig.width=11, fig.height=8}
+alpha_hill_plot(
+    table = table_fung,
+    metadata = metadata_fungi,
+    x_col = "Type_of_soil",
+    fill_col = "Type_of_soil",
+    facet_by = "Treatment",
+    show_legend = FALSE,
+    stat = "kruskal.test"
+)
+```
+
+**phyloseq**: índices clásicos por grupo; las pruebas se hacen aparte.
+
+```{r alpha-ps}
+plot_richness(ps, x = "Type_of_soil", measures = c("Observed", "Shannon")) +
+    geom_boxplot()
+```
+
+**microbiome**: una tabla de índices que hay que unir a la metadata y graficar
+por separado.
+
+```{r alpha-microbiome}
+div <- microbiome::alpha(ps, index = c("observed", "diversity_shannon"))
+div$Type_of_soil <- meta(ps)$Type_of_soil
+ggplot(div, aes(Type_of_soil, diversity_shannon)) +
+    geom_boxplot()
+kruskal.test(diversity_shannon ~ Type_of_soil, data = div)
+```
+
+## Qué agrega MicroBioMeta
+
+- **Entra con tablas simples.** Empieza de las tablas que exportan QIIME 2 o
+  Kraken2; no hay que construir un objeto antes (también acepta un
+  `TreeSummarizedExperiment`, ver la viñeta de TSE).
+- **Una llamada por figura.** Agrupar, promediar, separar en paneles, los
+  colores y la prueba estadística son argumentos de la misma función.
+- **Números de Hill.** Diversidad alfa y beta como números efectivos,
+  taxonómicos, filogenéticos o funcionales, con la misma llamada.
+- **Composicional por defecto.** La diversidad beta usa la distancia de
+  Aitchison (CLR) a menos que se elija otra.
+
+Los paquetes también se pueden usar juntos: `from_phyloseq()` convierte un
+objeto `phyloseq` en tablas de MicroBioMeta, así que los datos que ya están en
+`phyloseq` entran directo a cualquier función de MicroBioMeta.
+
+## Información de la sesión
+
+```{r session, eval=TRUE}
+sessionInfo()
+```

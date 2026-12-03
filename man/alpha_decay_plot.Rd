@@ -27,11 +27,13 @@ alpha_decay_plot(
   panel_label_case = "upper",
   panel_labels = NULL,
   panel_label_bold = TRUE,
-  strip_text_bold = FALSE
+  strip_text_bold = FALSE,
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata.
@@ -101,6 +103,10 @@ panel tags.}
 
 \item{strip_text_bold}{Logical. If \code{TRUE}, the facet strip labels are
 bold. Default \code{FALSE}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A \code{patchwork} object with the three q0/q1/q2 panels, tagged as

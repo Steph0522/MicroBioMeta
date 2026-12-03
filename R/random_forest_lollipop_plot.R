@@ -4,7 +4,8 @@
 #' the abundances, and plots the most important features as a lollipop plot
 #' colored by phylum.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata. Its first column
 #'   must hold the sample IDs (the column names of `table`).
@@ -28,6 +29,7 @@
 #'   function to make the result reproducible.
 #'
 #' @return A ggplot object.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -53,7 +55,13 @@ random_forest_lollipop_plot <- function(table,
                                         title = NULL,
                                         save_table = FALSE,
                                         table_filename = "randomforest_importance.txt",
-                                        x_axis_title = "Feature importance (MeanDecreaseGini)") {
+                                        x_axis_title = "Feature importance (MeanDecreaseGini)",
+                                        assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
 

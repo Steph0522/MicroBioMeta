@@ -4,7 +4,8 @@
 #' nestedness components with betapart, and plots a PCoA of each component
 #' (vegan::betadisper()) with the samples linked to their group centroid.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -39,6 +40,7 @@
 #'
 #' @return A \code{patchwork} object with the three ordinations
 #'   (Jaccard/Sorensen, turnover and nestedness).
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -65,7 +67,13 @@ beta_partition_ord_plot <- function(table, metadata,
                                     panel_labels = NULL,
                                     panel_label_bold = TRUE,
                                     save_table = FALSE,
-                                    table_filename = "beta_partition") {
+                                    table_filename = "beta_partition",
+                                    assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     if (missing(group_col) || is.null(group_col)) {
         stop("`group_col` is required: the dispersion and the spider lines are ",
             "computed per group.",

@@ -38,11 +38,13 @@ alpha_diversity_plot(
   table_filename = "diversity.txt",
   diversity = "taxonomic",
   tree = NULL,
-  traits = NULL
+  traits = NULL,
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns. The last
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}). The last
 column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata. Its first column
@@ -160,6 +162,10 @@ Case-insensitive.}
 
 \item{traits}{A data frame with taxa in rows and traits in columns. Used when
 \code{diversity = "functional"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object.

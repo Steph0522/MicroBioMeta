@@ -47,9 +47,11 @@ together with sample metadata.
 \item \code{vignette("metabarcoding", package = "MicroBioMeta")}
 \item \code{vignette("metagenomic", package = "MicroBioMeta")}
 \item \code{vignette("hill_diversity", package = "MicroBioMeta")}
+\item \code{vignette("tse", package = "MicroBioMeta")}
+\item \code{vignette("comparison", package = "MicroBioMeta")}
 }
 Spanish versions: \code{metabarcoding_es}, \code{metagenomic_es},
-\code{hill_diversity_es}.
+\code{hill_diversity_es}, \code{tse_es}, \code{comparison_es}.
 }
 
 \seealso{

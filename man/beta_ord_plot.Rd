@@ -24,11 +24,13 @@ beta_ord_plot(
   diversity = "taxonomic",
   tree = NULL,
   traits = NULL,
-  tau = NULL
+  tau = NULL,
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata.
@@ -118,6 +120,10 @@ loadings (one table) as a tab-delimited file. Default \code{FALSE}.}
 distance or more count as different functional groups. \code{NULL} (default)
 uses the mean distance between two reads of the pooled samples (Chao et al.
 2019). Used when \code{diversity = "functional"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object.

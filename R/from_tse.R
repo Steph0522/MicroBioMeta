@@ -8,8 +8,16 @@
 #'
 #' @param tse A \code{TreeSummarizedExperiment} or \code{SummarizedExperiment}
 #'   object with taxa in rows and samples in columns.
-#' @param assay_name Character. Name of the assay with the counts. Default
+#' @param assay.type Character. Name of the assay with the counts, used when
+#'   the input is a \code{(Tree)SummarizedExperiment}. Default
 #'   \code{"counts"}.
+#' @details Every MicroBioMeta function also takes a
+#'   \code{(Tree)SummarizedExperiment} directly as \code{table}: the counts
+#'   come from the \code{assay.type} assay, the taxonomy from \code{rowData},
+#'   the sample metadata from \code{colData} (unless \code{metadata} is
+#'   given) and, for phylogenetic Hill numbers, the tree from \code{rowTree}
+#'   (unless \code{tree} is given). \code{from_tse()} is only needed to get
+#'   the plain data frames.
 #' @return A list with two data frames:
 #'   \describe{
 #'     \item{\code{table}}{Taxa in rows, samples in columns, and a last
@@ -46,24 +54,18 @@
 #'     mbm$table
 #'     mbm$metadata
 #' }
-from_tse <- function(tse, assay_name = "counts") {
-    if (!requireNamespace("SummarizedExperiment", quietly = TRUE)) {
-        stop("Package 'SummarizedExperiment' is required but not installed.\n",
-            "Install it with: BiocManager::install(\"SummarizedExperiment\")",
-            call. = FALSE
-        )
-    }
+from_tse <- function(tse, assay.type = "counts") {
     if (!methods::is(tse, "SummarizedExperiment")) {
         stop("`tse` must be a TreeSummarizedExperiment or SummarizedExperiment object.")
     }
-    if (!assay_name %in% SummarizedExperiment::assayNames(tse)) {
-        stop("Assay '", assay_name, "' not found. Available assays: ",
+    if (!assay.type %in% SummarizedExperiment::assayNames(tse)) {
+        stop("Assay '", assay.type, "' not found. Available assays: ",
             paste(SummarizedExperiment::assayNames(tse), collapse = ", "),
             call. = FALSE
         )
     }
 
-    counts <- as.matrix(SummarizedExperiment::assay(tse, assay_name))
+    counts <- as.matrix(SummarizedExperiment::assay(tse, assay.type))
     if (is.null(rownames(counts))) rownames(counts) <- paste0("feature", seq_len(nrow(counts)))
     if (is.null(colnames(counts))) stop("The samples (columns) of `tse` have no names.")
 

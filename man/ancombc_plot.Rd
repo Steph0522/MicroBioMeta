@@ -19,11 +19,13 @@ ancombc_plot(
   y_axis_title = NULL,
   bar_colors = c("#56B4E9", "#E69F00"),
   save_table = FALSE,
-  table_filename = "ancombc_results.txt"
+  table_filename = "ancombc_results.txt",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata.
@@ -79,6 +81,10 @@ of each term) as a tab-delimited file. Default \code{FALSE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"ancombc_results.txt"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object: a bar plot (2 groups) or a heatmap (3 or more

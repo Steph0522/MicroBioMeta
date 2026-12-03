@@ -121,7 +121,7 @@ metadata_meta <- metadata_meta %>%
 
 ### Empezar desde un objeto phyloseq o TreeSummarizedExperiment
 
-`MicroBioMeta` trabaja con tablas simples, pero si tus datos ya están en un objeto `phyloseq` o en un `TreeSummarizedExperiment` (el contenedor de Bioconductor que usa la familia de paquetes [`mia`](https://bioconductor.org/packages/mia/)), `from_phyloseq()` y `from_tse()` los convierten en la `table` (con la columna `taxonomy` al final) y la `metadata` (con `SAMPLEID` primero) que usamos en esta viñeta.
+`MicroBioMeta` trabaja con tablas simples, pero si tus datos ya están en un objeto `phyloseq` o en un `TreeSummarizedExperiment` (el contenedor de Bioconductor que usa la familia de paquetes [`mia`](https://bioconductor.org/packages/mia/)), puedes pasar un `TreeSummarizedExperiment` directamente a cualquier función (ver la viñeta *Usar MicroBioMeta con TreeSummarizedExperiment*). `from_tse()` y `from_phyloseq()` convierten estos objetos en la `table` (con la columna `taxonomy` al final) y la `metadata` (con `SAMPLEID` primero) que usamos en esta viñeta.
 
 Para mostrarlo, guardamos la tabla de Kraken2 en un `TreeSummarizedExperiment`, con una columna de taxonomía por rango, como lo haría `mia`:
 
@@ -149,13 +149,13 @@ tse
 `from_tse()` regresa una lista con los dos data frames:
 
 ```{r tse-2, eval=requireNamespace("TreeSummarizedExperiment", quietly = TRUE)}
-mbm <- from_tse(tse, assay_name = "counts")
+mbm <- from_tse(tse, assay.type = "counts")
 
 mbm$table[1:3, c(1:2, ncol(mbm$table))]
 mbm$metadata[1:3, 1:5]
 ```
 
-y se pueden usar directo en cualquier función, por ejemplo `abundance_bar_plot(table = mbm$table, metadata = mbm$metadata, ...)`.
+y se pueden usar directo en cualquier función, por ejemplo `abundance_bar_plot(table = mbm$table, metadata = mbm$metadata, ...)`, que da lo mismo que `abundance_bar_plot(tse, ...)`.
 
 Con un objeto `phyloseq` funciona igual:
 

@@ -9,11 +9,13 @@ collapse_table(
   level = "genus",
   rel_abun = FALSE,
   save_table = FALSE,
-  table_filename = "collapsed_table.txt"
+  table_filename = "collapsed_table.txt",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.
 All the other columns are taken as samples, in the order of the table.}
 
@@ -29,11 +31,20 @@ tab-delimited file. Default \code{FALSE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"collapsed_table.txt"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A list with two elements: \code{collapsed_table} (wide format,
 one row per collapsed taxon) and \code{long_format} (the same data
-pivoted to one row per taxon/sample combination).
+pivoted to one row per taxon/sample combination). If \code{table} is a
+\code{(Tree)SummarizedExperiment}, an object of the same class instead,
+with the collapsed counts (assay \code{assay.type}, or
+\code{"relabundance"} if \code{rel_abun = TRUE}), the ranks and the
+taxonomy string in \code{rowData} and the \code{colData} of the input
+(the tree is dropped).
 }
 \description{
 Collapses an abundance table to a taxonomic level (e.g. genus, family,

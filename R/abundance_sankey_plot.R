@@ -3,7 +3,8 @@
 #' Creates an interactive Sankey diagram (with networkD3) of how the relative
 #' abundance flows across taxonomic ranks.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param output_file Character or \code{NULL}. Path of an HTML file to save
 #'   the interactive diagram to. If \code{NULL} (default), nothing is written
@@ -30,6 +31,7 @@
 #' @return Invisibly returns the Sankey diagram object (an htmlwidget that
 #'   is shown when printed). If \code{output_file} is given, it is also saved
 #'   as an HTML file.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -49,7 +51,12 @@ abundance_sankey_plot <- function(table, output_file = NULL, maxn = 25,
                                   width = NULL,
                                   height = NULL,
                                   save_table = FALSE,
-                                  table_filename = "sankey_nodes_links.txt") {
+                                  table_filename = "sankey_nodes_links.txt",
+                                  assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, NULL, NULL, assay.type)
+        table <- x$table
+    }
     taxonomy_db <- .mbm_taxonomy_db(taxonomy_db)
 
     if (!requireNamespace("networkD3", quietly = TRUE)) {

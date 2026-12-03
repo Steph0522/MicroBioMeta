@@ -13,11 +13,13 @@ abundance_sankey_plot(
   width = NULL,
   height = NULL,
   save_table = FALSE,
-  table_filename = "sankey_nodes_links.txt"
+  table_filename = "sankey_nodes_links.txt",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{output_file}{Character or \code{NULL}. Path of an HTML file to save
@@ -47,6 +49,10 @@ as a tab-delimited file. Default \code{FALSE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"sankey_nodes_links.txt"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 Invisibly returns the Sankey diagram object (an htmlwidget that

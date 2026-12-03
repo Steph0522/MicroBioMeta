@@ -4,7 +4,8 @@
 #' against the sequencing depth (total reads), with a regression line and the
 #' correlation coefficient, combining the three panels in one figure.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param method Character. Correlation method passed to
 #'   \code{ggpubr::stat_cor}. One of \code{"spearman"} (default, rank-based
@@ -32,6 +33,7 @@
 #'   \code{save_table = TRUE}). Default \code{"hill.txt"}.
 #'
 #' @return A \code{patchwork} object with the three q0/q1/q2 panels.
+#' @inheritParams from_tse
 #' @export
 #' @examples
 #' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
@@ -57,7 +59,12 @@ alpha_hill_corr_plot <- function(table,
                                  panel_label_bold = TRUE,
                                  save_table = FALSE,
                                  table_filename = "hill.txt",
-                                 x_axis_title = "Sequencing depth (number of reads)") {
+                                 x_axis_title = "Sequencing depth (number of reads)",
+                                 assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, NULL, NULL, assay.type)
+        table <- x$table
+    }
     table <- table[, !colnames(table) %in% "taxonomy"]
     table <- data.frame(t(table))
 

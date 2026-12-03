@@ -4,13 +4,14 @@
 \alias{from_tse}
 \title{Convert a (Tree)SummarizedExperiment object to MicroBioMeta tables}
 \usage{
-from_tse(tse, assay_name = "counts")
+from_tse(tse, assay.type = "counts")
 }
 \arguments{
 \item{tse}{A \code{TreeSummarizedExperiment} or \code{SummarizedExperiment}
 object with taxa in rows and samples in columns.}
 
-\item{assay_name}{Character. Name of the assay with the counts. Default
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
 \code{"counts"}.}
 }
 \value{
@@ -33,6 +34,15 @@ sample metadata (\code{colData}) of a \code{TreeSummarizedExperiment} or
 any other \code{SummarizedExperiment}, e.g. one built with the
 \pkg{mia} package, into the plain data frames that every MicroBioMeta
 function takes.
+}
+\details{
+Every MicroBioMeta function also takes a
+\code{(Tree)SummarizedExperiment} directly as \code{table}: the counts
+come from the \code{assay.type} assay, the taxonomy from \code{rowData},
+the sample metadata from \code{colData} (unless \code{metadata} is
+given) and, for phylogenetic Hill numbers, the tree from \code{rowTree}
+(unless \code{tree} is given). \code{from_tse()} is only needed to get
+the plain data frames.
 }
 \examples{
 if (requireNamespace("SummarizedExperiment", quietly = TRUE)) {

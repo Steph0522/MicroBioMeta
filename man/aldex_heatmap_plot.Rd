@@ -21,11 +21,13 @@ aldex_heatmap_plot(
   group_colors = NULL,
   save_table = FALSE,
   table_filename = "aldex_pval_effect.txt",
-  draw = TRUE
+  draw = TRUE,
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata.
@@ -96,6 +98,10 @@ higher.}
 \item{draw}{Logical. If \code{TRUE} (default), the heatmap is drawn on the
 current device. Use \code{FALSE} to only build the returned grob without
 drawing it.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 Invisibly, a \code{gTree} (grid grob) with the heatmap. Printing it

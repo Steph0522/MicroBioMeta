@@ -21,11 +21,13 @@ beta_test_table(
   tree = NULL,
   traits = NULL,
   tau = NULL,
-  output = c("table", "plot")
+  output = c("table", "plot"),
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata.
@@ -91,6 +93,10 @@ uses the mean distance between two reads of the pooled samples (Chao et al.
 \item{output}{Character. What to return: \code{"table"} (default), a data
 frame with the results, or \code{"plot"}, the same results drawn as a
 table figure ready to publish. Case-insensitive.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 With \code{output = "table"}, a data frame with one row per term

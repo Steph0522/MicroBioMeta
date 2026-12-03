@@ -26,6 +26,8 @@ knitr::opts_chunk$set(
 
 🧬 MicroBioMeta is an R package to explore, analyze and visualize microbiome data. This tutorial walks through an example of its use with metabarcoding data.
 
+MicroBioMeta takes the feature table, the taxonomy and the sample metadata as they come out of QIIME 2, Kraken2 or similar pipelines (plain tables), or a `TreeSummarizedExperiment`. Several Bioconductor and CRAN packages cover microbiome analysis: `phyloseq` and `microbiome` work on `phyloseq` objects, `mia` and `miaViz` on `TreeSummarizedExperiment`, and `MicrobiotaProcess` on its own tidy container. MicroBioMeta is complementary to them: it works directly on plain tables and is focused on getting from the tables to a publication-ready figure with its statistics in one call, uses Hill numbers (taxonomic, phylogenetic and functional) for alpha and beta diversity, and is compositional by default (CLR/Aitchison). The vignette *MicroBioMeta, phyloseq and microbiome: a short comparison* shows the same figures made with each package, and *Using MicroBioMeta with TreeSummarizedExperiment* shows how to use it from a TSE.
+
 ## Installation
 
 Install `MicroBioMeta` from Bioconductor with:

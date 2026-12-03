@@ -24,11 +24,13 @@ aldex_volcano_plot(
   label_size = 3.5,
   filter_uncultured = FALSE,
   save_table = FALSE,
-  table_filename = "aldex_pval_effect.txt"
+  table_filename = "aldex_pval_effect.txt",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata.
@@ -98,6 +100,10 @@ alphabetical order minus the first); in the plot, positive means higher in
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"aldex_pval_effect.txt"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object with the selected plot.

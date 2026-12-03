@@ -2,7 +2,8 @@
 #'
 #' This function joins a feature table (counts per sample) with the corresponding taxonomy data.
 #'
-#' @param table A data frame with features in rows and samples in columns. Row
+#' @param table A data frame with features in rows and samples in columns, or
+#'   a \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}). Row
 #'   names must hold the feature IDs (OTUs, ASVs, species...). If the table has
 #'   no row names (e.g. read without \code{row.names = 1}), its first column is
 #'   used as feature IDs.
@@ -15,7 +16,10 @@
 #'   \code{save_table = TRUE}). Default \code{"merged_feature_taxonomy.txt"}.
 #'
 #' @return A data frame with the counts of \code{table} and the taxonomy
-#'   columns. A single taxonomy column is renamed to \code{taxonomy}.
+#'   columns. A single taxonomy column is renamed to \code{taxonomy}. If
+#'   \code{table} is a \code{(Tree)SummarizedExperiment}, an object of the
+#'   same class instead, with the taxonomy as its \code{rowData}.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -31,7 +35,15 @@
 #' )
 merge_feature_taxonomy <- function(table, taxonomy,
                                    save_table = FALSE,
-                                   table_filename = "merged_feature_taxonomy.txt") {
+                                   table_filename = "merged_feature_taxonomy.txt",
+                                   assay.type = "counts") {
+    input_se <- NULL
+    if (methods::is(table, "SummarizedExperiment")) {
+        input_se <- table
+        table <- as.data.frame(as.matrix(
+            SummarizedExperiment::assay(table, assay.type)
+        ), check.names = FALSE)
+    }
     table <- ids_to_rownames(as.data.frame(table), "table")
     taxonomy <- ids_to_rownames(as.data.frame(taxonomy), "taxonomy")
 
@@ -73,6 +85,16 @@ merge_feature_taxonomy <- function(table, taxonomy,
             quote = FALSE, col.names = NA
         )
         message("Table saved as: ", table_filename)
+    }
+
+    if (!is.null(input_se)) {
+        tax_cols <- setdiff(colnames(joined), colnames(table))
+        out <- input_se[rownames(joined), ]
+        SummarizedExperiment::rowData(out) <- S4Vectors::DataFrame(
+            joined[, tax_cols, drop = FALSE],
+            check.names = FALSE
+        )
+        return(out)
     }
 
     return(joined)

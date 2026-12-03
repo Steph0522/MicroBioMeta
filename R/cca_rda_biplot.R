@@ -4,7 +4,8 @@
 #' (RDA) of the abundance table constrained by environmental variables, and
 #' plots the samples and the environmental vectors as a biplot.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -56,6 +57,7 @@
 #'
 #' @return A ggplot object with the biplot. The axis titles show the percentage
 #'   of the variance (inertia) explained by each constrained axis.
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -90,7 +92,13 @@ cca_rda_biplot <- function(table,
                            scale_arrows = 1,
                            title = "auto",
                            save_table = FALSE,
-                           table_filename = "cca_rda_scores.txt") {
+                           table_filename = "cca_rda_scores.txt",
+                           assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     analysis <- match.arg(toupper(analysis), c("CCA", "RDA"))
 
     tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)

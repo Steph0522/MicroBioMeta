@@ -4,7 +4,8 @@
 #' a heatmap (with ComplexHeatmap) of their CLR values, annotated with the
 #' effect size and the p-value.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -65,6 +66,7 @@
 #'   (e.g. typing its name) draws the heatmap; it can also be combined with
 #'   other plots (e.g. \code{cowplot::plot_grid()},
 #'   \code{patchwork::wrap_elements()}).
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -127,7 +129,13 @@ aldex_heatmap_plot <- function(table,
                                group_colors = NULL,
                                save_table = FALSE,
                                table_filename = "aldex_pval_effect.txt",
-                               draw = TRUE) {
+                               draw = TRUE,
+                               assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     if (!requireNamespace("ComplexHeatmap", quietly = TRUE)) {
         stop(
             "Package 'ComplexHeatmap' is required but not installed.\n",

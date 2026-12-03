@@ -14,11 +14,13 @@ random_forest_lollipop_plot(
   title = NULL,
   save_table = FALSE,
   table_filename = "randomforest_importance.txt",
-  x_axis_title = "Feature importance (MeanDecreaseGini)"
+  x_axis_title = "Feature importance (MeanDecreaseGini)",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata. Its first column
@@ -46,6 +48,10 @@ table as a tab-delimited file. Default \code{FALSE}.}
 
 \item{x_axis_title}{Character. Title of the x-axis (feature importance).
 Default \code{"Feature importance (MeanDecreaseGini)"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object.

@@ -36,7 +36,7 @@ test_that("from_tse returns MicroBioMeta's table and metadata", {
     expect_equal(as.matrix(out$table[, 1:2]), x$counts)
     expect_equal(out$metadata$SAMPLEID, c("S1", "S2"))
     expect_equal(out$metadata$Soil, c("Rhizosphere", "Bulk soil"))
-    expect_error(from_tse(se, assay_name = "relabundance"), "not found")
+    expect_error(from_tse(se, assay.type = "relabundance"), "not found")
 })
 
 test_that("from_tse works with a TreeSummarizedExperiment", {

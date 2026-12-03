@@ -109,3 +109,35 @@
     }
     list(table = table, metadata = metadata)
 }
+
+# (Tree)SummarizedExperiment input: explicit metadata/tree win over the
+# object's colData/rowTree.
+.mbm_input <- function(se, metadata = NULL, tree = NULL, assay.type = "counts") {
+    x <- from_tse(se, assay.type)
+    if (!is.null(metadata)) x$metadata <- metadata
+    if (is.null(tree) && methods::is(se, "TreeSummarizedExperiment")) {
+        tree <- TreeSummarizedExperiment::rowTree(se)
+    }
+    x$tree <- tree
+    x
+}
+
+# Rebuilds a container of the input's class from a table with a `taxonomy`
+# column; rowData gets the rank columns plus the taxonomy string.
+.mbm_as_se <- function(table, se, assay.type = "counts") {
+    samples <- setdiff(colnames(table), "taxonomy")
+    tax <- .mbm_parse_taxonomy(data.frame(
+        Feature.ID = rownames(table), Taxon = table$taxonomy
+    ))
+    tax$taxonomy <- table$taxonomy
+    args <- list(
+        assays = stats::setNames(list(as.matrix(table[, samples, drop = FALSE])), assay.type),
+        rowData = S4Vectors::DataFrame(tax, check.names = FALSE),
+        colData = SummarizedExperiment::colData(se)[samples, , drop = FALSE]
+    )
+    if (methods::is(se, "TreeSummarizedExperiment")) {
+        do.call(TreeSummarizedExperiment::TreeSummarizedExperiment, args)
+    } else {
+        do.call(SummarizedExperiment::SummarizedExperiment, args)
+    }
+}

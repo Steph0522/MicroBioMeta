@@ -10,6 +10,7 @@ Source: Hereira-Pacheco, S.E., Navarro-Noya, Y.E. & Dendooven, L. (2021). The
 root endophytic bacterial community of *Ricinus communis* L. resembles the seeds
 community more than the rhizosphere bacteria independent of soil water content.
 *Scientific Reports*, 11, 2173. https://doi.org/10.1038/s41598-021-81551-7
+Raw reads: NCBI BioProject PRJNA550417.
 
 Sequences were processed in QIIME 2 (ASVs, SILVA taxonomy). The feature table
 and the taxonomy were exported from the QIIME 2 artifacts (`.qza`) to
@@ -36,6 +37,7 @@ tab-delimited text.
 Source: Hereira-Pacheco, S.E., Estrada-Torres, A., Dendooven, L. &
 Navarro-Noya, Y.E. (2023). Shifts in root-associated fungal communities under
 drought conditions in *Ricinus communis*. *Fungal Ecology*, 63, 101225.
+Raw reads: NCBI BioProject PRJNA593840.
 
 Sequences were processed in QIIME 2 (ASVs). The feature table and the
 taxonomy were exported from the QIIME 2 artifacts (`.qza`) to tab-delimited
@@ -57,6 +59,7 @@ text.
 ## Shotgun metagenomes (fungi, Kraken2/Bracken)
 
 Source: Hereira-Pacheco, S.E. et al. (2025). Metagenomic analysis of fungal assemblages at a regional scale in high-altitude temperate forest soils: alternative methods to determine diversity, composition and environmental drivers. *PeerJ*, 13, e18323.
+Raw reads: NCBI BioProject PRJNA875082.
 Raw data, metadata and analysis scripts:
 https://github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML
 

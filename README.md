@@ -70,6 +70,12 @@ page](https://steph0522.github.io/MicroBioMeta/):
 - [Metagenomic](https://steph0522.github.io/MicroBioMeta/articles/metagenomic.html)
   /
   [Metagenómica](https://steph0522.github.io/MicroBioMeta/articles/metagenomic_es.html)
+- [Hill numbers](https://steph0522.github.io/MicroBioMeta/articles/hill_diversity.html)
+  / [Números de Hill](https://steph0522.github.io/MicroBioMeta/articles/hill_diversity_es.html)
+- [Using TreeSummarizedExperiment](https://steph0522.github.io/MicroBioMeta/articles/tse.html)
+  / [Usar TreeSummarizedExperiment](https://steph0522.github.io/MicroBioMeta/articles/tse_es.html)
+- [Comparison with phyloseq and microbiome](https://steph0522.github.io/MicroBioMeta/articles/comparison.html)
+  / [Comparación con phyloseq y microbiome](https://steph0522.github.io/MicroBioMeta/articles/comparison_es.html)
 
 ## 🧪 Example data
 
@@ -113,6 +119,8 @@ contributing to this project, you agree to abide by its terms.
 - The documentation is formatted thanks to
   *[devtools](https://CRAN.R-project.org/package=devtools)* and
   *[roxygen2](https://CRAN.R-project.org/package=roxygen2)*.
+- Development was assisted by Claude (Anthropic); all code was
+  reviewed by the authors.
 
 This package was developed using
 *[biocthis](https://bioconductor.org/packages/biocthis)*.

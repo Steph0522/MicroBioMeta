@@ -14,11 +14,13 @@ alpha_hill_corr_plot(
   panel_label_bold = TRUE,
   save_table = FALSE,
   table_filename = "hill.txt",
-  x_axis_title = "Sequencing depth (number of reads)"
+  x_axis_title = "Sequencing depth (number of reads)",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{method}{Character. Correlation method passed to
@@ -53,6 +55,10 @@ tab-delimited file. Default \code{FALSE}.}
 
 \item{x_axis_title}{Character. Title of the x-axis of the three panels.
 Default \code{"Sequencing depth (number of reads)"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A \code{patchwork} object with the three q0/q1/q2 panels.

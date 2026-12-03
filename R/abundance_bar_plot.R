@@ -2,7 +2,8 @@
 #'
 #' Generates a bar plot of relative abundance (%) for the most abundant taxa groups across samples or sample groups.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata. Its first column
 #'   must hold the sample IDs (the column names of `table`). Optional: if
@@ -62,6 +63,7 @@
 #' - Optional faceting by `facet_by` if provided.
 #' - Features assigned only to a kingdom/domain (e.g. `"d__Bacteria;__;__;__;__;__"`) or `"Unassigned"` are removed.
 #'
+#' @inheritParams from_tse
 #' @export
 #'
 #' @examples
@@ -102,7 +104,13 @@ abundance_bar_plot <- function(table,
                                aspect_ratio = NULL,
                                add_remained = FALSE,
                                save_table = FALSE,
-                               table_filename = "relative_abundance.txt") {
+                               table_filename = "relative_abundance.txt",
+                               assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+    }
     taxonomy_db <- .mbm_taxonomy_db(taxonomy_db)
     level <- .mbm_check_level(level)
     palette <- match.arg(tolower(palette), c("default", "brewer", "safe"))
@@ -276,7 +284,7 @@ abundance_bar_plot <- function(table,
         )(length(tax_levels_no_other))
         names(cbPalette) <- tax_levels_no_other
     } else {
-        base_cols <- if (palette == "brewer") .mbm_colors_brewer_qual() else .mbm_safe_colors(12)[1:11]
+        base_cols <- if (palette == "brewer") .mbm_colors_brewer_qual() else .mbm_safe_colors(12)[seq_len(11)]
         n_tax <- length(tax_levels_no_other)
         cbPalette <- if (n_tax <= length(base_cols)) {
             base_cols[seq_len(n_tax)]

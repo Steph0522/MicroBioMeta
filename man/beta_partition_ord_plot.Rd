@@ -17,11 +17,13 @@ beta_partition_ord_plot(
   panel_labels = NULL,
   panel_label_bold = TRUE,
   save_table = FALSE,
-  table_filename = "beta_partition"
+  table_filename = "beta_partition",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata.
@@ -65,6 +67,10 @@ three ordinations as tab-delimited files. Default \code{FALSE}.}
 when \code{save_table = TRUE}): three files, \code{<name>_jacs.txt},
 \code{<name>_jtus.txt} and \code{<name>_jnes.txt}. Default
 \code{"beta_partition"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A \code{patchwork} object with the three ordinations

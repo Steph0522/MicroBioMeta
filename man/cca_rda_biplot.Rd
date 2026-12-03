@@ -21,11 +21,13 @@ cca_rda_biplot(
   scale_arrows = 1,
   title = "auto",
   save_table = FALSE,
-  table_filename = "cca_rda_scores.txt"
+  table_filename = "cca_rda_scores.txt",
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{env_data}{Optional data frame of environmental variables, with row
@@ -86,6 +88,10 @@ environmental vector loadings (one table, with a \code{type} column:
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"cca_rda_scores.txt"}.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 A ggplot object with the biplot. The axis titles show the percentage

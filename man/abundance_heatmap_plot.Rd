@@ -27,11 +27,13 @@ abundance_heatmap_plot(
   feature_prefix = "",
   max_label_length = 35,
   composite_names = TRUE,
-  draw = TRUE
+  draw = TRUE,
+  assay.type = "counts"
 )
 }
 \arguments{
-\item{table}{A data frame with taxa in rows and samples in columns.
+\item{table}{A data frame with taxa in rows and samples in columns, or a
+\code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 The last column must be named \code{taxonomy}, containing full taxonomic strings.}
 
 \item{metadata}{A data frame containing sample metadata. Its first column
@@ -122,6 +124,10 @@ current device. Use \code{FALSE} to only build the returned grob without
 drawing it, e.g. to combine it with other plots; then, unless
 \code{cell_size} is given, cells stretch to fill the panel they are
 placed in instead of having a fixed size.}
+
+\item{assay.type}{Character. Name of the assay with the counts, used when
+the input is a \code{(Tree)SummarizedExperiment}. Default
+\code{"counts"}.}
 }
 \value{
 Invisibly, a \code{gTree} (grid grob) with the heatmap of the

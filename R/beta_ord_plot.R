@@ -4,7 +4,8 @@
 #' (including the compositional CLR/Aitchison distance via ALDEx2) and plots a
 #' PCA, PCoA or NMDS ordination.
 #'
-#' @param table A data frame with taxa in rows and samples in columns.
+#' @param table A data frame with taxa in rows and samples in columns, or a
+#'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata.
 #' Its first column must hold the sample IDs (the column names of `table`).
@@ -81,6 +82,7 @@
 #'   to make the result reproducible, or use \code{mc_samples = 128}.
 #'
 #' @return A ggplot object.
+#' @inheritParams from_tse
 #' @export
 #' @examples
 #' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
@@ -115,7 +117,14 @@ beta_ord_plot <- function(table, metadata,
                           diversity = "taxonomic",
                           tree = NULL,
                           traits = NULL,
-                          tau = NULL) {
+                          tau = NULL,
+                          assay.type = "counts") {
+    if (methods::is(table, "SummarizedExperiment")) {
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, tree, assay.type)
+        table <- x$table
+        metadata <- x$metadata
+        tree <- x$tree
+    }
     requireNamespace("vegan")
     requireNamespace("ggplot2")
     requireNamespace("ggrepel")
