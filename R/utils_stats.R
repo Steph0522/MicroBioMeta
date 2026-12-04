@@ -1,10 +1,6 @@
 # Internal helpers: statistics shared by several functions.
 
 .mbm_betadisper <- function(d, groups) {
-    # Jaccard and Sorensen dissimilarities are not Euclidean, so the PCoA
-    # inside betadisper() has some negative eigenvalues and warns "some
-    # squared distances are negative and changed to zero". That is expected
-    # (Anderson 2006) and is the only warning muffled here.
     withCallingHandlers(
         vegan::betadisper(d, groups),
         warning = function(w) {
