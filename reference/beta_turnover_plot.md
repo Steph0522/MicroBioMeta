@@ -31,7 +31,8 @@ beta_turnover_plot(
   stat = NULL,
   p_adjust_method = "holm",
   save_table = FALSE,
-  table_filename = "betadiv_turnover.txt"
+  table_filename = "betadiv_turnover.txt",
+  assay.type = "counts"
 )
 ```
 
@@ -39,8 +40,11 @@ beta_turnover_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -148,6 +152,11 @@ beta_turnover_plot(
 
   Character. Name or path of the saved file (used when
   `save_table = TRUE`). Default `"betadiv_turnover.txt"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

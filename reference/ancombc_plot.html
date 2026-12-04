@@ -9,7 +9,7 @@ abundant taxa."><meta name="twitter:card" content="summary_large_image"><meta na
 
     <a class="navbar-brand me-2" href="../index.html">MicroBioMeta</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,11 +24,15 @@ abundant taxa."><meta name="twitter:card" content="summary_large_image"><meta na
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
+    <li><a class="dropdown-item" href="../articles/tse.html">TreeSummarizedExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
+    <li><a class="dropdown-item" href="../articles/tse_es.html">TreeSummarizedExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -71,7 +75,8 @@ abundant taxa.</p>
 <span>  y_axis_title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  bar_colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#56B4E9"</span>, <span class="st">"#E69F00"</span><span class="op">)</span>,</span>
 <span>  save_table <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  table_filename <span class="op">=</span> <span class="st">"ancombc_results.txt"</span></span>
+<span>  table_filename <span class="op">=</span> <span class="st">"ancombc_results.txt"</span>,</span>
+<span>  assay.type <span class="op">=</span> <span class="st">"counts"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -80,7 +85,8 @@ abundant taxa.</p>
 
 
 <dl><dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
-<dd><p>A data frame with taxa in rows and samples in columns.
+<dd><p>A data frame with taxa in rows and samples in columns, or a
+<code>(Tree)SummarizedExperiment</code> (see <code><a href="from_tse.html">from_tse</a></code>).
 The last column must be named <code>taxonomy</code>, containing full taxonomic strings.</p></dd>
 
 
@@ -163,6 +169,12 @@ of each term) as a tab-delimited file. Default <code>FALSE</code>.</p></dd>
 <dd><p>Character. Name or path of the saved file (used when
 <code>save_table = TRUE</code>). Default <code>"ancombc_results.txt"</code>.</p></dd>
 
+
+<dt id="arg-assay-type">assay.type<a class="anchor" aria-label="anchor" href="#arg-assay-type"></a></dt>
+<dd><p>Character. Name of the assay with the counts, used when
+the input is a <code>(Tree)SummarizedExperiment</code>. Default
+<code>"counts"</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -178,17 +190,15 @@ groups).</p>
 <span class="r-in"><span><span class="va">metadata_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_metadata_bacteria.txt"</span>, package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span><span class="va">metadata_path</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="fu">ancombc_plot</span><span class="op">(</span></span></span>
-<span class="r-in"><span>    table <span class="op">=</span> <span class="va">table</span>,</span></span>
-<span class="r-in"><span>    metadata <span class="op">=</span> <span class="va">metadata</span>,</span></span>
-<span class="r-in"><span>    group_col <span class="op">=</span> <span class="st">"Location"</span>,</span></span>
-<span class="r-in"><span>    min_prevalence <span class="op">=</span> <span class="fl">0.3</span>,</span></span>
-<span class="r-in"><span>    p_adjust_method <span class="op">=</span> <span class="st">"BH"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Registered S3 method overwritten by 'lme4':</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   method           from</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   na.action.merMod car </span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ANCOMBC"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>    <span class="fu">ancombc_plot</span><span class="op">(</span></span></span>
+<span class="r-in"><span>        table <span class="op">=</span> <span class="va">table</span>,</span></span>
+<span class="r-in"><span>        metadata <span class="op">=</span> <span class="va">metadata</span>,</span></span>
+<span class="r-in"><span>        group_col <span class="op">=</span> <span class="st">"Location"</span>,</span></span>
+<span class="r-in"><span>        min_prevalence <span class="op">=</span> <span class="fl">0.3</span>,</span></span>
+<span class="r-in"><span>        p_adjust_method <span class="op">=</span> <span class="st">"BH"</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Checking the input data type ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> The input data is of type: matrix</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> The imported data is in a generic 'matrix'/'data.frame' format.</span>
@@ -205,8 +215,6 @@ groups).</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> PASS</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Obtaining initial estimates ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Estimating sample-specific biases ...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Loading required package: foreach</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Loading required package: rngtools</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ANCOM-BC2 primary results ...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Sensitivity analysis is currently turned off.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Since sensitivity analysis is essential for reducing false positives,</span>
@@ -214,7 +222,6 @@ groups).</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Are you sure you want to proceed without it?</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Term 'Location': 1 significant taxa</span>
 <span class="r-plt img"><img src="ancombc_plot-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -28,15 +28,29 @@ e18323.](https://peerj.com/articles/18323/)
 Raw data, metadata and the original analysis scripts:
 [github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML](https://github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML)
 
+## Installation
+
+Install `MicroBioMeta` from Bioconductor with:
+
+``` r
+
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("MicroBioMeta")
+```
+
 ## Loading data
 
-First, let’s load `MicroBioMeta` and `tidyverse` (used for data
-wrangling):
+First, let’s load `MicroBioMeta`, plus `dplyr`, `tidyr` and `ggplot2`
+(used for data wrangling and saving figures):
 
 ``` r
 
 library("MicroBioMeta")
-library(tidyverse)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
 ```
 
 Each sample was processed separately, so `bracken_species` reports were
@@ -153,12 +167,14 @@ metadata_meta <- metadata_meta %>%
 `MicroBioMeta` works with plain tables, but if your data are already in
 a `phyloseq` object or in a `TreeSummarizedExperiment` (the Bioconductor
 container used by the [`mia`](https://bioconductor.org/packages/mia/)
-family of packages),
-[`from_phyloseq()`](https://steph0522.github.io/MicroBioMeta/reference/from_phyloseq.md)
-and
+family of packages), you can pass a `TreeSummarizedExperiment` directly
+to any function (see the vignette *Using MicroBioMeta with
+TreeSummarizedExperiment*).
 [`from_tse()`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)
-turn them into the `table` (with the `taxonomy` column last) and
-`metadata` (with `SAMPLEID` first) used in this vignette.
+and
+[`from_phyloseq()`](https://steph0522.github.io/MicroBioMeta/reference/from_phyloseq.md)
+turn these objects into the `table` (with the `taxonomy` column last)
+and `metadata` (with `SAMPLEID` first) used in this vignette.
 
 To show it, we pack the Kraken2 table into a `TreeSummarizedExperiment`,
 with one taxonomy column per rank, as `mia` would:
@@ -206,7 +222,7 @@ returns a list with the two data frames:
 
 ``` r
 
-mbm <- from_tse(tse, assay_name = "counts")
+mbm <- from_tse(tse, assay.type = "counts")
 
 mbm$table[1:3, c(1:2, ncol(mbm$table))]
 ```
@@ -231,7 +247,8 @@ mbm$metadata[1:3, 1:5]
     ## 3   P1S1T3         113           164        1     1
 
 and those can go straight into any function,
-e.g. `abundance_bar_plot(table = mbm$table, metadata = mbm$metadata, ...)`.
+e.g. `abundance_bar_plot(table = mbm$table, metadata = mbm$metadata, ...)`,
+which gives the same result as `abundance_bar_plot(tse, ...)`.
 
 With a `phyloseq` object it works the same way:
 
@@ -426,7 +443,8 @@ beta_test_table(
     formula_str = "Polygon*Site",
     distance = "bray",
     test = "permanova",
-    permutations = 999
+    permutations = 999,
+    output = "plot"
 )
 ```
 
@@ -621,17 +639,15 @@ sessionInfo()
 
     ## R version 4.6.1 (2026-06-24 ucrt)
     ## Platform: x86_64-w64-mingw32/x64
-    ## Running under: Windows 10 x64 (build 19045)
+    ## Running under: Windows 11 x64 (build 26300)
     ## 
     ## Matrix products: default
     ##   LAPACK version 3.12.1
     ## 
     ## locale:
-    ## [1] LC_COLLATE=Spanish_Latin America.utf8 
-    ## [2] LC_CTYPE=Spanish_Latin America.utf8   
-    ## [3] LC_MONETARY=Spanish_Latin America.utf8
-    ## [4] LC_NUMERIC=C                          
-    ## [5] LC_TIME=Spanish_Latin America.utf8    
+    ## [1] LC_COLLATE=Spanish_Mexico.utf8  LC_CTYPE=Spanish_Mexico.utf8   
+    ## [3] LC_MONETARY=Spanish_Mexico.utf8 LC_NUMERIC=C                   
+    ## [5] LC_TIME=Spanish_Mexico.utf8    
     ## 
     ## time zone: America/Mexico_City
     ## tzcode source: internal
@@ -640,96 +656,96 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ##  [1] doRNG_1.8.6.3       rngtools_1.5.2      foreach_1.5.2      
-    ##  [4] lubridate_1.9.5     forcats_1.0.1       stringr_1.6.0      
-    ##  [7] dplyr_1.2.1         purrr_1.2.2         readr_2.2.0        
-    ## [10] tidyr_1.3.2         tibble_3.3.1        ggplot2_4.0.3      
-    ## [13] tidyverse_2.0.0     MicroBioMeta_0.99.0
+    ## [1] doRNG_1.8.6.3       rngtools_1.5.2      foreach_1.5.2      
+    ## [4] ggplot2_4.0.3       tidyr_1.3.2         dplyr_1.2.1        
+    ## [7] MicroBioMeta_0.99.3 BiocStyle_2.40.0   
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] splines_4.6.1                   cellranger_1.1.0               
-    ##   [3] rpart_4.1.27                    lifecycle_1.0.5                
-    ##   [5] Rdpack_2.6.6                    rstatix_1.1.0                  
-    ##   [7] doParallel_1.0.17               lattice_0.22-9                 
-    ##   [9] MASS_7.3-65                     backports_1.5.1                
-    ##  [11] hillR_0.5.2                     magrittr_2.0.5                 
-    ##  [13] Hmisc_5.3-0                     sass_0.4.10                    
-    ##  [15] rmarkdown_2.32                  jquerylib_0.1.4                
-    ##  [17] yaml_2.3.12                     otel_0.2.0                     
-    ##  [19] ggvenn_0.1.19                   gld_2.6.8                      
+    ##   [1] splines_4.6.1                   tibble_3.3.1                   
+    ##   [3] cellranger_1.1.0                rpart_4.1.27                   
+    ##   [5] lifecycle_1.0.5                 Rdpack_2.6.6                   
+    ##   [7] rstatix_1.1.0                   doParallel_1.0.17              
+    ##   [9] lattice_0.22-9                  MASS_7.3-65                    
+    ##  [11] backports_1.5.1                 hillR_0.5.2                    
+    ##  [13] magrittr_2.0.5                  Hmisc_5.2-6                    
+    ##  [15] sass_0.4.10                     rmarkdown_2.31                 
+    ##  [17] jquerylib_0.1.4                 yaml_2.3.12                    
+    ##  [19] otel_0.2.0                      gld_2.6.8                      
     ##  [21] minqa_1.2.8                     cowplot_1.2.0                  
-    ##  [23] RColorBrewer_1.1-3              multcomp_1.4-32                
-    ##  [25] abind_1.4-8                     quadprog_1.5-8                 
-    ##  [27] expm_1.0-1                      GenomicRanges_1.64.0           
-    ##  [29] BiocGenerics_0.58.1             TH.data_1.1-5                  
-    ##  [31] yulab.utils_0.2.5               nnet_7.3-20                    
-    ##  [33] sandwich_3.1-3                  rappdirs_0.3.4                 
-    ##  [35] circlize_0.4.18                 IRanges_2.46.0                 
-    ##  [37] S4Vectors_0.50.3                ggrepel_0.9.8                  
-    ##  [39] tidytree_0.4.8                  vegan_2.7-6                    
-    ##  [41] pkgdown_2.2.1                   permute_0.9-10                 
-    ##  [43] codetools_0.2-20                DelayedArray_0.38.2            
-    ##  [45] energy_1.7-12                   tidyselect_1.2.1               
-    ##  [47] shape_1.4.6.1                   farver_2.1.2                   
-    ##  [49] lme4_2.0-6                      matrixStats_1.5.0              
-    ##  [51] stats4_4.6.1                    base64enc_0.1-6                
-    ##  [53] Seqinfo_1.2.0                   ALDEx2_1.44.0                  
-    ##  [55] jsonlite_2.0.0                  GetoptLong_1.1.1               
-    ##  [57] multtest_2.68.0                 e1071_1.7-17                   
-    ##  [59] Formula_1.2-6                   survival_3.8-6                 
-    ##  [61] iterators_1.0.14                systemfonts_1.3.2              
-    ##  [63] tools_4.6.1                     treeio_1.36.1                  
-    ##  [65] ragg_1.5.2                      DescTools_0.99.60              
-    ##  [67] Rcpp_1.1.2                      ggVennDiagram_1.5.7            
+    ##  [23] RColorBrewer_1.1-3              multcomp_1.4-31                
+    ##  [25] abind_1.4-8                     expm_1.0-0                     
+    ##  [27] quadprog_1.5-8                  GenomicRanges_1.64.0           
+    ##  [29] purrr_1.2.2                     BiocGenerics_0.58.1            
+    ##  [31] TH.data_1.1-5                   yulab.utils_0.2.4              
+    ##  [33] nnet_7.3-20                     sandwich_3.1-2                 
+    ##  [35] rappdirs_0.3.4                  circlize_0.4.18                
+    ##  [37] IRanges_2.46.0                  S4Vectors_0.50.1               
+    ##  [39] ggrepel_0.9.8                   tidytree_0.4.8                 
+    ##  [41] vegan_2.7-5                     pkgdown_2.2.1                  
+    ##  [43] permute_0.9-10                  codetools_0.2-20               
+    ##  [45] DelayedArray_0.38.2             energy_1.7-12                  
+    ##  [47] tidyselect_1.2.1                shape_1.4.6.1                  
+    ##  [49] farver_2.1.2                    lme4_2.0-1                     
+    ##  [51] matrixStats_1.5.0               stats4_4.6.1                   
+    ##  [53] base64enc_0.1-6                 Seqinfo_1.2.0                  
+    ##  [55] ALDEx2_1.44.0                   jsonlite_2.0.0                 
+    ##  [57] GetoptLong_1.1.1                multtest_2.68.0                
+    ##  [59] e1071_1.7-17                    Formula_1.2-5                  
+    ##  [61] survival_3.8-9                  iterators_1.0.14               
+    ##  [63] systemfonts_1.3.2               tools_4.6.1                    
+    ##  [65] treeio_1.36.1                   ragg_1.5.2                     
+    ##  [67] DescTools_0.99.60               Rcpp_1.1.2                     
     ##  [69] glue_1.8.1                      gridExtra_2.3.1                
-    ##  [71] SparseArray_1.12.2              xfun_0.61                      
+    ##  [71] SparseArray_1.12.2              xfun_0.60                      
     ##  [73] mgcv_1.9-4                      MatrixGenerics_1.24.0          
     ##  [75] TreeSummarizedExperiment_2.20.0 numDeriv_2016.8-1.1            
-    ##  [77] withr_3.0.3                     fastmap_1.2.0                  
-    ##  [79] ggh4x_0.3.1                     latticeExtra_0.6-31            
-    ##  [81] boot_1.3-32                     digest_0.6.39                  
-    ##  [83] truncnorm_1.0-9                 timechange_0.4.0               
+    ##  [77] withr_3.0.3                     BiocManager_1.30.27            
+    ##  [79] fastmap_1.2.0                   ggh4x_0.3.1                    
+    ##  [81] latticeExtra_0.6-31             boot_1.3-32                    
+    ##  [83] digest_0.6.39                   truncnorm_1.0-9                
     ##  [85] R6_2.6.1                        textshaping_1.0.5              
     ##  [87] colorspace_2.1-3                Cairo_1.7-0                    
     ##  [89] gtools_3.9.5                    jpeg_0.1-11                    
-    ##  [91] dichromat_2.0-1                 generics_0.1.4                 
-    ##  [93] data.table_1.18.6.1             class_7.3-23                   
-    ##  [95] httr_1.4.9                      htmlwidgets_1.6.4              
-    ##  [97] S4Arrays_1.12.0                 pkgconfig_2.0.3                
-    ##  [99] gtable_0.3.6                    Exact_3.3                      
-    ## [101] zCompositions_1.6.2             ComplexHeatmap_2.28.0          
-    ## [103] S7_0.2.2                        SingleCellExperiment_1.34.0    
-    ## [105] XVector_0.52.0                  htmltools_0.5.9                
-    ## [107] carData_3.0-6                   zigg_0.0.2                     
+    ##  [91] generics_0.1.4                  data.table_1.18.4              
+    ##  [93] class_7.3-23                    httr_1.4.8                     
+    ##  [95] htmlwidgets_1.6.4               S4Arrays_1.12.0                
+    ##  [97] pkgconfig_2.0.3                 gtable_0.3.6                   
+    ##  [99] Exact_3.3                       zCompositions_1.6.2            
+    ## [101] ComplexHeatmap_2.28.0           S7_0.2.2                       
+    ## [103] SingleCellExperiment_1.34.0     XVector_0.52.0                 
+    ## [105] htmltools_0.5.9                 carData_3.0-6                  
+    ## [107] bookdown_0.47                   zigg_0.0.2                     
     ## [109] clue_0.3-68                     scales_1.4.0                   
     ## [111] Biobase_2.72.0                  lmom_3.3                       
     ## [113] png_0.1-9                       reformulas_0.4.4               
-    ## [115] ANCOMBC_2.14.0                  knitr_1.52                     
+    ## [115] ANCOMBC_2.14.0                  knitr_1.51                     
     ## [117] rstudioapi_0.19.0               geosphere_1.6-8                
     ## [119] tzdb_0.5.0                      rjson_0.2.23                   
     ## [121] nloptr_2.2.1                    checkmate_2.3.4                
-    ## [123] nlme_3.1-169                    zoo_1.9-1                      
+    ## [123] nlme_3.1-169                    zoo_1.8-15                     
     ## [125] proxy_0.4-29                    cachem_1.1.0                   
-    ## [127] GlobalOptions_0.1.4             rootSolve_1.8.2.4              
-    ## [129] parallel_4.6.1                  foreign_0.8-91                 
-    ## [131] desc_1.4.3                      pillar_1.11.1                  
-    ## [133] grid_4.6.1                      vctrs_0.7.3                    
-    ## [135] randomForest_4.7-1.2            ggpubr_1.0.0                   
-    ## [137] car_3.1-5                       cluster_2.1.8.2                
-    ## [139] htmlTable_2.5.0                 evaluate_1.0.5                 
-    ## [141] magick_2.9.1                    mvtnorm_1.4-2                  
-    ## [143] cli_3.6.6                       compiler_4.6.1                 
-    ## [145] rlang_1.3.0                     crayon_1.5.3                   
-    ## [147] ggsignif_0.6.4                  labeling_0.4.3                 
-    ## [149] interp_1.1-6                    fs_2.1.0                       
-    ## [151] stringi_1.8.9                   viridisLite_0.4.3              
-    ## [153] deldir_2.0-4                    BiocParallel_1.46.0            
-    ## [155] lmerTest_3.2-1                  gsl_2.1-9                      
-    ## [157] Biostrings_2.80.2               lazyeval_0.2.3                 
-    ## [159] Matrix_1.7-5                    hms_1.1.4                      
-    ## [161] patchwork_1.3.2                 NADA_1.6-1.2                   
-    ## [163] SummarizedExperiment_1.42.0     haven_2.5.5                    
-    ## [165] rbibutils_2.4.1                 Rfast_2.1.5.2                  
-    ## [167] broom_1.0.13                    RcppParallel_6.2.1             
-    ## [169] bslib_0.12.0                    directlabels_2026.8.27         
-    ## [171] readxl_1.5.0.1                  ape_5.8-1
+    ## [127] GlobalOptions_0.1.4             stringr_1.6.0                  
+    ## [129] rootSolve_1.8.2.4               parallel_4.6.1                 
+    ## [131] foreign_0.8-91                  desc_1.4.3                     
+    ## [133] pillar_1.11.1                   grid_4.6.1                     
+    ## [135] vctrs_0.7.3                     randomForest_4.7-1.2           
+    ## [137] ggpubr_1.0.0                    car_3.1-5                      
+    ## [139] cluster_2.1.8.2                 htmlTable_2.5.0                
+    ## [141] evaluate_1.0.5                  readr_2.2.0                    
+    ## [143] magick_2.9.1                    mvtnorm_1.4-2                  
+    ## [145] cli_3.6.6                       compiler_4.6.1                 
+    ## [147] rlang_1.3.0                     crayon_1.5.3                   
+    ## [149] ggsignif_0.6.4                  labeling_0.4.3                 
+    ## [151] interp_1.1-6                    forcats_1.0.1                  
+    ## [153] fs_2.1.0                        stringi_1.8.7                  
+    ## [155] viridisLite_0.4.3               deldir_2.0-4                   
+    ## [157] BiocParallel_1.46.0             lmerTest_3.2-1                 
+    ## [159] gsl_2.1-9                       Biostrings_2.80.1              
+    ## [161] lazyeval_0.2.3                  Matrix_1.7-5                   
+    ## [163] hms_1.1.4                       patchwork_1.3.2                
+    ## [165] NADA_1.6-1.2                    SummarizedExperiment_1.42.0    
+    ## [167] haven_2.5.5                     rbibutils_2.4.1                
+    ## [169] Rfast_2.1.5.2                   broom_1.0.13                   
+    ## [171] RcppParallel_5.1.11-2           bslib_0.11.0                   
+    ## [173] directlabels_2026.4.23          readxl_1.5.0                   
+    ## [175] ape_5.8-1

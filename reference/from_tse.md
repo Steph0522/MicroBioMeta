@@ -8,7 +8,7 @@ plain data frames that every MicroBioMeta function takes.
 ## Usage
 
 ``` r
-from_tse(tse, assay_name = "counts")
+from_tse(tse, assay.type = "counts")
 ```
 
 ## Arguments
@@ -18,9 +18,10 @@ from_tse(tse, assay_name = "counts")
   A `TreeSummarizedExperiment` or `SummarizedExperiment` object with
   taxa in rows and samples in columns.
 
-- assay_name:
+- assay.type:
 
-  Character. Name of the assay with the counts. Default `"counts"`.
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 
@@ -41,6 +42,15 @@ The taxonomy is built from the `rowData` columns named after taxonomic
 ranks (Kingdom or Domain, Phylum, Class, Order, Family, Genus, Species;
 any case). If `rowData` already has a `taxonomy` column, it is used as
 is.
+
+## Details
+
+Every MicroBioMeta function also takes a `(Tree)SummarizedExperiment`
+directly as `table`: the counts come from the `assay.type` assay, the
+taxonomy from `rowData`, the sample metadata from `colData` (unless
+`metadata` is given) and, for phylogenetic Hill numbers, the tree from
+`rowTree` (unless `tree` is given). `from_tse()` is only needed to get
+the plain data frames.
 
 ## See also
 

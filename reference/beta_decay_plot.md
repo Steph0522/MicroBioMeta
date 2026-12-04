@@ -26,7 +26,8 @@ beta_decay_plot(
   annotation_size = 3.5,
   x_axis_title = "Spatial distance (km)",
   y_axis_title = NULL,
-  title = NULL
+  title = NULL,
+  assay.type = "counts"
 )
 ```
 
@@ -34,8 +35,11 @@ beta_decay_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -119,6 +123,11 @@ beta_decay_plot(
 - title:
 
   Character. Plot title. `NULL` (default) shows no title.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

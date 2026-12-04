@@ -1,5 +1,7 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://steph0522.github.io/MicroBioMeta/404.html</loc></url>
+<url><loc>https://steph0522.github.io/MicroBioMeta/articles/comparison.html</loc></url>
+<url><loc>https://steph0522.github.io/MicroBioMeta/articles/comparison_es.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/articles/hill_diversity.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/articles/hill_diversity_es.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/articles/index.html</loc></url>
@@ -8,6 +10,8 @@
 <url><loc>https://steph0522.github.io/MicroBioMeta/articles/metabarcoding_es.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/articles/metagenomic.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/articles/metagenomic_es.html</loc></url>
+<url><loc>https://steph0522.github.io/MicroBioMeta/articles/tse.html</loc></url>
+<url><loc>https://steph0522.github.io/MicroBioMeta/articles/tse_es.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/authors.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/CODE_OF_CONDUCT.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/CONTRIBUTING.html</loc></url>
@@ -36,6 +40,7 @@
 <url><loc>https://steph0522.github.io/MicroBioMeta/reference/from_tse.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/reference/index.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/reference/merge_feature_taxonomy.html</loc></url>
+<url><loc>https://steph0522.github.io/MicroBioMeta/reference/MicroBioMeta-package.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/reference/pipe.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/reference/random_forest_lollipop_plot.html</loc></url>
 <url><loc>https://steph0522.github.io/MicroBioMeta/reference/ratios_bubble_plot.html</loc></url>

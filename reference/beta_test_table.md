@@ -2,7 +2,8 @@
 
 Runs a PERMANOVA (vegan::adonis2()) or a test of homogeneity of
 dispersions (vegan::betadisper()) on the distances between samples and
-returns the results as a table figure.
+returns the results as a data frame or, with `output = "plot"`, as a
+table figure.
 
 ## Usage
 
@@ -23,7 +24,9 @@ beta_test_table(
   diversity = "taxonomic",
   tree = NULL,
   traits = NULL,
-  tau = NULL
+  tau = NULL,
+  output = c("table", "plot"),
+  assay.type = "counts"
 )
 ```
 
@@ -31,8 +34,11 @@ beta_test_table(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -124,12 +130,24 @@ beta_test_table(
   (default) uses the mean distance between two reads of the pooled
   samples (Chao et al. 2019). Used when `diversity = "functional"`.
 
+- output:
+
+  Character. What to return: `"table"` (default), a data frame with the
+  results, or `"plot"`, the same results drawn as a table figure ready
+  to publish. Case-insensitive.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
+
 ## Value
 
-A ggplot object
+With `output = "table"`, a data frame with one row per term (`Term`,
+degrees of freedom, sums of squares, `R2`, `F`, p-value), numbers
+rounded to `digits`. With `output = "plot"`, a ggplot object
 ([`ggpubr::ggtexttable()`](https://rpkgs.datanovia.com/ggpubr/reference/ggtexttable.html))
-with the results table; significant p-values are in bold. Use
-`save_table = TRUE` to get the results as a tab-delimited file.
+with the same table; significant p-values are in bold.
 
 ## Details
 
@@ -149,7 +167,7 @@ table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
-# Example using a data frame
+# Example using a data frame: the results as a data frame...
 beta_test_table(
     table = table,
     metadata = metadata,
@@ -158,6 +176,24 @@ beta_test_table(
     test = "permanova",
     permutations = 999,
     strata_var = "Plot"
+)
+#>                 Term Df SumOfSqs    R2     F Pr(>F)
+#> 1           Location  1    1.051 0.074 3.564  0.001
+#> 2          Treatment  2    0.618 0.043 1.048  0.346
+#> 3 Location:Treatment  2    0.787 0.055 1.334  0.055
+#> 4           Residual 40   11.794 0.828    NA     NA
+#> 5              Total 45   14.249 1.000    NA     NA
+
+# ...or as a table figure
+beta_test_table(
+    table = table,
+    metadata = metadata,
+    formula_str = "Location*Treatment",
+    distance = "bray",
+    test = "permanova",
+    permutations = 999,
+    strata_var = "Plot",
+    output = "plot"
 )
 
 
@@ -172,7 +208,9 @@ beta_test_table(
     formula_str = "Location",
     test        = "betadisper"
 )
-
+#>        Term Df Sum Sq Mean Sq      F N.Perm Pr(>F)
+#> 1  Location  1  0.042   0.042 14.819    999  0.002
+#> 2 Residuals 44  0.126   0.003     NA     NA     NA
 
 # Compositional PERMANOVA (CLR via ALDEx2, then Euclidean)
 beta_test_table(
@@ -188,4 +226,8 @@ beta_test_table(
 #> conditions vector supplied
 #> operating in serial mode
 #> computing center with all features
+#>       Term Df  SumOfSqs    R2     F Pr(>F)
+#> 1 Location  1  25856.31 0.028 1.263  0.001
+#> 2 Residual 44 900980.51 0.972    NA     NA
+#> 3    Total 45 926836.82 1.000    NA     NA
 ```

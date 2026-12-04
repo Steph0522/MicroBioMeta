@@ -27,7 +27,8 @@ beta_dissimilarity_plot(
   strip_text_color = "black",
   aspect_ratio = NULL,
   save_table = FALSE,
-  table_filename = "betadiv_table.txt"
+  table_filename = "betadiv_table.txt",
+  assay.type = "counts"
 )
 ```
 
@@ -35,8 +36,11 @@ beta_dissimilarity_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -142,6 +146,11 @@ beta_dissimilarity_plot(
 
   Character. Name or path of the saved file (used when
   `save_table = TRUE`). Default `"betadiv_table.txt"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

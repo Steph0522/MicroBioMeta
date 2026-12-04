@@ -29,7 +29,8 @@ abundance_heatmap_plot(
   feature_prefix = "",
   max_label_length = 35,
   composite_names = TRUE,
-  draw = TRUE
+  draw = TRUE,
+  assay.type = "counts"
 )
 ```
 
@@ -37,8 +38,11 @@ abundance_heatmap_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -165,6 +169,11 @@ abundance_heatmap_plot(
   given, cells stretch to fill the panel they are placed in instead of
   having a fixed size.
 
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
+
 ## Value
 
 Invisibly, a `gTree` (grid grob) with the heatmap of the `top_n` most
@@ -195,7 +204,6 @@ abundance_heatmap_plot(
     name_legend_condition3 = "Plot"
 )
 
-# \donttest{
 heat <- abundance_heatmap_plot(
     table = table,
     metadata = metadata,
@@ -215,6 +223,4 @@ heat <- abundance_heatmap_plot(
     draw = FALSE
 )
 heat # printing the returned object draws the heatmap
-
-# }
 ```

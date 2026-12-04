@@ -17,7 +17,8 @@ alpha_hill_corr_plot(
   panel_label_bold = TRUE,
   save_table = FALSE,
   table_filename = "hill.txt",
-  x_axis_title = "Sequencing depth (number of reads)"
+  x_axis_title = "Sequencing depth (number of reads)",
+  assay.type = "counts"
 )
 ```
 
@@ -25,8 +26,11 @@ alpha_hill_corr_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - method:
 
@@ -76,6 +80,11 @@ alpha_hill_corr_plot(
 
   Character. Title of the x-axis of the three panels. Default
   `"Sequencing depth (number of reads)"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

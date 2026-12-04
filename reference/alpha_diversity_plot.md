@@ -43,7 +43,8 @@ alpha_diversity_plot(
   table_filename = "diversity.txt",
   diversity = "taxonomic",
   tree = NULL,
-  traits = NULL
+  traits = NULL,
+  assay.type = "counts"
 )
 ```
 
@@ -51,8 +52,11 @@ alpha_diversity_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -226,6 +230,11 @@ alpha_diversity_plot(
 
   A data frame with taxa in rows and traits in columns. Used when
   `diversity = "functional"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

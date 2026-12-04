@@ -21,7 +21,8 @@ beta_partition_ord_plot(
   panel_labels = NULL,
   panel_label_bold = TRUE,
   save_table = FALSE,
-  table_filename = "beta_partition"
+  table_filename = "beta_partition",
+  assay.type = "counts"
 )
 ```
 
@@ -29,8 +30,11 @@ beta_partition_ord_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -94,6 +98,11 @@ beta_partition_ord_plot(
   Character. Base name or path of the saved files (used when
   `save_table = TRUE`): three files, `<name>_jacs.txt`,
   `<name>_jtus.txt` and `<name>_jnes.txt`. Default `"beta_partition"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

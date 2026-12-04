@@ -15,7 +15,7 @@ function takes."><meta name="twitter:card" content="summary_large_image"><meta n
 
     <a class="navbar-brand me-2" href="../index.html">MicroBioMeta</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,11 +30,15 @@ function takes."><meta name="twitter:card" content="summary_large_image"><meta n
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
+    <li><a class="dropdown-item" href="../articles/tse.html">TreeSummarizedExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
+    <li><a class="dropdown-item" href="../articles/tse_es.html">TreeSummarizedExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -65,7 +69,7 @@ function takes.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">from_tse</span><span class="op">(</span><span class="va">tse</span>, assay_name <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">from_tse</span><span class="op">(</span><span class="va">tse</span>, assay.type <span class="op">=</span> <span class="st">"counts"</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -77,8 +81,9 @@ function takes.</p>
 object with taxa in rows and samples in columns.</p></dd>
 
 
-<dt id="arg-assay-name">assay_name<a class="anchor" aria-label="anchor" href="#arg-assay-name"></a></dt>
-<dd><p>Character. Name of the assay with the counts. Default
+<dt id="arg-assay-type">assay.type<a class="anchor" aria-label="anchor" href="#arg-assay-type"></a></dt>
+<dd><p>Character. Name of the assay with the counts, used when
+the input is a <code>(Tree)SummarizedExperiment</code>. Default
 <code>"counts"</code>.</p></dd>
 
 </dl></div>
@@ -98,6 +103,16 @@ column <code>taxonomy</code> with the full taxonomic string
 taxonomic ranks (Kingdom or Domain, Phylum, Class, Order, Family,
 Genus, Species; any case). If <code>rowData</code> already has a
 <code>taxonomy</code> column, it is used as is.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Every MicroBioMeta function also takes a
+<code>(Tree)SummarizedExperiment</code> directly as <code>table</code>: the counts
+come from the <code>assay.type</code> assay, the taxonomy from <code>rowData</code>,
+the sample metadata from <code>colData</code> (unless <code>metadata</code> is
+given) and, for phylogenetic Hill numbers, the tree from <code>rowTree</code>
+(unless <code>tree</code> is given). <code>from_tse()</code> is only needed to get
+the plain data frames.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

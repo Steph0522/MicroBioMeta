@@ -27,7 +27,8 @@ abundance_bar_plot(
   aspect_ratio = NULL,
   add_remained = FALSE,
   save_table = FALSE,
-  table_filename = "relative_abundance.txt"
+  table_filename = "relative_abundance.txt",
+  assay.type = "counts"
 )
 ```
 
@@ -35,8 +36,11 @@ abundance_bar_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -144,6 +148,11 @@ abundance_bar_plot(
   Character. Name or path of the saved file (used when
   `save_table = TRUE`). Default `"relative_abundance.txt"`.
 
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
+
 ## Value
 
 A ggplot object with the stacked bar plot of relative abundances.
@@ -184,5 +193,4 @@ abundance_bar_plot(
     top_n = 30,
     add_remained = TRUE
 )
-#> Phylum names were updated to their validly published names (Oren & Garrity 2021, used by NCBI Taxonomy): Actinobacteriota -> Actinomycetota, Chloroflexi -> Chloroflexota, Cyanobacteria -> Cyanobacteriota, Firmicutes -> Bacillota, Proteobacteria -> Pseudomonadota (shown once per session).
 ```

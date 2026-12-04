@@ -21,7 +21,8 @@ ancombc_plot(
   y_axis_title = NULL,
   bar_colors = c("#56B4E9", "#E69F00"),
   save_table = FALSE,
-  table_filename = "ancombc_results.txt"
+  table_filename = "ancombc_results.txt",
+  assay.type = "counts"
 )
 ```
 
@@ -29,8 +30,11 @@ ancombc_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -109,6 +113,11 @@ ancombc_plot(
   Character. Name or path of the saved file (used when
   `save_table = TRUE`). Default `"ancombc_results.txt"`.
 
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
+
 ## Value
 
 A ggplot object: a bar plot (2 groups) or a heatmap (3 or more groups).
@@ -122,17 +131,15 @@ table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
-# \donttest{
-ancombc_plot(
-    table = table,
-    metadata = metadata,
-    group_col = "Location",
-    min_prevalence = 0.3,
-    p_adjust_method = "BH"
-)
-#> Registered S3 method overwritten by 'lme4':
-#>   method           from
-#>   na.action.merMod car 
+if (requireNamespace("ANCOMBC", quietly = TRUE)) {
+    ancombc_plot(
+        table = table,
+        metadata = metadata,
+        group_col = "Location",
+        min_prevalence = 0.3,
+        p_adjust_method = "BH"
+    )
+}
 #> Checking the input data type ...
 #> The input data is of type: matrix
 #> The imported data is in a generic 'matrix'/'data.frame' format.
@@ -149,14 +156,10 @@ ancombc_plot(
 #> PASS
 #> Obtaining initial estimates ...
 #> Estimating sample-specific biases ...
-#> Loading required package: foreach
-#> Loading required package: rngtools
 #> ANCOM-BC2 primary results ...
 #> Sensitivity analysis is currently turned off.
 #> Since sensitivity analysis is essential for reducing false positives,
 #> it is highly recommended to enable it unless your primary focus is power.
 #> Are you sure you want to proceed without it?
 #> Term 'Location': 1 significant taxa
-
-# }
 ```

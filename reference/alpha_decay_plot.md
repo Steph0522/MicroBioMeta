@@ -32,7 +32,8 @@ alpha_decay_plot(
   panel_label_case = "upper",
   panel_labels = NULL,
   panel_label_bold = TRUE,
-  strip_text_bold = FALSE
+  strip_text_bold = FALSE,
+  assay.type = "counts"
 )
 ```
 
@@ -40,8 +41,11 @@ alpha_decay_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -149,6 +153,11 @@ alpha_decay_plot(
 - strip_text_bold:
 
   Logical. If `TRUE`, the facet strip labels are bold. Default `FALSE`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

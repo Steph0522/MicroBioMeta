@@ -20,7 +20,8 @@ ratios_bubble_plot(
   legend_title = NULL,
   group_colors = NULL,
   save_table = FALSE,
-  table_filename = "ratios_bubble_table.txt"
+  table_filename = "ratios_bubble_table.txt",
+  assay.type = "counts"
 )
 ```
 
@@ -28,8 +29,11 @@ ratios_bubble_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -89,6 +93,11 @@ ratios_bubble_plot(
 
   Character. Name or path of the saved file (used when
   `save_table = TRUE`). Default `"ratios_bubble_table.txt"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

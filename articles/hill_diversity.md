@@ -13,6 +13,18 @@ and
 for beta diversity. The calculations with a tree or with traits come
 from `hilldiv3` ([Alberdi and Gilbert 2019](#ref-alberdi2019guide)).
 
+## Installation
+
+Install `MicroBioMeta` from Bioconductor with:
+
+``` r
+
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("MicroBioMeta")
+```
+
 ## Why Hill numbers
 
 Hill numbers ([Hill 1973](#ref-hill1973diversity); [Jost
@@ -356,7 +368,12 @@ beta_test_table(
 )
 ```
 
-![](hill_diversity_files/figure-html/permanova-tax-1.png)
+    ##                     Term Df SumOfSqs    R2      F Pr(>F)
+    ## 1           Type_of_soil  2    7.073 0.624 59.553  0.001
+    ## 2              Treatment  2    0.432 0.038  3.640  0.017
+    ## 3 Type_of_soil:Treatment  4    0.503 0.044  2.119  0.076
+    ## 4               Residual 56    3.325 0.293     NA     NA
+    ## 5                  Total 64   11.334 1.000     NA     NA
 
 Phylogenetic:
 
@@ -373,7 +390,12 @@ beta_test_table(
 )
 ```
 
-![](hill_diversity_files/figure-html/permanova-phylo-1.png)
+    ##                     Term Df SumOfSqs    R2      F Pr(>F)
+    ## 1           Type_of_soil  2    0.059 0.335 18.618  0.001
+    ## 2              Treatment  2    0.013 0.074  4.129  0.004
+    ## 3 Type_of_soil:Treatment  4    0.016 0.088  2.452  0.013
+    ## 4               Residual 56    0.089 0.503     NA     NA
+    ## 5                  Total 64    0.177 1.000     NA     NA
 
 Functional:
 
@@ -390,7 +412,12 @@ beta_test_table(
 )
 ```
 
-![](hill_diversity_files/figure-html/permanova-func-1.png)
+    ##                     Term Df SumOfSqs    R2      F Pr(>F)
+    ## 1           Type_of_soil  2    6.687 0.631 59.536  0.001
+    ## 2              Treatment  2    0.400 0.038  3.559  0.013
+    ## 3 Type_of_soil:Treatment  4    0.371 0.035  1.652  0.131
+    ## 4               Residual 56    3.145 0.297     NA     NA
+    ## 5                  Total 64   10.603 1.000     NA     NA
 
 `test = "betadisper"` works the same way for the three types. Here is
 the phylogenetic one. At $`q = 1`$ the dispersions differ between types
@@ -411,7 +438,9 @@ beta_test_table(
 )
 ```
 
-![](hill_diversity_files/figure-html/betadisper-1.png)
+    ##           Term Df Sum Sq Mean Sq     F N.Perm Pr(>F)
+    ## 1 Type_of_soil  2  0.015   0.008 7.841    999  0.001
+    ## 2    Residuals 62  0.060   0.001    NA     NA     NA
 
 ## References
 
@@ -506,17 +535,15 @@ sessionInfo()
 
     ## R version 4.6.1 (2026-06-24 ucrt)
     ## Platform: x86_64-w64-mingw32/x64
-    ## Running under: Windows 10 x64 (build 19045)
+    ## Running under: Windows 11 x64 (build 26300)
     ## 
     ## Matrix products: default
     ##   LAPACK version 3.12.1
     ## 
     ## locale:
-    ## [1] LC_COLLATE=Spanish_Latin America.utf8 
-    ## [2] LC_CTYPE=Spanish_Latin America.utf8   
-    ## [3] LC_MONETARY=Spanish_Latin America.utf8
-    ## [4] LC_NUMERIC=C                          
-    ## [5] LC_TIME=Spanish_Latin America.utf8    
+    ## [1] LC_COLLATE=Spanish_Mexico.utf8  LC_CTYPE=Spanish_Mexico.utf8   
+    ## [3] LC_MONETARY=Spanish_Mexico.utf8 LC_NUMERIC=C                   
+    ## [5] LC_TIME=Spanish_Mexico.utf8    
     ## 
     ## time zone: America/Mexico_City
     ## tzcode source: internal
@@ -525,63 +552,32 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] MicroBioMeta_0.99.0
+    ## [1] MicroBioMeta_0.99.3 BiocStyle_2.40.0   
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] deldir_2.0-4                gridExtra_2.3.1            
-    ##   [3] permute_0.9-10              rlang_1.3.0                
-    ##   [5] magrittr_2.0.5              otel_0.2.0                 
-    ##   [7] matrixStats_1.5.0           compiler_4.6.1             
-    ##   [9] mgcv_1.9-4                  hillR_0.5.2                
-    ##  [11] png_0.1-9                   systemfonts_1.3.2          
-    ##  [13] vctrs_0.7.3                 stringr_1.6.0              
-    ##  [15] pkgconfig_2.0.3             fastmap_1.2.0              
-    ##  [17] backports_1.5.1             XVector_0.52.0             
-    ##  [19] labeling_0.4.3              rmarkdown_2.32             
-    ##  [21] ragg_1.5.2                  purrr_1.2.2                
-    ##  [23] xfun_0.61                   Rfast_2.1.5.2              
-    ##  [25] randomForest_4.7-1.2        cachem_1.1.0               
-    ##  [27] jsonlite_2.0.0              DelayedArray_0.38.2        
-    ##  [29] BiocParallel_1.46.0         jpeg_0.1-11                
-    ##  [31] broom_1.0.13                parallel_4.6.1             
-    ##  [33] cluster_2.1.8.2             R6_2.6.1                   
-    ##  [35] stringi_1.8.9               bslib_0.12.0               
-    ##  [37] RColorBrewer_1.1-3          car_3.1-5                  
-    ##  [39] zCompositions_1.6.2         GenomicRanges_1.64.0       
-    ##  [41] jquerylib_0.1.4             Rcpp_1.1.2                 
-    ##  [43] Seqinfo_1.2.0               SummarizedExperiment_1.42.0
-    ##  [45] knitr_1.52                  hilldiv3_3.1.1             
-    ##  [47] directlabels_2026.8.27      IRanges_2.46.0             
-    ##  [49] Matrix_1.7-5                splines_4.6.1              
-    ##  [51] tidyselect_1.2.1            dichromat_2.0-1            
-    ##  [53] abind_1.4-8                 yaml_2.3.12                
-    ##  [55] ggVennDiagram_1.5.7         vegan_2.7-6                
-    ##  [57] codetools_0.2-20            lattice_0.22-9             
-    ##  [59] tibble_3.3.1                Biobase_2.72.0             
-    ##  [61] withr_3.0.3                 S7_0.2.2                   
-    ##  [63] evaluate_1.0.5              desc_1.4.3                 
-    ##  [65] survival_3.8-6              RcppParallel_6.2.1         
-    ##  [67] pillar_1.11.1               ggpubr_1.0.0               
-    ##  [69] MatrixGenerics_1.24.0       carData_3.0-6              
-    ##  [71] stats4_4.6.1                NADA_1.6-1.2               
-    ##  [73] generics_0.1.4              truncnorm_1.0-9            
-    ##  [75] S4Vectors_0.50.3            ggplot2_4.0.3              
-    ##  [77] scales_1.4.0                ALDEx2_1.44.0              
-    ##  [79] glue_1.8.1                  tools_4.6.1                
-    ##  [81] interp_1.1-6                data.table_1.18.6.1        
-    ##  [83] ggsignif_0.6.4              ggvenn_0.1.19              
-    ##  [85] fs_2.1.0                    cowplot_1.2.0              
-    ##  [87] grid_4.6.1                  tidyr_1.3.2                
-    ##  [89] ape_5.8-1                   latticeExtra_0.6-31        
-    ##  [91] nlme_3.1-169                patchwork_1.3.2            
-    ##  [93] Formula_1.2-6               cli_3.6.6                  
-    ##  [95] zigg_0.0.2                  textshaping_1.0.5          
-    ##  [97] S4Arrays_1.12.0             dplyr_1.2.1                
-    ##  [99] gtable_0.3.6                ggh4x_0.3.1                
-    ## [101] rstatix_1.1.0               sass_0.4.10                
-    ## [103] digest_0.6.39               progressr_1.0.0            
-    ## [105] BiocGenerics_0.58.1         SparseArray_1.12.2         
-    ## [107] ggrepel_0.9.8               htmlwidgets_1.6.4          
-    ## [109] farver_2.1.2                htmltools_0.5.9            
-    ## [111] pkgdown_2.2.1               lifecycle_1.0.5            
-    ## [113] MASS_7.3-65
+    ##  [1] gtable_0.3.6        xfun_0.60           bslib_0.11.0       
+    ##  [4] ggplot2_4.0.3       htmlwidgets_1.6.4   ggrepel_0.9.8      
+    ##  [7] rstatix_1.1.0       lattice_0.22-9      vctrs_0.7.3        
+    ## [10] tools_4.6.1         generics_0.1.4      parallel_4.6.1     
+    ## [13] tibble_3.3.1        cluster_2.1.8.2     hilldiv3_3.2.1     
+    ## [16] pkgconfig_2.0.3     Matrix_1.7-5        RColorBrewer_1.1-3 
+    ## [19] S7_0.2.2            desc_1.4.3          lifecycle_1.0.5    
+    ## [22] stringr_1.6.0       compiler_4.6.1      farver_2.1.2       
+    ## [25] textshaping_1.0.5   carData_3.0-6       permute_0.9-10     
+    ## [28] htmltools_0.5.9     sass_0.4.10         yaml_2.3.12        
+    ## [31] Formula_1.2-5       pillar_1.11.1       pkgdown_2.2.1      
+    ## [34] car_3.1-5           hillR_0.5.2         ggpubr_1.0.0       
+    ## [37] jquerylib_0.1.4     tidyr_1.3.2         MASS_7.3-65        
+    ## [40] cachem_1.1.0        vegan_2.7-5         abind_1.4-8        
+    ## [43] nlme_3.1-169        tidyselect_1.2.1    ggh4x_0.3.1        
+    ## [46] digest_0.6.39       stringi_1.8.7       dplyr_1.2.1        
+    ## [49] purrr_1.2.2         bookdown_0.47       splines_4.6.1      
+    ## [52] labeling_0.4.3      fastmap_1.2.0       grid_4.6.1         
+    ## [55] cli_3.6.6           magrittr_2.0.5      patchwork_1.3.2    
+    ## [58] broom_1.0.13        ape_5.8-1           withr_3.0.3        
+    ## [61] scales_1.4.0        backports_1.5.1     rmarkdown_2.31     
+    ## [64] otel_0.2.0          ggsignif_0.6.4      ragg_1.5.2         
+    ## [67] evaluate_1.0.5      knitr_1.51          mgcv_1.9-4         
+    ## [70] rlang_1.3.0         Rcpp_1.1.2          glue_1.8.1         
+    ## [73] BiocManager_1.30.27 rstudioapi_0.19.0   jsonlite_2.0.0     
+    ## [76] R6_2.6.1            systemfonts_1.3.2   fs_2.1.0

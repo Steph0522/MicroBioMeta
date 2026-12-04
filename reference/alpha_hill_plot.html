@@ -11,7 +11,7 @@ metadata variables and with statistical comparisons between groups."><meta name=
 
     <a class="navbar-brand me-2" href="../index.html">MicroBioMeta</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,11 +26,15 @@ metadata variables and with statistical comparisons between groups."><meta name=
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
+    <li><a class="dropdown-item" href="../articles/tse.html">TreeSummarizedExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
+    <li><a class="dropdown-item" href="../articles/tse_es.html">TreeSummarizedExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -93,7 +97,8 @@ metadata variables and with statistical comparisons between groups.</p>
 <span>  diversity <span class="op">=</span> <span class="st">"taxonomic"</span>,</span>
 <span>  tree <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  traits <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  tau <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  tau <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  assay.type <span class="op">=</span> <span class="st">"counts"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -102,7 +107,8 @@ metadata variables and with statistical comparisons between groups.</p>
 
 
 <dl><dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
-<dd><p>A data frame with taxa in rows and samples in columns.
+<dd><p>A data frame with taxa in rows and samples in columns, or a
+<code>(Tree)SummarizedExperiment</code> (see <code><a href="from_tse.html">from_tse</a></code>).
 The last column must be named <code>taxonomy</code>, containing full taxonomic strings.</p></dd>
 
 
@@ -292,6 +298,12 @@ distances with <code><a href="https://alberdilab.github.io/hilldiv3/reference/tr
 distance or more count as different functional groups. <code>NULL</code> (default)
 uses the mean distance between two reads of the pooled samples (Chao et al.
 2019). Used when <code>diversity = "functional"</code>.</p></dd>
+
+
+<dt id="arg-assay-type">assay.type<a class="anchor" aria-label="anchor" href="#arg-assay-type"></a></dt>
+<dd><p>Character. Name of the assay with the counts, used when
+the input is a <code>(Tree)SummarizedExperiment</code>. Default
+<code>"counts"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

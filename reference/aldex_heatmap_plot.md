@@ -24,7 +24,8 @@ aldex_heatmap_plot(
   group_colors = NULL,
   save_table = FALSE,
   table_filename = "aldex_pval_effect.txt",
-  draw = TRUE
+  draw = TRUE,
+  assay.type = "counts"
 )
 ```
 
@@ -32,8 +33,11 @@ aldex_heatmap_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -137,6 +141,11 @@ aldex_heatmap_plot(
   device. Use `FALSE` to only build the returned grob without drawing
   it.
 
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
+
 ## Value
 
 Invisibly, a `gTree` (grid grob) with the heatmap. Printing it (e.g.
@@ -173,7 +182,6 @@ aldex_heatmap_plot(
 # hand: group_colors (difference bars, named after the groups),
 # effect_colors (negative, zero and positive effect size), pvalue_colors
 # (one color per p-value class) and heatmap_colors (median clr values)
-# \donttest{
 aldex_heatmap_plot(
     table = table,
     metadata = metadata,
@@ -191,5 +199,4 @@ aldex_heatmap_plot(
 )
 #> Warning: values are unreliable when estimated with so few MC smps
 
-# }
 ```

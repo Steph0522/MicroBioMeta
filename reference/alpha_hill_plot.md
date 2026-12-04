@@ -42,7 +42,8 @@ alpha_hill_plot(
   diversity = "taxonomic",
   tree = NULL,
   traits = NULL,
-  tau = NULL
+  tau = NULL,
+  assay.type = "counts"
 )
 ```
 
@@ -50,8 +51,11 @@ alpha_hill_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -239,6 +243,11 @@ alpha_hill_plot(
   distance or more count as different functional groups. `NULL`
   (default) uses the mean distance between two reads of the pooled
   samples (Chao et al. 2019). Used when `diversity = "functional"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

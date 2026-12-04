@@ -4,18 +4,24 @@
 microbiome data. This tutorial walks through an example of its use with
 metabarcoding data.
 
+MicroBioMeta takes the feature table, the taxonomy and the sample
+metadata as they come out of QIIME 2, Kraken2 or similar pipelines
+(plain tables), or a `TreeSummarizedExperiment`. Several Bioconductor
+and CRAN packages cover microbiome analysis: `phyloseq` and `microbiome`
+work on `phyloseq` objects, `mia` and `miaViz` on
+`TreeSummarizedExperiment`, and `MicrobiotaProcess` on its own tidy
+container. MicroBioMeta is complementary to them: it works directly on
+plain tables and is focused on getting from the tables to a
+publication-ready figure with its statistics in one call, uses Hill
+numbers (taxonomic, phylogenetic and functional) for alpha and beta
+diversity, and is compositional by default (CLR/Aitchison). The vignette
+*MicroBioMeta, phyloseq and microbiome: a short comparison* shows the
+same figures made with each package, and *Using MicroBioMeta with
+TreeSummarizedExperiment* shows how to use it from a TSE.
+
 ## Installation
 
-`MicroBioMeta` is not on Bioconductor yet. For now, install it from
-GitHub:
-
-``` r
-
-# install.packages("remotes")
-remotes::install_github("Steph0522/MicroBioMeta")
-```
-
-Once it is accepted in Bioconductor, it will be installed with:
+Install `MicroBioMeta` from Bioconductor with:
 
 ``` r
 
@@ -57,19 +63,22 @@ Let’s also load the other packages we’ll need:
 
 ``` r
 
-library(tidyverse)
+library(dplyr)
+library(tibble)
+library(ggplot2)
 ```
 
-[`tidyverse`](https://tidyverse.org/) is used for all the data wrangling
-and visualizations.
+[`dplyr`](https://dplyr.tidyverse.org/) and
+[`tibble`](https://tibble.tidyverse.org/) are used for data wrangling
+and [`ggplot2`](https://ggplot2.tidyverse.org/) to save figures.
 
 Next, we load the data and reformat it. This dataset was processed in
 [`QIIME2`](https://qiime2.org/) ([Bolyen et al.
 2019](#ref-bolyen2019qiime2)), so its `.qza` artifacts were originally
 imported into R with the [`qiime2R`](https://github.com/jbisanz/qiime2R)
 package ([Bisanz 2018](#ref-bisanz2018qiime2r)) (MIT License, © 2018
-Jordan Bisanz), whose `read_qza()` `MicroBioMeta`’s own taxonomy parser
-is adapted from. If you have your own `.qza` artifacts,
+Jordan Bisanz), whose `parse_taxonomy()` `MicroBioMeta`’s own taxonomy
+parser is adapted from. If you have your own `.qza` artifacts,
 [`qiime2R::read_qza()`](https://rdrr.io/pkg/qiime2R/man/read_qza.html)
 (`devtools::install_github("jbisanz/qiime2R")`) is the way to bring them
 into R.
@@ -187,13 +196,6 @@ table_bac <- merge_feature_taxonomy(
     table = table_bacteria,
     taxonomy = taxonomy_bacteria
 )
-```
-
-    ## Warning in merge_feature_taxonomy(table = table_bacteria, taxonomy =
-    ## taxonomy_bacteria): 83 taxonomy IDs are not present in the table and will be
-    ## excluded from the result.
-
-``` r
 
 table_fung <- merge_feature_taxonomy(
     table = table_fungi,
@@ -222,13 +224,13 @@ identity, and abundance. Let’s explore each of them.
 ### Abundance barplots
 
 Abundance barplots are useful to identify patterns in community
-composition based on taxonomic identity.\
+composition based on taxonomic identity.  
 This function generates stacked barplots of relative abundances using an
 abundance table and a metadata file as input.
 
 The `taxonomy_db` parameter specifies the taxonomic reference database
 used for taxonomic assignment: `"silva"` (default), `"gg2"`
-(Greengenes2), `"unite"` or `"Kraken2"`.\
+(Greengenes2), `"unite"` or `"Kraken2"`.  
 The `x_col` parameter indicates the column in the metadata used for
 grouping samples along the x-axis, while `facet_by` defines the metadata
 column used to split the plot into facets.
@@ -241,7 +243,7 @@ displayed in the barplot.
 
 If `add_remained = TRUE`, the relative abundances are completed to 100%
 by adding a gray category representing the remaining taxa not explicitly
-displayed; if `FALSE`, only the selected taxa are shown.\
+displayed; if `FALSE`, only the selected taxa are shown.  
 The `label` parameter defines the legend title displayed in the plot.
 
 The x-axis tick labels can be rotated with `x_label_angle` (default `0`,
@@ -341,18 +343,18 @@ this is consistent with all functions from now on.
 
 The parameters `condition1`, `condition2`, and `condition3` define the
 three metadata variables to be displayed as horizontal annotations above
-the heatmap.\
+the heatmap.  
 Custom color palettes for each annotation can be specified using
 `colors_condition1`, `colors_condition2`, and `colors_condition3`,
-respectively.\
+respectively.  
 Legend titles for these annotations can be customized with
 `name_legend_condition1`, `name_legend_condition2`, and
 `name_legend_condition3`.
 
 The `top_n` argument controls the number of most abundant features
-included in the heatmap.\
+included in the heatmap.  
 If `cluster = TRUE`, rows are hierarchically clustered; if `FALSE`,
-features are ordered by decreasing relative abundance.\
+features are ordered by decreasing relative abundance.  
 The `show_column_names` parameter determines whether sample names are
 displayed in the heatmap.
 
@@ -548,12 +550,11 @@ and
 [`beta_decay_plot()`](https://steph0522.github.io/MicroBioMeta/reference/beta_decay_plot.md):
 `"colorb"` (default, the colorblind-friendly Okabe-Ito palette),
 `"safe"` (the colorblind-friendly CARTO “Safe” palette; as in
-[`rcartocolor::carto_pal()`](https://jakubnowosad.com/rcartocolor/reference/carto_pal.html),
-with 3 to 11 groups the last one is grey), `"earth"` (CARTO “Earth”,
-brown to teal; best for two groups or ordered groups, since the middle
-colors are pale), `"grey"`, `"viridis"` or `"brewer"`. `group_colors`
-overrides `palette` with your own colors. Here the microbial eukaryote
-example above with `"safe"`:
+`rcartocolor::carto_pal()`, with 3 to 11 groups the last one is grey),
+`"earth"` (CARTO “Earth”, brown to teal; best for two groups or ordered
+groups, since the middle colors are pale), `"grey"`, `"viridis"` or
+`"brewer"`. `group_colors` overrides `palette` with your own colors.
+Here the microbial eukaryote example above with `"safe"`:
 
 ``` r
 
@@ -1077,12 +1078,13 @@ behind the plot as a tab-delimited file**.
 for bacteria, `aitchison` for microbial eukaryotes), so the significance
 test evaluates the same notion of dissimilarity shown in the plot.
 
-The result is a table figure (a ggplot), so it can be combined with
-other plots
+By default the result is a data frame with the numbers of the test
+(first example). With `output = "plot"` (second example) the same
+results come as a table figure (a ggplot), ready to combine with other
+plots
 (e.g. [`cowplot::plot_grid()`](https://wilkelab.org/cowplot/reference/plot_grid.html))
-or saved with
+or to save with
 [`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html).
-Use `save_table = TRUE` to also get the results as a text file.
 
 ``` r
 
@@ -1108,7 +1110,12 @@ beta_test_table(
 
     ## computing center with all features
 
-![](metabarcoding_files/figure-html/permanova-1-1.png)
+    ##                     Term Df  SumOfSqs    R2     F Pr(>F)
+    ## 1           Type_of_soil  3 124317.24 0.173 5.227  0.001
+    ## 2              Treatment  2  14521.96 0.020 0.916  0.640
+    ## 3 Type_of_soil:Treatment  6  49766.79 0.069 1.046  0.324
+    ## 4               Residual 67 531182.14 0.738    NA     NA
+    ## 5                  Total 78 719788.13 1.000    NA     NA
 
 ``` r
 
@@ -1119,7 +1126,8 @@ beta_test_table(
     formula_str = "Type_of_soil*Treatment",
     distance = "aitchison",
     test = "permanova",
-    permutations = 999
+    permutations = 999,
+    output = "plot"
 )
 ```
 
@@ -1431,9 +1439,6 @@ table_bacteria_compar <- table_bacteria[match(metadata_bacteria_compar$SAMPLEID,
 
 table_bac_compar <- merge_feature_taxonomy(table_bacteria_compar, taxonomy_bacteria)
 ```
-
-    ## Warning in merge_feature_taxonomy(table_bacteria_compar, taxonomy_bacteria): 83
-    ## taxonomy IDs are not present in the table and will be excluded from the result.
 
 We can visualize differential abundance using a **volcano plot**.
 Significant taxa are labeled with their name; `label_size` controls the
@@ -1805,17 +1810,15 @@ sessionInfo()
 
     ## R version 4.6.1 (2026-06-24 ucrt)
     ## Platform: x86_64-w64-mingw32/x64
-    ## Running under: Windows 10 x64 (build 19045)
+    ## Running under: Windows 11 x64 (build 26300)
     ## 
     ## Matrix products: default
     ##   LAPACK version 3.12.1
     ## 
     ## locale:
-    ## [1] LC_COLLATE=Spanish_Latin America.utf8 
-    ## [2] LC_CTYPE=Spanish_Latin America.utf8   
-    ## [3] LC_MONETARY=Spanish_Latin America.utf8
-    ## [4] LC_NUMERIC=C                          
-    ## [5] LC_TIME=Spanish_Latin America.utf8    
+    ## [1] LC_COLLATE=Spanish_Mexico.utf8  LC_CTYPE=Spanish_Mexico.utf8   
+    ## [3] LC_MONETARY=Spanish_Mexico.utf8 LC_NUMERIC=C                   
+    ## [5] LC_TIME=Spanish_Mexico.utf8    
     ## 
     ## time zone: America/Mexico_City
     ## tzcode source: internal
@@ -1824,99 +1827,99 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ##  [1] doRNG_1.8.6.3       rngtools_1.5.2      foreach_1.5.2      
-    ##  [4] lubridate_1.9.5     forcats_1.0.1       stringr_1.6.0      
-    ##  [7] dplyr_1.2.1         purrr_1.2.2         readr_2.2.0        
-    ## [10] tidyr_1.3.2         tibble_3.3.1        ggplot2_4.0.3      
-    ## [13] tidyverse_2.0.0     MicroBioMeta_0.99.0
+    ## [1] doRNG_1.8.6.3       rngtools_1.5.2      foreach_1.5.2      
+    ## [4] ggplot2_4.0.3       tibble_3.3.1        dplyr_1.2.1        
+    ## [7] MicroBioMeta_0.99.3 BiocStyle_2.40.0   
     ## 
     ## loaded via a namespace (and not attached):
     ##   [1] fs_2.1.0                    matrixStats_1.5.0          
-    ##   [3] httr_1.4.9                  betapart_1.6.1             
+    ##   [3] httr_1.4.8                  betapart_1.6.1             
     ##   [5] RColorBrewer_1.1-3          doParallel_1.0.17          
     ##   [7] numDeriv_2016.8-1.1         tools_4.6.1                
     ##   [9] backports_1.5.1             R6_2.6.1                   
-    ##  [11] vegan_2.7-6                 mgcv_1.9-4                 
+    ##  [11] vegan_2.7-5                 mgcv_1.9-4                 
     ##  [13] GetoptLong_1.1.1            permute_0.9-10             
     ##  [15] withr_3.0.3                 gridExtra_2.3.1            
     ##  [17] cli_3.6.6                   Biobase_2.72.0             
     ##  [19] textshaping_1.0.5           Cairo_1.7-0                
-    ##  [21] sandwich_3.1-3              labeling_0.4.3             
+    ##  [21] sandwich_3.1-2              labeling_0.4.3             
     ##  [23] sass_0.4.10                 mvtnorm_1.4-2              
     ##  [25] S7_0.2.2                    randomForest_4.7-1.2       
-    ##  [27] proxy_0.4-29                pkgdown_2.2.1              
-    ##  [29] systemfonts_1.3.2           foreign_0.8-91             
-    ##  [31] dichromat_2.0-1             itertools_0.1-3            
-    ##  [33] readxl_1.5.0.1              rstudioapi_0.19.0          
+    ##  [27] readr_2.2.0                 proxy_0.4-29               
+    ##  [29] pkgdown_2.2.1               systemfonts_1.3.2          
+    ##  [31] foreign_0.8-91              itertools_0.1-3            
+    ##  [33] readxl_1.5.0                rstudioapi_0.19.0          
     ##  [35] generics_0.1.4              ggVennDiagram_1.5.7        
     ##  [37] shape_1.4.6.1               gtools_3.9.5               
     ##  [39] car_3.1-5                   Matrix_1.7-5               
     ##  [41] interp_1.1-6                DescTools_0.99.60          
-    ##  [43] S4Vectors_0.50.3            abind_1.4-8                
-    ##  [45] lifecycle_1.0.5             multcomp_1.4-32            
+    ##  [43] S4Vectors_0.50.1            abind_1.4-8                
+    ##  [45] lifecycle_1.0.5             multcomp_1.4-31            
     ##  [47] yaml_2.3.12                 carData_3.0-6              
     ##  [49] SummarizedExperiment_1.42.0 SparseArray_1.12.2         
     ##  [51] grid_4.6.1                  crayon_1.5.3               
     ##  [53] lattice_0.22-9              haven_2.5.5                
     ##  [55] cowplot_1.2.0               magick_2.9.1               
-    ##  [57] pillar_1.11.1               knitr_1.52                 
+    ##  [57] pillar_1.11.1               knitr_1.51                 
     ##  [59] ComplexHeatmap_2.28.0       rcdd_1.6-1                 
     ##  [61] GenomicRanges_1.64.0        rjson_0.2.23               
     ##  [63] boot_1.3-32                 gld_2.6.8                  
     ##  [65] codetools_0.2-20            fastmatch_1.1-8            
-    ##  [67] picante_1.8.4               glue_1.8.1                 
-    ##  [69] ggvenn_0.1.19               data.table_1.18.6.1        
+    ##  [67] picante_1.8.2               glue_1.8.1                 
+    ##  [69] ggvenn_0.1.19               data.table_1.18.4          
     ##  [71] vctrs_0.7.3                 png_0.1-9                  
     ##  [73] Rdpack_2.6.6                cellranger_1.1.0           
     ##  [75] gtable_0.3.6                cachem_1.1.0               
-    ##  [77] zigg_0.0.2                  xfun_0.61                  
+    ##  [77] zigg_0.0.2                  xfun_0.60                  
     ##  [79] rbibutils_2.4.1             S4Arrays_1.12.0            
     ##  [81] Rfast_2.1.5.2               Seqinfo_1.2.0              
-    ##  [83] reformulas_0.4.4            survival_3.8-6             
+    ##  [83] reformulas_0.4.4            survival_3.8-9             
     ##  [85] hillR_0.5.2                 geometry_0.5.2             
     ##  [87] iterators_1.0.14            TH.data_1.1-5              
-    ##  [89] directlabels_2026.8.27      nlme_3.1-169               
+    ##  [89] directlabels_2026.4.23      nlme_3.1-169               
     ##  [91] ANCOMBC_2.14.0              data.tree_1.2.0            
-    ##  [93] bslib_0.12.0                otel_0.2.0                 
+    ##  [93] bslib_0.11.0                otel_0.2.0                 
     ##  [95] rpart_4.1.27                colorspace_2.1-3           
-    ##  [97] BiocGenerics_0.58.1         Hmisc_5.3-0                
+    ##  [97] BiocGenerics_0.58.1         Hmisc_5.2-6                
     ##  [99] nnet_7.3-20                 NADA_1.6-1.2               
     ## [101] Exact_3.3                   tidyselect_1.2.1           
     ## [103] compiler_4.6.1              htmlTable_2.5.0            
-    ## [105] expm_1.0-1                  desc_1.4.3                 
-    ## [107] DelayedArray_0.38.2         checkmate_2.3.4            
-    ## [109] scales_1.4.0                quadprog_1.5-8             
-    ## [111] digest_0.6.39               minqa_1.2.8                
-    ## [113] rmarkdown_2.32              XVector_0.52.0             
-    ## [115] htmltools_0.5.9             pkgconfig_2.0.3            
-    ## [117] jpeg_0.1-11                 base64enc_0.1-6            
-    ## [119] lme4_2.0-6                  MatrixGenerics_1.24.0      
-    ## [121] fastmap_1.2.0               rlang_1.3.0                
-    ## [123] GlobalOptions_0.1.4         htmlwidgets_1.6.4          
-    ## [125] zCompositions_1.6.2         ggh4x_0.3.1                
-    ## [127] farver_2.1.2                jquerylib_0.1.4            
-    ## [129] zoo_1.9-1                   jsonlite_2.0.0             
-    ## [131] energy_1.7-12               BiocParallel_1.46.0        
-    ## [133] magrittr_2.0.5              Formula_1.2-6              
-    ## [135] patchwork_1.3.2             geosphere_1.6-8            
-    ## [137] Rcpp_1.1.2                  ape_5.8-1                  
-    ## [139] stringi_1.8.9               rootSolve_1.8.2.4          
-    ## [141] MASS_7.3-65                 parallel_4.6.1             
-    ## [143] ggrepel_0.9.8               doSNOW_1.0.20              
-    ## [145] lmom_3.3                    deldir_2.0-4               
-    ## [147] splines_4.6.1               multtest_2.68.0            
-    ## [149] hms_1.1.4                   circlize_0.4.18            
-    ## [151] ALDEx2_1.44.0               igraph_2.3.3               
-    ## [153] ggpubr_1.0.0                ggsignif_0.6.4             
-    ## [155] stats4_4.6.1                magic_1.6-1                
-    ## [157] evaluate_1.0.5              latticeExtra_0.6-31        
-    ## [159] RcppParallel_6.2.1          nloptr_2.2.1               
-    ## [161] tzdb_0.5.0                  networkD3_0.4.1            
-    ## [163] clue_0.3-68                 broom_1.0.13               
-    ## [165] e1071_1.7-17                rstatix_1.1.0              
-    ## [167] viridisLite_0.4.3           class_7.3-23               
-    ## [169] ragg_1.5.2                  gsl_2.1-9                  
-    ## [171] truncnorm_1.0-9             snow_0.4-4                 
-    ## [173] minpack.lm_1.2-4            lmerTest_3.2-1             
-    ## [175] IRanges_2.46.0              cluster_2.1.8.2            
-    ## [177] timechange_0.4.0
+    ## [105] expm_1.0-0                  desc_1.4.3                 
+    ## [107] DelayedArray_0.38.2         bookdown_0.47              
+    ## [109] checkmate_2.3.4             scales_1.4.0               
+    ## [111] quadprog_1.5-8              stringr_1.6.0              
+    ## [113] digest_0.6.39               minqa_1.2.8                
+    ## [115] rmarkdown_2.31              XVector_0.52.0             
+    ## [117] htmltools_0.5.9             pkgconfig_2.0.3            
+    ## [119] jpeg_0.1-11                 base64enc_0.1-6            
+    ## [121] lme4_2.0-1                  MatrixGenerics_1.24.0      
+    ## [123] fastmap_1.2.0               rlang_1.3.0                
+    ## [125] GlobalOptions_0.1.4         htmlwidgets_1.6.4          
+    ## [127] zCompositions_1.6.2         ggh4x_0.3.1                
+    ## [129] farver_2.1.2                jquerylib_0.1.4            
+    ## [131] zoo_1.8-15                  jsonlite_2.0.0             
+    ## [133] energy_1.7-12               BiocParallel_1.46.0        
+    ## [135] magrittr_2.0.5              Formula_1.2-5              
+    ## [137] patchwork_1.3.2             geosphere_1.6-8            
+    ## [139] Rcpp_1.1.2                  ape_5.8-1                  
+    ## [141] stringi_1.8.7               rootSolve_1.8.2.4          
+    ## [143] MASS_7.3-65                 parallel_4.6.1             
+    ## [145] ggrepel_0.9.8               forcats_1.0.1              
+    ## [147] doSNOW_1.0.20               lmom_3.3                   
+    ## [149] deldir_2.0-4                splines_4.6.1              
+    ## [151] multtest_2.68.0             hms_1.1.4                  
+    ## [153] circlize_0.4.18             ALDEx2_1.44.0              
+    ## [155] igraph_2.3.3                ggpubr_1.0.0               
+    ## [157] ggsignif_0.6.4              stats4_4.6.1               
+    ## [159] magic_1.6-1                 evaluate_1.0.5             
+    ## [161] latticeExtra_0.6-31         RcppParallel_5.1.11-2      
+    ## [163] BiocManager_1.30.27         nloptr_2.2.1               
+    ## [165] tzdb_0.5.0                  networkD3_0.4.1            
+    ## [167] tidyr_1.3.2                 purrr_1.2.2                
+    ## [169] clue_0.3-68                 broom_1.0.13               
+    ## [171] e1071_1.7-17                rstatix_1.1.0              
+    ## [173] viridisLite_0.4.3           class_7.3-23               
+    ## [175] ragg_1.5.2                  gsl_2.1-9                  
+    ## [177] truncnorm_1.0-9             snow_0.4-4                 
+    ## [179] minpack.lm_1.2-4            lmerTest_3.2-1             
+    ## [181] IRanges_2.46.0              cluster_2.1.8.2

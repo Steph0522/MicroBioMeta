@@ -9,7 +9,7 @@ abundance flows across taxonomic ranks."><meta name="twitter:card" content="summ
 
     <a class="navbar-brand me-2" href="../index.html">MicroBioMeta</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,11 +24,15 @@ abundance flows across taxonomic ranks."><meta name="twitter:card" content="summ
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
+    <li><a class="dropdown-item" href="../articles/tse.html">TreeSummarizedExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
+    <li><a class="dropdown-item" href="../articles/tse_es.html">TreeSummarizedExperiment</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -65,7 +69,8 @@ abundance flows across taxonomic ranks.</p>
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  save_table <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  table_filename <span class="op">=</span> <span class="st">"sankey_nodes_links.txt"</span></span>
+<span>  table_filename <span class="op">=</span> <span class="st">"sankey_nodes_links.txt"</span>,</span>
+<span>  assay.type <span class="op">=</span> <span class="st">"counts"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -74,7 +79,8 @@ abundance flows across taxonomic ranks.</p>
 
 
 <dl><dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
-<dd><p>A data frame with taxa in rows and samples in columns.
+<dd><p>A data frame with taxa in rows and samples in columns, or a
+<code>(Tree)SummarizedExperiment</code> (see <code><a href="from_tse.html">from_tse</a></code>).
 The last column must be named <code>taxonomy</code>, containing full taxonomic strings.</p></dd>
 
 
@@ -119,6 +125,12 @@ as a tab-delimited file. Default <code>FALSE</code>.</p></dd>
 <dd><p>Character. Name or path of the saved file (used when
 <code>save_table = TRUE</code>). Default <code>"sankey_nodes_links.txt"</code>.</p></dd>
 
+
+<dt id="arg-assay-type">assay.type<a class="anchor" aria-label="anchor" href="#arg-assay-type"></a></dt>
+<dd><p>Character. Name of the assay with the counts, used when
+the input is a <code>(Tree)SummarizedExperiment</code>. Default
+<code>"counts"</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -139,7 +151,7 @@ as an HTML file.</p>
 <span class="r-in"><span>    taxRanks     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"P"</span>, <span class="st">"C"</span>, <span class="st">"G"</span>, <span class="st">"S"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    taxonomy_db  <span class="op">=</span> <span class="st">"silva"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Sankey diagram saved to: C:\Users\HP\AppData\Local\Temp\RtmpkNy0er/sankey_output.html</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Sankey diagram saved to: C:\Users\Nestor\AppData\Local\Temp\RtmpWQP9QF/sankey_output.html</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

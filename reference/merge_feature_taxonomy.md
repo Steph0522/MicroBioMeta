@@ -10,7 +10,8 @@ merge_feature_taxonomy(
   table,
   taxonomy,
   save_table = FALSE,
-  table_filename = "merged_feature_taxonomy.txt"
+  table_filename = "merged_feature_taxonomy.txt",
+  assay.type = "counts"
 )
 ```
 
@@ -18,10 +19,12 @@ merge_feature_taxonomy(
 
 - table:
 
-  A data frame with features in rows and samples in columns. Row names
-  must hold the feature IDs (OTUs, ASVs, species...). If the table has
-  no row names (e.g. read without `row.names = 1`), its first column is
-  used as feature IDs.
+  A data frame with features in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  Row names must hold the feature IDs (OTUs, ASVs, species...). If the
+  table has no row names (e.g. read without `row.names = 1`), its first
+  column is used as feature IDs.
 
 - taxonomy:
 
@@ -39,10 +42,17 @@ merge_feature_taxonomy(
   Character. Name or path of the saved file (used when
   `save_table = TRUE`). Default `"merged_feature_taxonomy.txt"`.
 
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
+
 ## Value
 
 A data frame with the counts of `table` and the taxonomy columns. A
-single taxonomy column is renamed to `taxonomy`.
+single taxonomy column is renamed to `taxonomy`. If `table` is a
+`(Tree)SummarizedExperiment`, an object of the same class instead, with
+the taxonomy as its `rowData`.
 
 ## Examples
 

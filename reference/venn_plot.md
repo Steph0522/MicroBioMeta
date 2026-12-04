@@ -16,7 +16,8 @@ venn_plot(
   method = "ggvenn",
   group_colors = NULL,
   save_table = FALSE,
-  table_filename = "venn_taxa_sets.txt"
+  table_filename = "venn_taxa_sets.txt",
+  assay.type = "counts"
 )
 ```
 
@@ -24,8 +25,11 @@ venn_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -72,6 +76,11 @@ venn_plot(
 
   Character. Name or path of the saved file (used when
   `save_table = TRUE`). Default `"venn_taxa_sets.txt"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

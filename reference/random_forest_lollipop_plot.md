@@ -17,7 +17,8 @@ random_forest_lollipop_plot(
   title = NULL,
   save_table = FALSE,
   table_filename = "randomforest_importance.txt",
-  x_axis_title = "Feature importance (MeanDecreaseGini)"
+  x_axis_title = "Feature importance (MeanDecreaseGini)",
+  assay.type = "counts"
 )
 ```
 
@@ -25,8 +26,11 @@ random_forest_lollipop_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - metadata:
 
@@ -69,6 +73,11 @@ random_forest_lollipop_plot(
 
   Character. Title of the x-axis (feature importance). Default
   `"Feature importance (MeanDecreaseGini)"`.
+
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
 
 ## Value
 

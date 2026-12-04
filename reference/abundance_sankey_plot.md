@@ -15,7 +15,8 @@ abundance_sankey_plot(
   width = NULL,
   height = NULL,
   save_table = FALSE,
-  table_filename = "sankey_nodes_links.txt"
+  table_filename = "sankey_nodes_links.txt",
+  assay.type = "counts"
 )
 ```
 
@@ -23,8 +24,11 @@ abundance_sankey_plot(
 
 - table:
 
-  A data frame with taxa in rows and samples in columns. The last column
-  must be named `taxonomy`, containing full taxonomic strings.
+  A data frame with taxa in rows and samples in columns, or a
+  `(Tree)SummarizedExperiment` (see
+  [`from_tse`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)).
+  The last column must be named `taxonomy`, containing full taxonomic
+  strings.
 
 - output_file:
 
@@ -68,6 +72,11 @@ abundance_sankey_plot(
   Character. Name or path of the saved file (used when
   `save_table = TRUE`). Default `"sankey_nodes_links.txt"`.
 
+- assay.type:
+
+  Character. Name of the assay with the counts, used when the input is a
+  `(Tree)SummarizedExperiment`. Default `"counts"`.
+
 ## Value
 
 Invisibly returns the Sankey diagram object (an htmlwidget that is shown
@@ -87,5 +96,5 @@ abundance_sankey_plot(
     taxRanks     = c("P", "C", "G", "S"),
     taxonomy_db  = "silva"
 )
-#> Sankey diagram saved to: C:\Users\HP\AppData\Local\Temp\RtmpkNy0er/sankey_output.html
+#> Sankey diagram saved to: C:\Users\Nestor\AppData\Local\Temp\RtmpWQP9QF/sankey_output.html
 ```
