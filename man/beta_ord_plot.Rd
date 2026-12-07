@@ -84,20 +84,22 @@ the point shapes. Optional; \code{NULL} (default) for one shape.}
 
 \item{taxonomy_db}{Character. Database the taxonomy strings come from:
 \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.
-Only used when \code{ordination = "PCA"}.}
+\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+Case-insensitive. Only used when \code{ordination = "PCA"}.}
 
-\item{arrows_size}{Numeric. Size/length scaling factor for biplot arrows. Default \code{10}.}
+\item{arrows_size}{Numeric. Size/length scaling factor for biplot arrows.
+Default \code{10}.}
 
 \item{top_n}{Integer. Number of taxa that contribute most to the PCA, drawn
 as arrows. Default \code{5}.}
 
 \item{title}{Character. Plot title. \code{"auto"} (default) shows
-\code{"Ordination - <distance>"}; \code{NULL} shows no title; any other text
-is used as the title.}
+\code{"Ordination - <distance>"}; \code{NULL} shows no title; any other
+text is used as the title.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the ordination scores and
-loadings (one table) as a tab-delimited file. Default \code{FALSE}.}
+loadings (one table) as a tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"ordination_scores.txt"}.}
@@ -117,9 +119,9 @@ loadings (one table) as a tab-delimited file. Default \code{FALSE}.}
 \code{diversity = "functional"}.}
 
 \item{tau}{Numeric. Threshold of functional distinctiveness: taxa at this
-distance or more count as different functional groups. \code{NULL} (default)
-uses the mean distance between two reads of the pooled samples (Chao et al.
-2019). Used when \code{diversity = "functional"}.}
+distance or more count as different functional groups. \code{NULL}
+(default) uses the mean distance between two reads of the pooled samples
+(Chao et al. 2019). Used when \code{diversity = "functional"}.}
 
 \item{assay.type}{Character. Name of the assay with the counts, used when
 the input is a \code{(Tree)SummarizedExperiment}. Default
@@ -140,10 +142,12 @@ the clr values come from one random Monte Carlo instance of
 to make the result reproducible, or use \code{mc_samples = 128}.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 beta_ord_plot(

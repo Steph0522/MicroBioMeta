@@ -1,6 +1,7 @@
 #' Relative abundance barplot
 #'
-#' Generates a bar plot of relative abundance (%) for the most abundant taxa groups across samples or sample groups.
+#' Generates a bar plot of relative abundance (%) for the most abundant taxa
+#' groups across samples or sample groups.
 #'
 #' @param table A data frame with taxa in rows and samples in columns, or a
 #'   \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}).
@@ -10,10 +11,11 @@
 #'   `NULL` (default), one bar is drawn per sample.
 #' @param taxonomy_db Character. Database the taxonomy strings come from:
 #'   \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-#'   \code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.
+#'   \code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+#'   Case-insensitive.
 #' @param level Character. Taxonomic level: \code{"kingdom"}, \code{"phylum"},
-#'   \code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default) or
-#'   \code{"species"}. Case-insensitive.
+#'   \code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default)
+#'   or \code{"species"}. Case-insensitive.
 #' @param x_col Character. Name of the column in \code{metadata} for the
 #'   x-axis. If \code{NULL} (default), one bar per sample.
 #' @param facet_by Character. Name of the column in \code{metadata} to facet
@@ -48,29 +50,35 @@
 #'   Default \code{NULL} (automatic).
 #' @param add_remained Logical. If \code{TRUE}, adds an "Other" category with
 #'   the sum of the remaining taxa. Default \code{FALSE}.
-#' @param width_equal Logical. If \code{TRUE}, all bars have equal width regardless of sample count per group. Default \code{FALSE}.
+#' @param width_equal Logical. If \code{TRUE}, all bars have equal width
+#'   regardless of sample count per group. Default \code{FALSE}.
 #' @param save_table Logical. If \code{TRUE}, saves the relative-abundance
 #'   table as a tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"relative_abundance.txt"}.
 #' @return A ggplot object with the stacked bar plot of relative abundances.
 #'
 #' @details
 #' - Relative abundances are calculated per sample (%).
-#' - Taxa are collapsed to the taxonomic `level`; taxa not resolved to that level are shown as "other <rank>".
+#' - Taxa are collapsed to the taxonomic `level`; taxa not resolved to that
+#' level are shown as "other <rank>".
 #' - Only the top `top_n` taxa are shown; others are filtered out.
 #' - Samples are grouped and ordered according to `x_col`.
 #' - Optional faceting by `facet_by` if provided.
-#' - Features assigned only to a kingdom/domain (e.g. `"d__Bacteria;__;__;__;__;__"`) or `"Unassigned"` are removed.
+#' - Features assigned only to a kingdom/domain (e.g.
+#' `"d__Bacteria;__;__;__;__;__"`) or `"Unassigned"` are removed.
 #'
 #' @inheritParams from_tse
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' abundance_bar_plot(
@@ -107,7 +115,8 @@ abundance_bar_plot <- function(table,
                                table_filename = "relative_abundance.txt",
                                assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
@@ -117,17 +126,20 @@ abundance_bar_plot <- function(table,
     taxa_order <- match.arg(tolower(taxa_order), c("ascending", "descending"))
 
     .mbm_check_table(table)
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
 
     if (is.null(metadata)) {
-        if (!is.null(facet_by)) stop("`facet_by` needs `metadata`.", call. = FALSE)
+        if (!is.null(facet_by)) stop("`facet_by` needs `metadata`.",
+            call. = FALSE)
         metadata <- data.frame(SAMPLEID = names(table)[-tax_col])
     }
     colnames(metadata)[1] <- "SAMPLEID"
     if (is.null(x_col)) x_col <- "SAMPLEID"
     if (!x_col %in% names(metadata)) {
-        stop("`x_col` '", x_col, "' is not a column of metadata.", call. = FALSE)
+        stop("`x_col` '", x_col, "' is not a column of metadata.",
+            call. = FALSE)
     }
 
     names(table)[tax_col] <- "taxonomy"
@@ -165,9 +177,11 @@ abundance_bar_plot <- function(table,
 
     table <- table %>%
         dplyr::group_by(taxonomy) %>%
-        dplyr::summarise(dplyr::across(where(is.numeric), \(x) sum(x, na.rm = TRUE)))
+        dplyr::summarise(dplyr::across(where(is.numeric), \(x) sum(x,
+            na.rm = TRUE)))
 
-    table[, -1] <- sweep(table[, -1], 2, colSums(table[, -1], na.rm = TRUE), FUN = "/") * 100
+    table[, -1] <- sweep(table[, -1], 2, colSums(table[, -1], na.rm = TRUE),
+        FUN = "/") * 100
 
     if (save_table) {
         utils::write.table(
@@ -181,10 +195,12 @@ abundance_bar_plot <- function(table,
     }
 
     table_long <- table %>%
-        tidyr::pivot_longer(cols = -taxonomy, names_to = "SAMPLEID", values_to = "RelativeAbundance")
+        tidyr::pivot_longer(cols = -taxonomy, names_to = "SAMPLEID",
+            values_to = "RelativeAbundance")
 
     columns_to_join <- unique(c("SAMPLEID", x_col, facet_by))
-    columns_to_join <- columns_to_join[!is.na(columns_to_join) & columns_to_join != "NULL"]
+    columns_to_join <- columns_to_join[!is.na(columns_to_join) &
+        columns_to_join != "NULL"]
     table_long <- dplyr::left_join(
         table_long,
         metadata %>% dplyr::select(dplyr::all_of(columns_to_join)),
@@ -198,7 +214,8 @@ abundance_bar_plot <- function(table,
 
     avg_by_group <- table_long %>%
         dplyr::group_by(dplyr::across(dplyr::all_of(grouping_vars))) %>%
-        dplyr::summarise(MeanAbundance = mean(RelativeAbundance, na.rm = TRUE), .groups = "drop")
+        dplyr::summarise(MeanAbundance = mean(RelativeAbundance, na.rm = TRUE),
+            .groups = "drop")
 
     overall_means <- avg_by_group %>%
         dplyr::group_by(taxonomy) %>%
@@ -213,12 +230,14 @@ abundance_bar_plot <- function(table,
         top_avg <- table_long %>%
             dplyr::filter(taxonomy %in% top_groups) %>%
             dplyr::group_by(dplyr::across(dplyr::all_of(grouping_vars))) %>%
-            dplyr::summarise(MeanAbundance = mean(RelativeAbundance, na.rm = TRUE), .groups = "drop")
+            dplyr::summarise(MeanAbundance = mean(RelativeAbundance,
+                na.rm = TRUE), .groups = "drop")
 
         grouping_vars_no_tax <- setdiff(grouping_vars, "taxonomy")
         summed <- top_avg %>%
             dplyr::group_by(dplyr::across(dplyr::all_of(grouping_vars_no_tax))) %>%
-            dplyr::summarise(SumAbundance = sum(MeanAbundance), .groups = "drop")
+            dplyr::summarise(SumAbundance = sum(MeanAbundance),
+                .groups = "drop")
 
         other_rows <- summed %>%
             dplyr::mutate(MeanAbundance = pmax(0, 100 - SumAbundance)) %>%
@@ -230,12 +249,14 @@ abundance_bar_plot <- function(table,
         all_combinations <- tidyr::expand_grid(
             taxonomy = unique(avg_by_group$taxonomy),
             !!!setNames(
-                lapply(grouping_vars_no_tax, function(v) unique(avg_by_group[[v]])),
+                lapply(grouping_vars_no_tax,
+                    function(v) unique(avg_by_group[[v]])),
                 grouping_vars_no_tax
             )
         )
 
-        avg_by_group <- dplyr::right_join(all_combinations, avg_by_group, by = grouping_vars)
+        avg_by_group <- dplyr::right_join(all_combinations, avg_by_group,
+            by = grouping_vars)
         avg_by_group$MeanAbundance[is.na(avg_by_group$MeanAbundance)] <- 0
     } else {
         avg_by_group <- avg_by_group %>%
@@ -255,7 +276,8 @@ abundance_bar_plot <- function(table,
 
     if (!is.null(facet_by)) {
         facet_levels <- unique(avg_by_group[[facet_by]])
-        avg_by_group[[facet_by]] <- factor(avg_by_group[[facet_by]], levels = facet_levels)
+        avg_by_group[[facet_by]] <- factor(avg_by_group[[facet_by]],
+            levels = facet_levels)
     }
 
     x_levels <- unique(metadata[[x_col]])
@@ -267,12 +289,15 @@ abundance_bar_plot <- function(table,
         dplyr::arrange(dplyr::desc(max_abund)) %>%
         dplyr::pull(taxonomy)
 
-    taxonomy_order <- unique(c(setdiff(taxonomy_order, c("Other", "Unclassified")), "Unclassified", "Other"))
+    taxonomy_order <- unique(c(setdiff(taxonomy_order, c("Other",
+        "Unclassified")), "Unclassified", "Other"))
     avg_by_group$taxonomy <- factor(avg_by_group$taxonomy,
-        levels = if (taxa_order == "descending") taxonomy_order else rev(taxonomy_order)
+        levels = if (taxa_order ==
+            "descending") taxonomy_order else rev(taxonomy_order)
     )
 
-    tax_levels_no_other <- rev(setdiff(taxonomy_order, c("Other", "Unclassified")))
+    tax_levels_no_other <- rev(setdiff(taxonomy_order, c("Other",
+        "Unclassified")))
 
     if (palette == "default") {
         cbPalette <- grDevices::colorRampPalette(
@@ -284,7 +309,8 @@ abundance_bar_plot <- function(table,
         )(length(tax_levels_no_other))
         names(cbPalette) <- tax_levels_no_other
     } else {
-        base_cols <- if (palette == "brewer") .mbm_colors_brewer_qual() else .mbm_safe_colors(12)[seq_len(11)]
+        base_cols <- if (palette ==
+            "brewer") .mbm_colors_brewer_qual() else .mbm_safe_colors(12)[seq_len(11)]
         n_tax <- length(tax_levels_no_other)
         cbPalette <- if (n_tax <= length(base_cols)) {
             base_cols[seq_len(n_tax)]
@@ -297,7 +323,8 @@ abundance_bar_plot <- function(table,
     cbPalette["Other"] <- "#D3D3D3"
     cbPalette["Unclassified"] <- "#666666"
     if (!is.null(taxa_colors)) {
-        if (is.null(names(taxa_colors))) stop("`taxa_colors` must be a named vector (names = taxa).", call. = FALSE)
+        if (is.null(names(taxa_colors))) stop("`taxa_colors` must be a named ",
+            "vector (names = taxa).", call. = FALSE)
         cbPalette[names(taxa_colors)] <- taxa_colors
     }
 
@@ -309,14 +336,16 @@ abundance_bar_plot <- function(table,
             fill = taxonomy
         )
     ) +
-        ggplot2::geom_bar(stat = "identity", position = "stack", width = 0.5, color = "#000000") +
+        ggplot2::geom_bar(stat = "identity", position = "stack", width = 0.5,
+            color = "#000000") +
         ggplot2::scale_fill_manual(
             name = label,
             values = cbPalette,
             labels = function(taxa) {
                 if (level %in% c("genus", "species")) {
                     lapply(taxa, function(x) {
-                        if (x %in% c("Other", "Unclassified") || grepl("^other ", x)) {
+                        if (x %in% c("Other",
+                            "Unclassified") || grepl("^other ", x)) {
                             x
                         } else {
                             bquote(italic(.(x)))
@@ -333,7 +362,8 @@ abundance_bar_plot <- function(table,
                 panel.grid        = ggplot2::element_blank(),
                 axis.text.x       = .mbm_x_text(x_label_angle),
                 strip.text        = .mbm_strip_text(strip_text_bold),
-                strip.background  = ggplot2::element_rect(fill = strip_color, color = "black")
+                strip.background  = ggplot2::element_rect(fill = strip_color,
+                    color = "black")
             )
         ) +
         ggplot2::coord_cartesian(ylim = c(0, 100)) +

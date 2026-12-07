@@ -1,13 +1,16 @@
 # Internal helpers: Hill numbers (taxonomic, phylogenetic, functional).
 
-# Taxa shared by the table and the tree/traits: hilldiv3 requires them to match exactly.
+# Taxa shared by the table and the tree/traits: hilldiv3 requires them to match
+# exactly.
 .mbm_hill_align <- function(table, diversity, tree, traits, tau = NULL) {
     diversity <- tolower(diversity)
     if (!diversity %in% c("taxonomic", "phylogenetic", "functional")) {
-        stop("Invalid diversity. Use 'taxonomic', 'phylogenetic' or 'functional'.")
+        stop("Invalid diversity. Use 'taxonomic', 'phylogenetic' or ",
+            "'functional'.")
     }
     if (diversity == "taxonomic") {
-        return(list(counts = as.matrix(table), type = "neutral", tree = NULL, dist = NULL))
+        return(list(counts = as.matrix(table), type = "neutral", tree = NULL,
+            dist = NULL))
     }
     phylogenetic <- diversity == "phylogenetic"
     if (phylogenetic && !inherits(tree, "phylo")) {
@@ -17,18 +20,23 @@
         stop("diversity = 'functional' needs `traits`.")
     }
     source_name <- if (phylogenetic) "tree." else "traits."
-    shared <- intersect(rownames(table), if (phylogenetic) tree$tip.label else rownames(traits))
-    if (length(shared) == 0) stop("No matching taxa between table and ", source_name)
+    shared <- intersect(rownames(table),
+        if (phylogenetic) tree$tip.label else rownames(traits))
+    if (length(shared) == 0) stop("No matching taxa between table and ",
+        source_name)
     if (length(shared) < nrow(table)) {
-        warning(nrow(table) - length(shared), " of ", nrow(table), " taxa dropped: not found in ", source_name)
+        warning(nrow(table) - length(shared), " of ", nrow(table),
+            " taxa dropped: not found in ", source_name)
     }
     counts <- as.matrix(table[shared, , drop = FALSE])
     if (phylogenetic) {
-        return(list(counts = counts, type = diversity, tree = ape::keep.tip(tree, shared)))
+        return(list(counts = counts, type = diversity,
+            tree = ape::keep.tip(tree, shared)))
     }
     d <- as.matrix(hilldiv3::traits2dist(traits[shared, , drop = FALSE]))
     if (is.null(tau)) {
-        # mean distance between two reads of the pooled samples, the default of Chao et al. (2019)
+        # mean distance between two reads of the pooled samples, the default of
+        # Chao et al. (2019)
         p <- rowSums(counts) / sum(counts)
         tau <- sum(p %*% d %*% p)
     }
@@ -45,8 +53,10 @@
     as.data.frame(hill[colnames(x$counts), , drop = FALSE])
 }
 
-# Hill-number dissimilarity (metric U, C, V or S) between the columns of a taxa x samples table.
-.mbm_hill_dist <- function(table, metric, q, diversity, tree, traits, tau = NULL) {
+# Hill-number dissimilarity (metric U, C, V or S) between the columns of a taxa
+# x samples table.
+.mbm_hill_dist <- function(table, metric, q, diversity, tree, traits,
+    tau = NULL) {
     if (length(q) != 1) stop("`q` must be a single order, e.g. 0, 1 or 2.")
     x <- .mbm_hill_align(table, diversity, tree, traits, tau)
     hilldiv3::hillpair(x$counts,
@@ -55,15 +65,18 @@
     )
 }
 
-# Faith's PD (root included) or Rao's Q of each column of a taxa x samples table.
+# Faith's PD (root included) or Rao's Q of each column of a taxa x samples
+# table.
 .mbm_classic_weighted <- function(table, diversity, tree, traits) {
     x <- .mbm_hill_align(table, diversity, tree, traits)
     counts <- x$counts
     if (x$type == "phylogenetic") {
         edge_length <- numeric(max(x$tree$edge))
         edge_length[x$tree$edge[, 2]] <- x$tree$edge.length
-        paths <- ape::nodepath(x$tree)[match(rownames(counts), x$tree$tip.label)]
-        faith <- apply(counts > 0, 2, function(present) sum(edge_length[unique(unlist(paths[present]))]))
+        paths <- ape::nodepath(x$tree)[match(rownames(counts),
+            x$tree$tip.label)]
+        faith <- apply(counts > 0, 2,
+            function(present) sum(edge_length[unique(unlist(paths[present]))]))
         return(data.frame("Faith PD" = faith, check.names = FALSE))
     }
     d <- x$dist

@@ -40,11 +40,12 @@ must hold the sample IDs (the column names of \code{table}). Optional: if
 
 \item{taxonomy_db}{Character. Database the taxonomy strings come from:
 \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.}
+\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+Case-insensitive.}
 
 \item{level}{Character. Taxonomic level: \code{"kingdom"}, \code{"phylum"},
-\code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default) or
-\code{"species"}. Case-insensitive.}
+\code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default)
+or \code{"species"}. Case-insensitive.}
 
 \item{x_col}{Character. Name of the column in \code{metadata} for the
 x-axis. If \code{NULL} (default), one bar per sample.}
@@ -52,7 +53,8 @@ x-axis. If \code{NULL} (default), one bar per sample.}
 \item{facet_by}{Character. Name of the column in \code{metadata} to facet
 the plot by. Optional; \code{NULL} (default) for no facets.}
 
-\item{width_equal}{Logical. If \code{TRUE}, all bars have equal width regardless of sample count per group. Default \code{FALSE}.}
+\item{width_equal}{Logical. If \code{TRUE}, all bars have equal width
+regardless of sample count per group. Default \code{FALSE}.}
 
 \item{label}{Character. Title of the taxa legend. Default \code{"taxonomy"}.}
 
@@ -97,7 +99,8 @@ Default \code{NULL} (automatic).}
 the sum of the remaining taxa. Default \code{FALSE}.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the relative-abundance
-table as a tab-delimited file. Default \code{FALSE}.}
+table as a tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"relative_abundance.txt"}.}
@@ -110,23 +113,28 @@ the input is a \code{(Tree)SummarizedExperiment}. Default
 A ggplot object with the stacked bar plot of relative abundances.
 }
 \description{
-Generates a bar plot of relative abundance (\%) for the most abundant taxa groups across samples or sample groups.
+Generates a bar plot of relative abundance (\%) for the most abundant taxa
+groups across samples or sample groups.
 }
 \details{
 \itemize{
 \item Relative abundances are calculated per sample (\%).
-\item Taxa are collapsed to the taxonomic \code{level}; taxa not resolved to that level are shown as "other \if{html}{\out{<rank>}}".
+\item Taxa are collapsed to the taxonomic \code{level}; taxa not resolved to that
+level are shown as "other \if{html}{\out{<rank>}}".
 \item Only the top \code{top_n} taxa are shown; others are filtered out.
 \item Samples are grouped and ordered according to \code{x_col}.
 \item Optional faceting by \code{facet_by} if provided.
-\item Features assigned only to a kingdom/domain (e.g. \code{"d__Bacteria;__;__;__;__;__"}) or \code{"Unassigned"} are removed.
+\item Features assigned only to a kingdom/domain (e.g.
+\code{"d__Bacteria;__;__;__;__;__"}) or \code{"Unassigned"} are removed.
 }
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 abundance_bar_plot(

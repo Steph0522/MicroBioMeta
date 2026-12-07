@@ -25,7 +25,8 @@ test_that("abundance_sankey_plot doesn't turn SILVA placeholders into fake taxa"
 
     saved <- utils::read.delim(out, check.names = FALSE)
     nodes <- saved$name[saved$table_type == "node"]
-    expect_false(any(nodes %in% c("Sedis", "Incertae Sedis", "uncultured", "group")))
+    expect_false(any(nodes %in% c("Sedis", "Incertae Sedis", "uncultured",
+        "group")))
     expect_true("other Mucoromycota" %in% nodes)
     expect_true("Nucleariidae and Fonticula group" %in% nodes)
 })
@@ -104,7 +105,8 @@ test_that("abundance_sankey_plot links follow the hierarchy and leave no orphan 
     # every link goes to the next column
     expect_true(all(depth[links$target + 1] - depth[links$source + 1] == 1))
     # every node has at least one link
-    expect_true(all((seq_len(nrow(nodes)) - 1) %in% c(links$source, links$target)))
+    expect_true(all((seq_len(nrow(nodes)) - 1) %in% c(links$source,
+        links$target)))
     # "other Vicinamibacterales" (family and genus) are two different nodes
     expect_equal(sum(nodes$name == "other Vicinamibacterales"), 2)
 })

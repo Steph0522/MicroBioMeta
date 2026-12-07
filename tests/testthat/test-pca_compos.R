@@ -25,7 +25,8 @@ test_that("beta_ord_plot rejects PCA combined with a non-compositional distance"
     )
 })
 
-test_that("beta_ord_plot is reproducible across runs with the same set.seed()", {
+test_that("beta_ord_plot is reproducible across runs with the same set.seed()",
+    {
     toy <- make_toy_community()
 
     set.seed(42)

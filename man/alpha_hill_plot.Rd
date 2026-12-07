@@ -50,7 +50,8 @@ The last column must be named \code{taxonomy}, containing full taxonomic strings
 \item{metadata}{A data frame containing sample metadata.
 Its first column must hold the sample IDs (the column names of \code{table}).}
 
-\item{type}{Type of plot: \code{"boxplot"} (default) or \code{"barplot"}. Case-insensitive.}
+\item{type}{Type of plot: \code{"boxplot"} (default) or \code{"barplot"}.
+Case-insensitive.}
 
 \item{stat}{Character or \code{NULL}. Statistical test to compare the groups
 within each panel. \code{"wilcox.test"} or \code{"t.test"} compare every
@@ -142,20 +143,19 @@ bold. Default \code{FALSE}.}
 Default \code{NULL} (automatic).}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the Hill numbers table as a
-tab-delimited file. Default \code{FALSE}.}
+tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"hill.txt"}.}
 
 \item{diversity}{Character. \code{"taxonomic"} (default, Hill numbers of the
-abundances), \code{"phylogenetic"} (needs \code{tree}) or \code{"functional"}
-(needs \code{traits}), computed with \code{hilldiv3::hilldiv()}.
-Phylogenetic values are effective numbers of lineages read at one common
-tree depth (\code{reference = "pool"}), so a sample can fall slightly below
-\enumerate{
-\item Functional values are effective numbers of functional groups at the
-threshold \code{tau}. Case-insensitive.
-}}
+abundances), \code{"phylogenetic"} (needs \code{tree}) or
+\code{"functional"} (needs \code{traits}), computed with
+\code{hilldiv3::hilldiv()}. Phylogenetic values are effective numbers of
+lineages read at one common tree depth (\code{reference = "pool"}), so a
+sample can fall slightly below 1. Functional values are effective numbers
+of functional groups at the threshold \code{tau}. Case-insensitive.}
 
 \item{tree}{A rooted \code{phylo} tree (e.g. from \code{ape::read.tree()})
 whose tip labels are the taxa of \code{table}. Used when
@@ -167,9 +167,9 @@ distances with \code{hilldiv3::traits2dist()}. Used when
 \code{diversity = "functional"}.}
 
 \item{tau}{Numeric. Threshold of functional distinctiveness: taxa at this
-distance or more count as different functional groups. \code{NULL} (default)
-uses the mean distance between two reads of the pooled samples (Chao et al.
-2019). Used when \code{diversity = "functional"}.}
+distance or more count as different functional groups. \code{NULL}
+(default) uses the mean distance between two reads of the pooled samples
+(Chao et al. 2019). Used when \code{diversity = "functional"}.}
 
 \item{assay.type}{Character. Name of the assay with the counts, used when
 the input is a \code{(Tree)SummarizedExperiment}. Default
@@ -184,10 +184,12 @@ plots or bar plots, one panel per order q, optionally faceted by one or two
 metadata variables and with statistical comparisons between groups.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # Panel tags (A/B/C) are always added (see panel_label_case and

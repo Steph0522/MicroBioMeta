@@ -94,11 +94,12 @@ are shown.}
 \code{NULL} (default), it is set automatically.}
 
 \item{annotation_height}{Numeric. Height, in millimeters, of each column
-annotation bar (\code{condition1}, \code{condition2}, \code{condition3}). If
-\code{NULL} (default), the cell height is used.}
+annotation bar (\code{condition1}, \code{condition2}, \code{condition3}).
+If \code{NULL} (default), the cell height is used.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the abundance table shown
-in the heatmap as a tab-delimited file. Default \code{FALSE}.}
+in the heatmap as a tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"abundance_heatmap_table.txt"}.}
@@ -140,9 +141,11 @@ Creates a heatmap (with ComplexHeatmap) of the relative abundance of the
 most abundant features (ASVs, OTUs or taxa).
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 abundance_heatmap_plot(

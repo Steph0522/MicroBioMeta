@@ -27,6 +27,7 @@
 #'   panel tags.
 #' @param save_table Logical. If \code{TRUE}, saves the Hill numbers table as a
 #'   tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param x_axis_title Character. Title of the x-axis of the three panels.
 #'   Default \code{"Sequencing depth (number of reads)"}.
 #' @param table_filename Character. Name or path of the saved file (used when
@@ -36,7 +37,8 @@
 #' @inheritParams from_tse
 #' @export
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
 #' # Always tagged A/B/C (see panel_label_case and panel_labels to customize)
@@ -112,8 +114,10 @@ alpha_hill_corr_plot <- function(table,
         )
     ) +
         base_theme +
-        ggplot2::labs(y = expression(paste(italic("q"), "=0", " (number of total features)"))) +
-        ggplot2::scale_x_continuous(labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
+        ggplot2::labs(y = expression(paste(italic("q"), "=0",
+            " (number of total features)"))) +
+        ggplot2::scale_x_continuous(labels = scales::label_number(scale_cut =
+            scales::cut_short_scale())) +
         ggplot2::theme(aspect.ratio = aspect_ratio_theme)
 
     q1_vs_depth <- ggpubr::ggscatter(
@@ -135,8 +139,10 @@ alpha_hill_corr_plot <- function(table,
         )
     ) +
         base_theme +
-        ggplot2::labs(y = expression(paste(italic("q"), "=1", " (number of frequent features)"))) +
-        ggplot2::scale_x_continuous(labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
+        ggplot2::labs(y = expression(paste(italic("q"), "=1",
+            " (number of frequent features)"))) +
+        ggplot2::scale_x_continuous(labels = scales::label_number(scale_cut =
+            scales::cut_short_scale())) +
         ggplot2::theme(aspect.ratio = aspect_ratio_theme)
 
     q2_vs_depth <- ggpubr::ggscatter(
@@ -158,14 +164,17 @@ alpha_hill_corr_plot <- function(table,
         )
     ) +
         base_theme +
-        ggplot2::labs(y = expression(paste(italic("q"), "=2", " (number of dominant features)"))) +
-        ggplot2::scale_x_continuous(labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
+        ggplot2::labs(y = expression(paste(italic("q"), "=2",
+            " (number of dominant features)"))) +
+        ggplot2::scale_x_continuous(labels = scales::label_number(scale_cut =
+            scales::cut_short_scale())) +
         ggplot2::theme(aspect.ratio = aspect_ratio_theme)
 
 
     resolved_labels <- if (!is.null(panel_labels)) {
         panel_labels
-    } else if (identical(panel_label_case, "lower")) c("a", "b", "c") else c("A", "B", "C")
+    } else if (identical(panel_label_case,
+        "lower")) c("a", "b", "c") else c("A", "B", "C")
 
     resolved_title <- if (is.null(title)) {
         NULL

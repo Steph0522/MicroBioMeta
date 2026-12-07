@@ -61,7 +61,8 @@ bold. Set to \code{FALSE} for journals that require plain (non-bold)
 panel tags.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the PCoA coordinates of the
-three ordinations as tab-delimited files. Default \code{FALSE}.}
+three ordinations as tab-delimited files. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Base name or path of the saved files (used
 when \code{save_table = TRUE}): three files, \code{<name>_jacs.txt},
@@ -82,10 +83,12 @@ nestedness components with betapart, and plots a PCoA of each component
 (vegan::betadisper()) with the samples linked to their group centroid.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 beta_partition_ord_plot(

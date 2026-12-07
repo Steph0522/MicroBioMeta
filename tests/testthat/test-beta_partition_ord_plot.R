@@ -15,7 +15,8 @@ test_that("beta_partition_ord_plot saves jaccard/turnover/nestedness tables when
     toy <- make_beta_toy_community()
 
     base <- tempfile()
-    on.exit(unlink(paste0(base, c("_jacs.txt", "_jtus.txt", "_jnes.txt"))), add = TRUE)
+    on.exit(unlink(paste0(base, c("_jacs.txt", "_jtus.txt", "_jnes.txt"))),
+        add = TRUE)
 
     beta_partition_ord_plot(
         table          = toy$table,

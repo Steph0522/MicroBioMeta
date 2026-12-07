@@ -1,4 +1,5 @@
-test_that(".mbm_p_label writes 'p<0.001' for small values and 'p=x' otherwise", {
+test_that(".mbm_p_label writes 'p<0.001' for small values and 'p=x' otherwise",
+    {
     expect_equal(.mbm_p_label(0.00001), "p<0.001")
     expect_equal(.mbm_p_label(0.0123), "p=0.012")
 })

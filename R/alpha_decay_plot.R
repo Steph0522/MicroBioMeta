@@ -2,7 +2,8 @@
 #'
 #' Computes Hill numbers (q = 0, 1, 2) from table and plots them
 #' against a continuous metadata variable (e.g. distance to urban center,
-#' elevation, pH). It reports the Spearman rank correlation coefficient (rho, or Pearson r),
+#' elevation, pH). It reports the Spearman rank correlation coefficient (rho, or
+#' Pearson r),
 #' its p-value, and optionally the linear regression \eqn{R^2} and slope.
 #'
 #' @param table A data frame with taxa in rows and samples in columns, or a
@@ -13,12 +14,12 @@
 #' @param cont_var Character. Name of the continuous variable column in
 #'   \code{metadata} to place on the x-axis (e.g. \code{"dist_km"}).
 #' @param group_col Character. Name of the column in \code{metadata} that
-#'   defines the groups, used to color the points and fit one regression line per
-#'   group. Optional; \code{NULL} (default) for no groups.
+#'   defines the groups, used to color the points and fit one regression line
+#'   per group. Optional; \code{NULL} (default) for no groups.
 #' @param method Character. Correlation method for the statistic annotation.
 #'   One of \code{"spearman"} (default) or \code{"pearson"}.
-#' @param show_lm_stats Logical. If \code{TRUE} (default), adds \eqn{R^2} and slope
-#'   from the linear model to the annotation label.
+#' @param show_lm_stats Logical. If \code{TRUE} (default), adds \eqn{R^2} and
+#'   slope from the linear model to the annotation label.
 #' @param facet_orientation Character. \code{"horizontal"} (default) puts the
 #'   three q0/q1/q2 panels in a row; \code{"vertical"} in a column.
 #' @param palette Character. Palette name: \code{"colorb"} (default,
@@ -63,10 +64,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' loc_dist <- data.frame(Loc = 1:7, dist_km = seq(0, 12, length.out = 7))
@@ -117,7 +120,8 @@ alpha_decay_plot <- function(
   assay.type = "counts"
 ) {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
@@ -251,8 +255,10 @@ alpha_decay_plot <- function(
             dplyr::mutate(x_pos = Inf, hjust = 1.05, vjust = 1.1, y_pos = Inf)
     }
 
-    n_groups <- if (!is.null(group_col)) length(unique(hills_long[[group_col]])) else 1
-    colorb_default <- if (!is.null(group_col) && length(unique(hills_long[[group_col]])) == 2) {
+    n_groups <-
+        if (!is.null(group_col)) length(unique(hills_long[[group_col]])) else 1
+    colorb_default <- if (!is.null(group_col) &&
+        length(unique(hills_long[[group_col]])) == 2) {
         .mbm_colors_2group
     } else {
         .mbm_colors
@@ -262,8 +268,10 @@ alpha_decay_plot <- function(
     } else {
         switch(palette,
             "colorb" = ggplot2::scale_color_manual(values = colorb_default),
-            "safe" = ggplot2::scale_color_manual(values = .mbm_safe_colors(n_groups)),
-            "earth" = ggplot2::scale_color_manual(values = .mbm_earth_colors(n_groups)),
+            "safe" = ggplot2::scale_color_manual(values =
+                .mbm_safe_colors(n_groups)),
+            "earth" = ggplot2::scale_color_manual(values =
+                .mbm_earth_colors(n_groups)),
             "grey" = ggplot2::scale_color_grey(start = 0.7, end = 0.2),
             "viridis" = ggplot2::scale_color_viridis_d(option = "plasma"),
             "brewer" = ggplot2::scale_color_brewer(palette = "Set2"),

@@ -37,9 +37,9 @@ The last column must be named \code{taxonomy}, containing full taxonomic strings
 Its first column must hold the sample IDs (the column names of \code{table}).}
 
 \item{comparison_condition1}{Optional character vector with the pairs of
-groups of \code{condition1_col} to show (e.g. \code{"Rhizosphere_vs_Roots"};
-the order of the two groups does not matter). If \code{NULL} (default), all
-pairs are shown.}
+groups of \code{condition1_col} to show (e.g.
+\code{"Rhizosphere_vs_Roots"}; the order of the two groups does not
+matter). If \code{NULL} (default), all pairs are shown.}
 
 \item{condition1_col}{Character. Name of the column in \code{metadata} whose
 groups are compared: each box is one pair of groups.}
@@ -52,8 +52,8 @@ is faceted by it. Optional; \code{NULL} (default) for none.}
 facet strips. If \code{NULL} (default), a neutral \code{"grey85"} is used.}
 
 \item{group_colors}{Optional character vector of colors, one per comparison
-on the x-axis, named after them or in their order. If \code{NULL} (default),
-the colorblind-friendly Okabe-Ito palette is used.}
+on the x-axis, named after them or in their order. If \code{NULL}
+(default), the colorblind-friendly Okabe-Ito palette is used.}
 
 \item{x_axis_title}{Character. Title of the x-axis. Default
 \code{"Condition"}.}
@@ -98,7 +98,8 @@ you supply darker \code{facet_colors}).}
 Default \code{NULL} (automatic).}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the beta diversity table as
-a tab-delimited file. Default \code{FALSE}.}
+a tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"betadiv_table.txt"}.}
@@ -116,10 +117,12 @@ turnover or nestedness) and plots it as box plots, one box per pair of
 groups.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 beta_dissimilarity_plot(

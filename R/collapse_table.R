@@ -11,12 +11,13 @@
 #' The last column must be named `taxonomy`, containing full taxonomic strings.
 #' All the other columns are taken as samples, in the order of the table.
 #' @param level Character. Taxonomic level: \code{"kingdom"}, \code{"phylum"},
-#'   \code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default) or
-#'   \code{"species"}. Case-insensitive.
+#'   \code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default)
+#'   or \code{"species"}. Case-insensitive.
 #' @param rel_abun Logical. If \code{TRUE}, converts the counts to relative
 #'   abundance (%) per sample. Default \code{FALSE}.
 #' @param save_table Logical. If \code{TRUE}, saves the collapsed table as a
 #'   tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"collapsed_table.txt"}.
 #' @return A list with two elements: \code{collapsed_table} (wide format,
@@ -27,10 +28,18 @@
 #'   \code{"relabundance"} if \code{rel_abun = TRUE}), the ranks and the
 #'   taxonomy string in \code{rowData} and the \code{colData} of the input
 #'   (the tree is dropped).
+#' @details \code{collapse_table()} is mainly meant for the data-frame input.
+#'   For a \code{TreeSummarizedExperiment}, \code{mia::agglomerateByRank()}
+#'   does a similar job; \code{collapse_table()} differs in that it keeps the
+#'   features that are not resolved to \code{level} at their deepest assigned
+#'   rank, and it uses the same taxonomy parsing as the rest of MicroBioMeta.
+#'   Users working in \pkg{mia} can use \code{agglomerateByRank()} and pass
+#'   the result to any MicroBioMeta function.
 #' @inheritParams from_tse
 #' @export
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
 #' collapse_table(
@@ -104,7 +113,8 @@ collapse_table <- function(table,
         dplyr::group_by(taxonomy) %>%
         dplyr::summarise(
             OTU_ID = dplyr::first(OTU_ID),
-            dplyr::across(dplyr::all_of(ordered_samples), \(x) sum(x, na.rm = TRUE)),
+            dplyr::across(dplyr::all_of(ordered_samples), \(x) sum(x,
+                na.rm = TRUE)),
             .groups = "drop"
         )
 
@@ -113,7 +123,8 @@ collapse_table <- function(table,
     table_final <- tibble::column_to_rownames(table_final, "OTU_ID")
 
     if (rel_abun) {
-        table_final[, ordered_samples] <- sweep(table_final[, ordered_samples, drop = FALSE],
+        table_final[, ordered_samples] <- sweep(table_final[, ordered_samples,
+            drop = FALSE],
             2,
             colSums(table_final[, ordered_samples, drop = FALSE], na.rm = TRUE),
             FUN = "/"

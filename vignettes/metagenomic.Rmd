@@ -16,7 +16,9 @@ vignette: >
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(
     fig.align = "center",
-    fig.retina = 1,  # staging uses retina=2 by default: 4x heavier PNGs, breaks Bioc size limit
+    # staging uses retina = 2 by default: 4x heavier PNGs, breaks the
+    # Bioc size limit
+    fig.retina = 1,
     out.width = "100%",
     fig.width = 7,
     fig.height = 5,
@@ -24,15 +26,35 @@ knitr::opts_chunk$set(
 )
 ```
 
-🍄 This tutorial shows how to use `MicroBioMeta` on **shotgun metagenomic** data, as an alternative to the amplicon (metabarcoding) workflow covered in the [Metabarcoding vignette](metabarcoding.html). The functions and most of their parameters are exactly the same across both workflows, so they aren't re-explained here; only what's specific to metagenomic data is. The installation instructions are in the [Metabarcoding vignette](metabarcoding.html).
+## Introduction
 
-For this example, reads were taxonomically classified with [`Kraken2`](https://ccb.jhu.edu/software/kraken2/) [@wood2019kraken2] and abundance-corrected at the species level with [`Bracken`](https://ccb.jhu.edu/software/bracken/) [@lu2017bracken].
+🍄 This vignette shows how to use `MicroBioMeta` on **shotgun metagenomic**
+data, as an alternative to the amplicon (metabarcoding) workflow covered in the
+[Metabarcoding vignette](metabarcoding.html): composition, alpha and beta
+diversity, differential abundance and environmental drivers of fungal
+communities in forest soils. The functions and most of their parameters are
+the same in both workflows, so they aren't re-explained here; only what is
+specific to metagenomic data is. The installation instructions are in the
+[Metabarcoding vignette](metabarcoding.html).
 
-The data comes from forest soils along the Iztaccíhuatl-Popocatépetl (PNIP) and La Malinche (PNML) transects, Central Mexico:
+**Input data.** A species-level abundance table from Kraken2/Bracken, merged
+into BIOM format with `kraken-biom` (one column per sample, with the taxonomy
+string of each species), and the sample metadata with soil variables and
+coordinates. Both go into a `TreeSummarizedExperiment` used by all the
+examples.
+
+For this example, reads were taxonomically classified with
+[`Kraken2`](https://ccb.jhu.edu/software/kraken2/) [@wood2019kraken2] and
+abundance-corrected at the species level with
+[`Bracken`](https://ccb.jhu.edu/software/bracken/) [@lu2017bracken].
+
+The data comes from forest soils along the Iztaccíhuatl-Popocatépetl (PNIP) and
+La Malinche (PNML) transects, Central Mexico:
 
 [Hereira-Pacheco, S. E. et al. (2025). Metagenomic analysis of fungal assemblages at a regional scale in high-altitude temperate forest soils: alternative methods to determine diversity, composition and environmental drivers. *PeerJ*, 13, e18323.](https://peerj.com/articles/18323/)
 
-Raw data, metadata and the original analysis scripts: [github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML](https://github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML)
+Raw data, metadata and the original analysis scripts:
+[github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML](https://github.com/Steph0522/Fungal_Metagenomes_PNIP_PNML)
 
 ## Installation
 
@@ -46,7 +68,8 @@ BiocManager::install("MicroBioMeta")
 ```
 
 ## Loading data
-First, let's load `MicroBioMeta`, plus `dplyr`, `tidyr` and `ggplot2` (used for data wrangling and saving figures):
+First, let's load `MicroBioMeta`, plus `dplyr`, `tidyr` and `ggplot2` (used for
+data wrangling and saving figures):
 
 ```{r load, message=FALSE}
 library("MicroBioMeta")
@@ -55,7 +78,21 @@ library(tidyr)
 library(ggplot2)
 ```
 
-Each sample was processed separately, so `bracken_species` reports were merged into a single table beforehand (one column per sample, named `kraken_pluspfp_<id_metagenome>_report_bracken_species`) with a **`taxonomy`** column already attached as the last column:
+Each sample was processed separately, so the `bracken_species` reports were
+merged into a single BIOM table with
+[`kraken-biom`](https://github.com/smdabdoub/kraken-biom), which names each
+sample after its report file
+(`kraken_pluspfp_<id_metagenome>_report_bracken_species`), and then exported to
+text with the taxonomy as the last column:
+
+```{bash kraken-biom, eval=FALSE}
+kraken-biom kraken_pluspfp_*_report_bracken_species --fmt json \
+    -o table_kraken.biom
+biom convert -i table_kraken.biom -o table_kraken.txt \
+    --to-tsv --header-key taxonomy
+```
+
+That text table is shipped with the package:
 
 ```{r data-1}
 table_kraken <- read.delim(
@@ -66,27 +103,36 @@ table_kraken <- read.delim(
 table_kraken[1:3, c(1:2, ncol(table_kraken))]
 ```
 
-Taxonomy is already in the table, so there is no need to use the `merge_feature_taxonomy()` function.
+Taxonomy is already in the table, so there is no need to use the
+`merge_feature_taxonomy()` function.
 
-⚠️ Taxonomy strings from Kraken2 use a `k__`/`p__`/`c__`/... prefix like SILVA, but ranks are separated by `"; "` (semicolon **and space**) instead of `";"`. `MicroBioMeta` already accounts for this wherever a `taxonomy_db` argument exists, just pass `taxonomy_db = "Kraken2"`.
+⚠️ Taxonomy strings from Kraken2 use a `k__`/`p__`/`c__`/... prefix like SILVA,
+but ranks are separated by `"; "` (semicolon **and space**) instead of `";"`.
+`MicroBioMeta` already accounts for this wherever a `taxonomy_db` argument
+exists, just pass `taxonomy_db = "Kraken2"`.
 
 Now, let's load the metadata:
 
 ```{r data-2}
 metadata_meta <- read.delim(
-    system.file("extdata", "metadata_metagenomic.txt", package = "MicroBioMeta"),
+    system.file("extdata", "metadata_metagenomic.txt",
+        package = "MicroBioMeta"),
     check.names = FALSE
 )
 
 head(metadata_meta[, 1:10])
 ```
 
-Kraken column names encode a `id_metagenome` number (e.g. `kraken_pluspfp_100_report_bracken_species`) rather than the sample's actual ID, so we recover it with a regular expression and use `metadata_meta$id_metagenome` to rename each column to its `SampleID`:
+Kraken column names encode a `id_metagenome` number (e.g.
+`kraken_pluspfp_100_report_bracken_species`) rather than the sample's actual ID,
+so we recover it with a regular expression and use `metadata_meta$id_metagenome`
+to rename each column to its `SampleID`:
 
 ```{r data-3}
 sample_cols <- setdiff(colnames(table_kraken), "taxonomy")
 
-id_metagenome <- as.integer(gsub("kraken_pluspfp_|_report_bracken_species", "", sample_cols))
+id_metagenome <- as.integer(gsub("kraken_pluspfp_|_report_bracken_species", "",
+    sample_cols))
 
 colnames(table_kraken)[match(sample_cols, colnames(table_kraken))] <-
     metadata_meta$SAMPLEID[match(id_metagenome, metadata_meta$id_metagenome)]
@@ -95,7 +141,8 @@ colnames(table_kraken)[match(sample_cols, colnames(table_kraken))] <-
 Let's rename and format the metadata:
 
 ```{r data-4}
-metadata_meta$Polygon <- factor(paste0("Pol", metadata_meta$Poligono), levels = paste0("Pol", 1:6))
+metadata_meta$Polygon <- factor(paste0("Pol", metadata_meta$Poligono),
+    levels = paste0("Pol", 1:6))
 metadata_meta$Site <- as.character(metadata_meta$Sitio)
 ```
 
@@ -109,68 +156,54 @@ Coordinates were taken and loaded:
 coord_meta <- read.csv(
     system.file("extdata", "coord_metagenomic.csv", package = "MicroBioMeta")
 ) %>%
-    dplyr::select(-Site) %>% # drop the CSV's own overall site index (1-12); we want `Sitio` (1-2) instead
+    # drop the CSV's own overall site index (1-12); we want `Sitio` (1-2)
+    dplyr::select(-Site) %>%
     dplyr::rename(Polygon_num = pol, Site = Sitio) %>%
     dplyr::select(Polygon_num, Site, Transecto, Latitude, Longitude)
 
 metadata_meta <- metadata_meta %>%
-    dplyr::mutate(Polygon_num = as.integer(gsub("Pol", "", Polygon)), Site = as.integer(Site)) %>%
+    dplyr::mutate(Polygon_num = as.integer(gsub("Pol", "", Polygon)),
+        Site = as.integer(Site)) %>%
     dplyr::left_join(coord_meta, by = c("Polygon_num", "Site", "Transecto")) %>%
     dplyr::mutate(Site = as.character(Site))
 ```
 
-### Starting from a phyloseq or TreeSummarizedExperiment object
+### Building a TreeSummarizedExperiment
 
-`MicroBioMeta` works with plain tables, but if your data are already in a `phyloseq` object or in a `TreeSummarizedExperiment` (the Bioconductor container used by the [`mia`](https://bioconductor.org/packages/mia/) family of packages), you can pass a `TreeSummarizedExperiment` directly to any function (see the vignette *Using MicroBioMeta with TreeSummarizedExperiment*). `from_tse()` and `from_phyloseq()` turn these objects into the `table` (with the `taxonomy` column last) and `metadata` (with `SAMPLEID` first) used in this vignette.
+As in the metabarcoding vignette, the examples use a
+`TreeSummarizedExperiment` (TSE), with the counts in an assay, the taxonomy in
+`rowData` and the metadata in `colData`:
 
-To show it, we pack the Kraken2 table into a `TreeSummarizedExperiment`, with one taxonomy column per rank, as `mia` would:
+```{r tse-1, message=FALSE}
+library(TreeSummarizedExperiment)
 
-```{r tse-1, eval=requireNamespace("TreeSummarizedExperiment", quietly = TRUE), message=FALSE}
-counts <- as.matrix(table_meta[, metadata_meta$SAMPLEID])
-
-ranks <- tidyr::separate(
-    data.frame(taxonomy = gsub("[kpcofgs]__", "", table_meta$taxonomy)),
-    taxonomy, c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species"),
-    sep = "; ", fill = "right"
+tse_meta <- TreeSummarizedExperiment(
+    assays = list(
+        counts = as.matrix(table_meta[, metadata_meta$SAMPLEID])
+    ),
+    rowData = data.frame(
+        taxonomy = table_meta$taxonomy, row.names = rownames(table_meta)
+    ),
+    colData = data.frame(metadata_meta,
+        row.names = metadata_meta$SAMPLEID, check.names = FALSE
+    )
 )
-rownames(ranks) <- rownames(table_meta)
-
-samples <- metadata_meta
-rownames(samples) <- samples$SAMPLEID
-
-tse <- TreeSummarizedExperiment::TreeSummarizedExperiment(
-    assays  = list(counts = counts),
-    rowData = ranks,
-    colData = samples
-)
-tse
+tse_meta
 ```
 
-`from_tse()` returns a list with the two data frames:
-
-```{r tse-2, eval=requireNamespace("TreeSummarizedExperiment", quietly = TRUE)}
-mbm <- from_tse(tse, assay.type = "counts")
-
-mbm$table[1:3, c(1:2, ncol(mbm$table))]
-mbm$metadata[1:3, 1:5]
-```
-
-and those can go straight into any function, e.g. `abundance_bar_plot(table = mbm$table, metadata = mbm$metadata, ...)`, which gives the same result as `abundance_bar_plot(tse, ...)`.
-
-With a `phyloseq` object it works the same way:
-
-```{r tse-3, eval=FALSE}
-mbm <- from_phyloseq(physeq)
-```
+With the plain tables, give `table = table_meta` and
+`metadata = metadata_meta` instead (the result is the same). `from_tse()` and
+`from_phyloseq()` turn a TSE or a `phyloseq` object into these two tables.
 
 ## Composition exploration
 ### Abundance barplot
-Same function as in the metabarcoding vignette; the only difference is `taxonomy_db = "Kraken2"`, which tells the taxonomy-parsing logic to expect Kraken2/Bracken-style strings.
+Same function as in the metabarcoding vignette; the only difference is
+`taxonomy_db = "Kraken2"`, which tells the taxonomy-parsing logic to expect
+Kraken2/Bracken-style strings.
 
 ```{r bar, fig.width=9, fig.height=6}
 abundance_bar_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     taxonomy_db = "Kraken2",
     level = "genus",
     top_n = 20,
@@ -183,12 +216,13 @@ abundance_bar_plot(
 ```
 
 ### Abundance heatmap
-Kraken2/Bracken taxa aren't ASVs, so `feature_prefix = "Taxon"` is used here instead of the default `"ASV"` row-label prefix. `condition2` adds a second annotation bar, here the sampling site within each polygon.
+Kraken2/Bracken taxa aren't ASVs, so `feature_prefix = "Taxon"` is used here
+instead of the default `"ASV"` row-label prefix. `condition2` adds a second
+annotation bar, here the sampling site within each polygon.
 
 ```{r heat, warning=FALSE, fig.width=8.5, fig.height=5.5, out.width="85%"}
 abundance_heatmap_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     top_n = 20,
     show_column_names = FALSE,
     condition1 = "Polygon",
@@ -198,15 +232,16 @@ abundance_heatmap_plot(
 ```
 
 ## Alpha diversity
-As in the metabarcoding vignette, `alpha_hill_corr_plot(table = table_meta)` can be used first to check whether the Hill numbers depend on sequencing depth.
+As in the metabarcoding vignette, `alpha_hill_corr_plot(table = tse_meta)` can
+be used first to check whether the Hill numbers depend on sequencing depth.
 
 ### Alpha diversity visualization
-`fill_col` is the same as `x_col` here, so the legend would just repeat the x-axis tick labels - `show_legend = FALSE` drops it.
+`fill_col` is the same as `x_col` here, so the legend would just repeat the
+x-axis tick labels - `show_legend = FALSE` drops it.
 
 ```{r alpha, warning=FALSE, fig.width=9, fig.height=5}
 alpha_hill_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     x_col = "Polygon",
     fill_col = "Polygon",
     facet_by = "Site",
@@ -218,32 +253,37 @@ alpha_hill_plot(
 )
 ```
 
-Richness (*q*=0) is nearly saturated and flat across polygons here — this species-level Bracken table has only 87 fungal species, 83 of them present in all 36 samples, so there is little room left to vary at *q*=0 — while *q*=1 and *q*=2 (which weight by relative abundance) do pick up differences between polygons.
+Richness (*q*=0) is nearly saturated and flat across polygons here — this
+species-level Bracken table has only 87 fungal species, 83 of them present in
+all 36 samples, so there is little room left to vary at *q*=0 — while *q*=1 and
+*q*=2 (which weight by relative abundance) do pick up differences between
+polygons.
 
 ### Alpha diversity along a continuous gradient
 
 ```{r alpha-gradient, warning=FALSE, fig.height=4, fig.width=10}
 alpha_decay_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     cont_var = "pH",
     x_axis_title = "Soil pH"
 )
 ```
 
-Diversity at *q*=1 and *q*=2 increases significantly with soil pH; *q*=0 doesn't, for the same ceiling-effect reason as above.
+Diversity at *q*=1 and *q*=2 increases significantly with soil pH; *q*=0
+doesn't, for the same ceiling-effect reason as above.
 
 ## Beta diversity
 
 ### Ordination of community composition
 
-Here we use **Bray-Curtis** dissimilarity, which takes into account the abundance of each taxon, with an **NMDS** ordination. NMDS starts from random configurations, so we use `set.seed()` to get the same plot every time:
+Here we use **Bray-Curtis** dissimilarity, which takes into account the
+abundance of each taxon, with an **NMDS** ordination. NMDS starts from random
+configurations, so we use `set.seed()` to get the same plot every time:
 
 ```{r ord, warning=FALSE, message=FALSE, fig.width=8, fig.height=6}
 set.seed(123)
 beta_ord_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     distance = "bray",
     ordination = "NMDS",
     group_col = "Polygon"
@@ -252,14 +292,18 @@ beta_ord_plot(
 
 ### Statistical tests for beta diversity
 
-`distance = "bray"` matches the one used for the ordination above, so the ordination (via the `vegan` package [@oksanen2024vegan]) and the PERMANOVA significance test [@anderson2001permanova] are evaluating the same notion of dissimilarity.
+`distance = "bray"` matches the one used for the ordination above, so the
+ordination (via the `vegan` package [@oksanen2024vegan]) and the PERMANOVA
+significance test [@anderson2001permanova] are evaluating the same notion of
+dissimilarity.
 
-The result is a table figure (a ggplot), so it can be combined with other plots (e.g. `cowplot::plot_grid()`) or saved with `ggplot2::ggsave()`. Use `save_table = TRUE` to also get the results as a text file.
+The result is a table figure (a ggplot), so it can be combined with other plots
+(e.g. `cowplot::plot_grid()`) or saved with `ggplot2::ggsave()`. Use
+`save_table = TRUE` to also get the results as a text file.
 
 ```{r permanova, fig.width=8, fig.height=4}
 beta_test_table(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     formula_str = "Polygon*Site",
     distance = "bray",
     test = "permanova",
@@ -271,43 +315,45 @@ beta_test_table(
 
 ### Distance-decay of community similarity
 
-`beta_decay_plot()` tests whether communities that are geographically closer are also more similar in composition, via a Mantel test [@mantel1967test]:
+`beta_decay_plot()` tests whether communities that are geographically closer are
+also more similar in composition, via a Mantel test [@mantel1967test]:
 
 ```{r decay, warning=FALSE, fig.width=5.5, fig.height=4.2, out.width="70%"}
 beta_decay_plot(
-    table    = table_meta,
-    metadata = metadata_meta,
+    table    = tse_meta,
     lat_col  = "Latitude",
     lon_col  = "Longitude",
     distance = "bray"
 )
 ```
 
-Communities that are geographically closer are significantly more similar in composition (Mantel *r* ≈ 0.21, *p* ≈ 0.001; the exact p-value jitters slightly between runs since the Mantel test is permutation-based), a real distance-decay signal across these forest soils. The relationship is weak, though: distance explains only about 4 % of the variation in similarity (R² ≈ 0.04). `bray` is used to be consistent with the ordination above.
+Communities that are geographically closer are significantly more similar in
+composition (Mantel *r* ≈ 0.21, *p* ≈ 0.001; the exact p-value jitters slightly
+between runs since the Mantel test is permutation-based), a real distance-decay
+signal across these forest soils. The relationship is weak, though: distance
+explains only about 4 % of the variation in similarity (R² ≈ 0.04). `bray` is
+used to be consistent with the ordination above.
 
 ## Differential abundance analysis
 
-For the heatmap (ALDEx2 [@fernandes2014aldex2]) and ANCOM-BC2 [@lin2024ancombc2] versions we need a 2-group subset of the 6-level `Polygon`, in this part we will compare Polygon 2 and 5:
+For the heatmap (ALDEx2 [@fernandes2014aldex2]) and ANCOM-BC2 [@lin2024ancombc2]
+versions we need a 2-group subset of the 6-level `Polygon`, in this part we will
+compare Polygon 2 and 5:
 
 ```{r diff-1}
-metadata_meta_compar <- metadata_meta %>%
-    filter(Polygon == "Pol2" | Polygon == "Pol5")
-
-table_meta_compar <- table_meta[, c(match(metadata_meta_compar$SAMPLEID, colnames(table_meta)), ncol(table_meta))]
+tse_meta_compar <- tse_meta[, tse_meta$Polygon %in% c("Pol2", "Pol5")]
 ```
 
 ```{r diff-2, fig.width=6, fig.height=6, message=FALSE, warning=FALSE, out.width="50%"}
 aldex_heatmap_plot(
-    table = table_meta_compar,
-    metadata = metadata_meta_compar,
+    table = tse_meta_compar,
     group_col = "Polygon"
 )
 ```
 
 ```{r diff-3, fig.width=8, fig.height=6, message=FALSE, warning=FALSE, out.width="50%"}
 ancombc_plot(
-    table = table_meta_compar,
-    metadata = metadata_meta_compar,
+    table = tse_meta_compar,
     group_col = "Polygon",
     level = "Genus",
     min_prevalence = 0.05,
@@ -317,16 +363,20 @@ ancombc_plot(
 
 ### Identifying important taxa
 
-`random_forest_lollipop_plot()` uses a Random Forest model [@breiman2001randomforest] to find the taxa that best predict the polygon:
+`random_forest_lollipop_plot()` uses a Random Forest model
+[@breiman2001randomforest] to find the taxa that best predict the polygon:
 
 ```{r rf-1, fig.width=7, fig.height=6, out.width="60%"}
-random_forest_lollipop_plot(table = table_meta, metadata = metadata_meta, top_n = 10, variable_to_predict = "Polygon")
+random_forest_lollipop_plot(
+    table = tse_meta,
+    top_n = 10,
+    variable_to_predict = "Polygon"
+)
 ```
 
 ```{r rf-2, fig.width=8, fig.height=9, out.width="60%"}
 ratios_bubble_plot(
-    table = table_meta_compar,
-    metadata = metadata_meta_compar,
+    table = tse_meta_compar,
     group_col = "Polygon",
     top_n = 20,
     condition_A = "Pol2",
@@ -336,7 +386,9 @@ ratios_bubble_plot(
 
 ## Environmental analyses
 
-The metadata already carries the soil physicochemical variables measured for these samples, so, as in the metabarcoding vignette, the variables are chosen by name with `env_vars` (no separate environmental table is needed):
+The metadata already carries the soil physicochemical variables measured for
+these samples, so, as in the metabarcoding vignette, the variables are chosen by
+name with `env_vars` (no separate environmental table is needed):
 
 ```{r env-table}
 env_vars_meta <- metadata_meta %>%
@@ -348,8 +400,7 @@ env_vars_meta <- metadata_meta %>%
 
 ```{r corr-env, fig.width=9, fig.height=3.2}
 corr_env_abund_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     env_vars = env_vars_meta,
     taxonomy_db = "Kraken2",
     level = "phylum",
@@ -361,8 +412,7 @@ corr_env_abund_plot(
 
 ```{r cca, fig.width=8, fig.height=6}
 cca_rda_biplot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     env_vars = c("pH", "MO", "N", "P", "K"),
     analysis = "CCA",
     show_all_env_vectors = TRUE,

@@ -23,19 +23,20 @@
 #'   annotation. ALDEx2 only computes the BH correction.
 #' @param mc_samples Integer. Number of ALDEx2 Monte Carlo instances. Default
 #'   \code{128} (ALDEx2's default), recommended for final analyses. Fewer
-#'   instances are faster but the p-values and effect sizes are less stable (e.g.
-#'   \code{16} for a quick look); call \code{set.seed()} before the function to
-#'   make the result reproducible.
+#'   instances are faster but the p-values and effect sizes are less stable
+#'   (e.g. \code{16} for a quick look); call \code{set.seed()} before the
+#'   function to make the result reproducible.
 #' @param cluster_rows Logical. Cluster heatmap rows (default \code{FALSE}).
-#' @param cluster_columns Logical. Cluster heatmap columns (default \code{FALSE}).
-#' @param heatmap_colors Controls the color scale of the main heatmap body (CLR values).
-#'   Three options: \code{NULL} (default, same as \code{"viridis"}) uses a sequential
-#'   colorblind-friendly viridis scale (the same family used in
-#'   \code{abundance_heatmap_plot}), with range computed automatically from the data;
-#'   a preset name string: \code{"viridis"} or one of the diverging presets
-#'   \code{"BuOr"} (blue-orange), \code{"BuVm"} (blue-vermillion), \code{"BuPk"}
-#'   (blue-pink), \code{"GnPk"} (green-pink); or a \code{circlize::colorRamp2}
-#'   function for full manual control.
+#' @param cluster_columns Logical. Cluster heatmap columns (default
+#'   \code{FALSE}).
+#' @param heatmap_colors Controls the color scale of the main heatmap body (CLR
+#'   values). Three options: \code{NULL} (default, same as \code{"viridis"})
+#'   uses a sequential colorblind-friendly viridis scale (the same family used
+#'   in \code{abundance_heatmap_plot}), with range computed automatically from
+#'   the data; a preset name string: \code{"viridis"} or one of the diverging
+#'   presets \code{"BuOr"} (blue-orange), \code{"BuVm"} (blue-vermillion),
+#'   \code{"BuPk"} (blue-pink), \code{"GnPk"} (green-pink); or a
+#'   \code{circlize::colorRamp2} function for full manual control.
 #' @param effect_colors Three colors for the effect size annotation strip:
 #'   negative, zero and positive effect (mapped to -1.5, 0 and 1.5). Default
 #'   \code{c("#009E73", "white", "#CC79A7")} (green-white-pink,
@@ -56,6 +57,7 @@
 #'   are saved as ALDEx2 returns them (second group in alphabetical order minus
 #'   the first); the \code{higher_in} column says in which group each taxon is
 #'   higher.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"aldex_pval_effect.txt"}.
 #'
@@ -70,10 +72,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' # group_col must have exactly two groups; Location has two
@@ -132,7 +136,8 @@ aldex_heatmap_plot <- function(table,
                                draw = TRUE,
                                assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
@@ -197,7 +202,8 @@ aldex_heatmap_plot <- function(table,
     }
 
     p_adjust_method <- match.arg(p_adjust_method, c("BH", "none"))
-    aldex_results$.p <- if (p_adjust_method == "BH") aldex_results$wi.eBH else aldex_results$wi.ep
+    aldex_results$.p <- if (p_adjust_method ==
+        "BH") aldex_results$wi.eBH else aldex_results$wi.ep
     aldex_filtered <- aldex_results
     if (effect_threshold > 0 && !is.null(pval_threshold)) {
         aldex_filtered <- aldex_results %>%
@@ -222,7 +228,8 @@ aldex_heatmap_plot <- function(table,
 
     aldex_plot <- aldex_filtered %>%
         tibble::rownames_to_column("OTUID") %>%
-        dplyr::left_join(table %>% dplyr::select(OTUID, taxonomy), by = "OTUID") %>%
+        dplyr::left_join(table %>% dplyr::select(OTUID, taxonomy),
+            by = "OTUID") %>%
         dplyr::mutate(
             higher_in = dplyr::case_when(
                 diff.btw < 0 ~ paste("Higher in", unique_conditions[2]),
@@ -230,16 +237,25 @@ aldex_heatmap_plot <- function(table,
                 TRUE ~ "No Change"
             ),
             taxonomy = dplyr::case_when(
-                grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$", taxonomy) ~
+                grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$",
+                    taxonomy) ~
                     sub(".*g__([^;]*).*", "\\1", taxonomy),
-                grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$", taxonomy) ~
-                    paste0("other ", stringr::str_extract(taxonomy, "f__[^;]*") %>% sub("f__", "", .)),
-                grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$", taxonomy) ~
-                    paste0("other ", stringr::str_extract(taxonomy, "o__[^;]*") %>% sub("o__", "", .)),
-                grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$", taxonomy) ~
-                    paste0("other ", stringr::str_extract(taxonomy, "c__[^;]*") %>% sub("c__", "", .)),
-                grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$", taxonomy) ~
-                    paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$",
+                    taxonomy) ~
+                    paste0("other ", stringr::str_extract(taxonomy,
+                        "f__[^;]*") %>% sub("f__", "", .)),
+                grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$",
+                    taxonomy) ~
+                    paste0("other ", stringr::str_extract(taxonomy,
+                        "o__[^;]*") %>% sub("o__", "", .)),
+                grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$",
+                    taxonomy) ~
+                    paste0("other ", stringr::str_extract(taxonomy,
+                        "c__[^;]*") %>% sub("c__", "", .)),
+                grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$",
+                    taxonomy) ~
+                    paste0("other ", stringr::str_extract(taxonomy,
+                        "p__[^;]*") %>% sub("p__", "", .)),
                 TRUE ~ "Unclassified"
             ),
             taxonomy = .mbm_composite_genus(stringr::str_trim(taxonomy)),
@@ -315,7 +331,8 @@ aldex_heatmap_plot <- function(table,
     } else {
         group_colors <- rep_len(group_colors, length(unique_conditions))
     }
-    bar_fills <- ifelse(aldex_plot$diff.btw > 0, group_colors[1], group_colors[2])
+    bar_fills <- ifelse(aldex_plot$diff.btw > 0, group_colors[1],
+        group_colors[2])
 
     gp_title <- grid::gpar(
         fontsize = 12, fontface = "bold",
@@ -331,11 +348,13 @@ aldex_heatmap_plot <- function(table,
 
     if (is.character(effect_colors)) {
         if (length(effect_colors) != 3) {
-            stop("`effect_colors` must be 3 colors (negative, zero, positive effect).")
+            stop("`effect_colors` must be 3 colors (negative, zero, positive ",
+                "effect).")
         }
         effect_colors <- circlize::colorRamp2(c(-1.5, 0, 1.5), effect_colors)
     }
-    if (!is.list(pvalue_colors)) pvalue_colors <- list("p-value" = pvalue_colors)
+    if (!is.list(pvalue_colors)) pvalue_colors <-
+        list("p-value" = pvalue_colors)
 
     left_annotation <- ComplexHeatmap::rowAnnotation(
         "Effect size" = aldex_plot$effect,
@@ -402,7 +421,8 @@ aldex_heatmap_plot <- function(table,
     )
 
     taxon_names <- sub("[.][0-9]+$", "", rownames(heat_data))
-    taxon_face <- ifelse(grepl("^other |^Unclassified", taxon_names), "plain", "italic")
+    taxon_face <- ifelse(grepl("^other |^Unclassified", taxon_names), "plain",
+        "italic")
 
     taxon_labels <- ComplexHeatmap::rowAnnotation(
         taxon = ComplexHeatmap::anno_text(

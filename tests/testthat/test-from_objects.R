@@ -69,19 +69,22 @@ test_that("converted tables work in MicroBioMeta functions", {
     toy <- make_toy_community()
     tax <- data.frame(
         Kingdom = "Bacteria",
-        Phylum = rep(c("Firmicutes", "Proteobacteria"), length.out = nrow(toy$table)),
+        Phylum = rep(c("Firmicutes", "Proteobacteria"),
+            length.out = nrow(toy$table)),
         row.names = rownames(toy$table)
     )
     counts <- as.matrix(toy$table[, setdiff(names(toy$table), "taxonomy")])
     samples <- toy$metadata
     rownames(samples) <- samples[[1]]
     se <- SummarizedExperiment::SummarizedExperiment(
-        assays = list(counts = counts), rowData = tax, colData = samples[, -1, drop = FALSE]
+        assays = list(counts = counts), rowData = tax, colData = samples[, -1,
+            drop = FALSE]
     )
 
     mbm <- from_tse(se)
     expect_s3_class(
-        abundance_bar_plot(mbm$table, mbm$metadata, level = "phylum", x_col = "Group"),
+        abundance_bar_plot(mbm$table, mbm$metadata, level = "phylum",
+            x_col = "Group"),
         "ggplot"
     )
 })

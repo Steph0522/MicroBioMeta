@@ -7,7 +7,8 @@
         } else {
             sprintf("of class '%s'", class(table)[1])
         }
-        stop("`", arg, "` must be a data frame with taxa in rows and samples in ",
+        stop("`", arg,
+            "` must be a data frame with taxa in rows and samples in ",
             "columns, but it is ", what,
             ". Check the name of the object you passed.",
             call. = FALSE
@@ -22,15 +23,17 @@
 
     if (anyDuplicated(meta_ids)) {
         stop("Duplicated sample IDs in the first column of metadata: ",
-            paste(head(unique(meta_ids[duplicated(meta_ids)])), collapse = ", "),
+            paste(head(unique(meta_ids[duplicated(meta_ids)])),
+                collapse = ", "),
             call. = FALSE
         )
     }
     keep <- sample_ids[sample_ids %in% meta_ids]
     if (length(keep) == 0) {
-        stop("None of the samples of the table are in the first column of metadata, ",
-            "which must hold the sample IDs.\n",
-            "Table samples (first 6): ", paste(head(sample_ids), collapse = ", "), "\n",
+        stop("None of the samples of the table are in the first column of ",
+            "metadata, which must hold the sample IDs.\n",
+            "Table samples (first 6): ", paste(head(sample_ids),
+                collapse = ", "), "\n",
             "Metadata IDs (first 6): ", paste(head(meta_ids), collapse = ", "),
             call. = FALSE
         )
@@ -45,13 +48,15 @@
     }
 
     if (!identical(meta_ids[meta_ids %in% keep], keep)) {
-        message("metadata rows were reordered to match the sample order of the table.")
+        message("metadata rows were reordered to match the sample order of ",
+            "the table.")
     }
     aligned <- metadata[match(keep, meta_ids), , drop = FALSE]
     aligned[[1]] <- keep
 
     if (!identical(as.character(aligned[[1]]), keep)) {
-        stop("Metadata could not be aligned with the table (internal problem).", call. = FALSE)
+        stop("Metadata could not be aligned with the table (internal problem).",
+            call. = FALSE)
     }
     aligned
 }
@@ -68,8 +73,9 @@
         )
     }
     if (is.null(env_vars) || length(env_vars) == 0) {
-        stop("`env_vars` is required when the environmental variables are taken ",
-            "from `metadata` (env_data = NULL): name the columns to use.",
+        stop("`env_vars` is required when the environmental variables are ",
+            "taken from `metadata` (env_data = NULL): name the columns to ",
+            "use.",
             call. = FALSE
         )
     }
@@ -112,7 +118,8 @@
 
 # (Tree)SummarizedExperiment input: explicit metadata/tree win over the
 # object's colData/rowTree.
-.mbm_input <- function(se, metadata = NULL, tree = NULL, assay.type = "counts") {
+.mbm_input <- function(se, metadata = NULL, tree = NULL,
+    assay.type = "counts") {
     x <- from_tse(se, assay.type)
     if (!is.null(metadata)) x$metadata <- metadata
     if (is.null(tree) && methods::is(se, "TreeSummarizedExperiment")) {
@@ -131,7 +138,8 @@
     ))
     tax$taxonomy <- table$taxonomy
     args <- list(
-        assays = stats::setNames(list(as.matrix(table[, samples, drop = FALSE])), assay.type),
+        assays = stats::setNames(list(as.matrix(table[, samples,
+            drop = FALSE])), assay.type),
         rowData = S4Vectors::DataFrame(tax, check.names = FALSE),
         colData = SummarizedExperiment::colData(se)[samples, , drop = FALSE]
     )

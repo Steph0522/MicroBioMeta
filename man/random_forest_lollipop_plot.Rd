@@ -41,7 +41,8 @@ used.}
 \item{title}{Character. Plot title. \code{NULL} (default) shows no title.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the feature-importance
-table as a tab-delimited file. Default \code{FALSE}.}
+table as a tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"randomforest_importance.txt"}.}
@@ -66,10 +67,12 @@ The random forest is random; call \code{set.seed()} before the
 function to make the result reproducible.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 random_forest_lollipop_plot(

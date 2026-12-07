@@ -9,7 +9,8 @@ test_that("beta_turnover_plot returns a plot comparing beta diversity within sam
         condition1_col = "Group",
         condition2_col = "Batch",
         facet_colors = c("#E69F00", "#56B4E9"),
-        group_colors = c("A_vs_A" = "#E69F00", "A_vs_B" = "#56B4E9", "B_vs_B" = "#009E73")
+        group_colors = c("A_vs_A" = "#E69F00", "A_vs_B" = "#56B4E9",
+            "B_vs_B" = "#009E73")
     )
 
     expect_s3_class(result, "ggplot")
@@ -25,11 +26,13 @@ test_that("beta_turnover_plot saves a table with the Hill-order column when requ
         table = toy$table,
         metadata = toy$metadata,
         comparison_condition1 = c("A_vs_A", "A_vs_B", "B_vs_A", "B_vs_B"),
-        comparison_condition2 = c("B1_vs_B1", "B1_vs_B2", "B2_vs_B1", "B2_vs_B2"),
+        comparison_condition2 = c("B1_vs_B1", "B1_vs_B2", "B2_vs_B1",
+            "B2_vs_B2"),
         condition1_col = "Group",
         condition2_col = "Batch",
         facet_colors = c("#E69F00", "#56B4E9"),
-        group_colors = c("A_vs_A" = "#E69F00", "A_vs_B" = "#56B4E9", "B_vs_B" = "#009E73"),
+        group_colors = c("A_vs_A" = "#E69F00", "A_vs_B" = "#56B4E9",
+            "B_vs_B" = "#009E73"),
         save_table = TRUE,
         table_filename = tmp
     )

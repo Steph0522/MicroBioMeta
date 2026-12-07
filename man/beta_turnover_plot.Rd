@@ -59,8 +59,8 @@ pairs of samples with the same value (e.g. \code{"TC_vs_TC"},
 facet strips. If \code{NULL} (default), a neutral \code{"grey85"} is used.}
 
 \item{group_colors}{Optional character vector of colors, one per comparison
-on the x-axis, named after them or in their order. If \code{NULL} (default),
-the colorblind-friendly Okabe-Ito palette is used.}
+on the x-axis, named after them or in their order. If \code{NULL}
+(default), the colorblind-friendly Okabe-Ito palette is used.}
 
 \item{x_axis_title}{Character. Title of the x-axis. Default
 \code{"Section"}.}
@@ -99,7 +99,8 @@ within each panel, any method of \code{stats::p.adjust()}. Default
 \code{"holm"}; \code{"none"} uses the raw p-values.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the turnover table as a
-tab-delimited file. Default \code{FALSE}.}
+tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"betadiv_turnover.txt"}.}
@@ -129,10 +130,12 @@ beyond the variability among replicates of the same group. An optional
 treatment) and facets by it, so the comparison is not confounded by it.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 colnames(metadata)[1] <- "OTUID"
 
@@ -142,8 +145,10 @@ colnames(metadata)[1] <- "OTUID"
 beta_turnover_plot(
     table = table,
     metadata = metadata,
-    comparison_condition1 = c("Rhizosphere_vs_Roots", "Rhizosphere_vs_Rhizosphere"),
-    comparison_condition2 = c("Control_vs_Control", "Moderate_drought_vs_Moderate_drought"),
+    comparison_condition1 = c("Rhizosphere_vs_Roots",
+        "Rhizosphere_vs_Rhizosphere"),
+    comparison_condition2 = c("Control_vs_Control",
+        "Moderate_drought_vs_Moderate_drought"),
     condition1_col = "Location",
     condition2_col = "Treatment",
     facet_colors = c("#5D478B", "#8B668B"),

@@ -14,9 +14,9 @@
 #'   or `"effect"` (effect-size plot). Case-insensitive.
 #' @param mc_samples Integer. Number of ALDEx2 Monte Carlo instances. Default
 #'   \code{128} (ALDEx2's default), recommended for final analyses. Fewer
-#'   instances are faster but the p-values and effect sizes are less stable (e.g.
-#'   \code{16} for a quick look); call \code{set.seed()} before the function to
-#'   make the result reproducible.
+#'   instances are faster but the p-values and effect sizes are less stable
+#'   (e.g. \code{16} for a quick look); call \code{set.seed()} before the
+#'   function to make the result reproducible.
 #' @param col_inf Character. Color of the taxa lower in \code{cond}. Default
 #'   \code{"#56B4E9"} (Okabe-Ito blue).
 #' @param col_sup Character. Color of the taxa higher in \code{cond}. Default
@@ -33,8 +33,8 @@
 #'   \code{0.05}.
 #' @param p_adjust_method Character. \code{"BH"} (default) or \code{"none"}:
 #'   use the Benjamini-Hochberg adjusted p-values of ALDEx2 (\code{wi.eBH}) or
-#'   the raw ones (\code{wi.ep}) for the y-axis and \code{pval_threshold}. ALDEx2
-#'   only computes the BH correction.
+#'   the raw ones (\code{wi.ep}) for the y-axis and \code{pval_threshold}.
+#'   ALDEx2 only computes the BH correction.
 #' @param show_labels Logical. If \code{TRUE} (default), shows the "Higher
 #'   in"/"Lower in" \code{cond} labels (only for \code{type = "effect"}).
 #' @param taxa Optional data frame with columns \code{Feature.ID} and
@@ -54,6 +54,7 @@
 #'   \code{diff.btw} are saved as ALDEx2 returns them (second group in
 #'   alphabetical order minus the first); in the plot, positive means higher in
 #'   \code{cond}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"aldex_pval_effect.txt"}.
 #'
@@ -62,10 +63,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' # group_col must have exactly two groups; Location has two
@@ -105,11 +108,13 @@ aldex_volcano_plot <- function(table,
                                table_filename = "aldex_pval_effect.txt",
                                assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
-    if (is.logical(p_adjust_method)) p_adjust_method <- if (isTRUE(p_adjust_method)) "BH" else "none"
+    if (is.logical(p_adjust_method)) p_adjust_method <-
+        if (isTRUE(p_adjust_method)) "BH" else "none"
 
     type <- tolower(type)
     if (!type %in% c("effect", "volcano")) {
@@ -117,21 +122,25 @@ aldex_volcano_plot <- function(table,
     }
 
     if (!requireNamespace("ALDEx2", quietly = TRUE)) {
-        stop("Package 'ALDEx2' needed for this function to work. Please install it.")
+        stop("Package 'ALDEx2' needed for this function to work. Please ",
+            "install it.")
     }
 
     if (!requireNamespace("ggplot2", quietly = TRUE)) {
-        stop("Package 'ggplot2' needed for this function to work. Please install it.")
+        stop("Package 'ggplot2' needed for this function to work. Please ",
+            "install it.")
     }
 
     if (!group_col %in% colnames(metadata)) {
         stop(
             "The column ", group_col,
-            " does not exist in the object 'metadata'. Check the name is written correctly."
+            " does not exist in the object 'metadata'. Check the name is ",
+            "written correctly."
         )
     }
 
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
     table[[tax_col]] <- .mbm_update_phyla(table[[tax_col]])
 
@@ -153,7 +162,8 @@ aldex_volcano_plot <- function(table,
     groups <- unique(conditions)
     if (is.null(cond)) cond <- groups[1]
     if (!cond %in% groups) {
-        stop("`cond` must be one of: ", paste(groups, collapse = ", "), call. = FALSE)
+        stop("`cond` must be one of: ", paste(groups, collapse = ", "),
+            call. = FALSE)
     }
     other_cond <- setdiff(groups, cond)[1]
 
@@ -168,10 +178,14 @@ aldex_volcano_plot <- function(table,
         dplyr::left_join(taxa, by = "Feature.ID") %>%
         dplyr::mutate(
             taxa = dplyr::case_when(
-                stringr::str_detect(Taxon, "g__") ~ stringr::str_extract(Taxon, "(?<=g__)[^_;]+"),
-                stringr::str_detect(Taxon, "f__") ~ stringr::str_extract(Taxon, "(?<=f__)[^_;]+"),
-                stringr::str_detect(Taxon, "c__") ~ stringr::str_extract(Taxon, "(?<=c__)[^_;]+"),
-                stringr::str_detect(Taxon, "o__") ~ stringr::str_extract(Taxon, "(?<=o__)[^_;]+"),
+                stringr::str_detect(Taxon, "g__") ~ stringr::str_extract(Taxon,
+                    "(?<=g__)[^_;]+"),
+                stringr::str_detect(Taxon, "f__") ~ stringr::str_extract(Taxon,
+                    "(?<=f__)[^_;]+"),
+                stringr::str_detect(Taxon, "c__") ~ stringr::str_extract(Taxon,
+                    "(?<=c__)[^_;]+"),
+                stringr::str_detect(Taxon, "o__") ~ stringr::str_extract(Taxon,
+                    "(?<=o__)[^_;]+"),
                 TRUE ~ Feature.ID
             ),
             taxa = .mbm_composite_genus(taxa)
@@ -195,7 +209,8 @@ aldex_volcano_plot <- function(table,
 
     p_adjust_method <- match.arg(p_adjust_method, c("BH", "none"))
     adjusted <- p_adjust_method == "BH"
-    processed_data$.p <- if (adjusted) processed_data$wi.eBH else processed_data$wi.ep
+    processed_data$.p <-
+        if (adjusted) processed_data$wi.eBH else processed_data$wi.ep
     y_lab <- if (adjusted) {
         expression("-Log"[10] ~ "adjusted p-value (BH)")
     } else {
@@ -221,9 +236,11 @@ aldex_volcano_plot <- function(table,
         lim_x <- max(abs(plot_data$effect), na.rm = TRUE)
 
         color_values <- c(col_sup, col_inf, "gray")
-        names(color_values) <- c(paste("Higher in", cond), paste("Lower in", cond), "Not significant")
+        names(color_values) <- c(paste("Higher in", cond), paste("Lower in",
+            cond), "Not significant")
 
-        p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = effect, y = log_pvalue, color = grupo)) +
+        p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = effect, y = log_pvalue,
+            color = grupo)) +
             ggplot2::geom_point(size = 3) +
             ggplot2::scale_color_manual(values = color_values) +
             ggplot2::geom_vline(
@@ -243,11 +260,13 @@ aldex_volcano_plot <- function(table,
             ) +
             .mbm_theme(legend_position = "none") +
             ggplot2::scale_x_continuous(limits = c(-lim_x, lim_x)) +
-            ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.30)))
+            ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult =
+                c(0.05, 0.30)))
 
         if (nrow(top_taxa) > 0) {
             plot_taxa <- if (filter_uncultured) {
-                top_taxa[!grepl("uncultured|unculture", top_taxa$taxa, ignore.case = TRUE), ]
+                top_taxa[!grepl("uncultured|unculture", top_taxa$taxa,
+                    ignore.case = TRUE), ]
             } else {
                 top_taxa
             }
@@ -313,9 +332,11 @@ aldex_volcano_plot <- function(table,
             dplyr::slice_max(order_by = abs(diff.btw), n = 3)
 
         color_values <- c(col_sup, col_inf)
-        names(color_values) <- c(paste("Higher in", cond), paste("Lower in", cond))
+        names(color_values) <- c(paste("Higher in", cond), paste("Lower in",
+            cond))
 
-        p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = diff.btw, y = log_pvalue)) +
+        p <- ggplot2::ggplot(plot_data, ggplot2::aes(x = diff.btw,
+            y = log_pvalue)) +
             ggplot2::geom_point(
                 data = dplyr::filter(plot_data, !significant),
                 color = "gray",
@@ -339,17 +360,21 @@ aldex_volcano_plot <- function(table,
                 linetype = "dashed"
             ) +
             ggplot2::labs(
-                x = if (is.null(x_axis_title)) expression("Log"[2] ~ "Fold Change") else x_axis_title,
+                x = if (is.null(x_axis_title)) expression("Log"[2] ~
+                    "Fold Change") else x_axis_title,
                 y = if (is.null(y_axis_title)) y_lab else y_axis_title,
                 color = NULL
             ) +
             .mbm_theme(legend_position = "none") +
-            ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = 0.1)) +
-            ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.30)))
+            ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult =
+                0.1)) +
+            ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult =
+                c(0.05, 0.30)))
 
         if (nrow(top_taxa) > 0) {
             plot_taxa <- if (filter_uncultured) {
-                top_taxa[!grepl("uncultured|unculture", top_taxa$taxa, ignore.case = TRUE), ]
+                top_taxa[!grepl("uncultured|unculture", top_taxa$taxa,
+                    ignore.case = TRUE), ]
             } else {
                 top_taxa
             }

@@ -5,7 +5,8 @@ test_that("merge_feature_taxonomy joins matching features and renames single tax
         row.names = c("OTU1", "OTU2", "OTU3")
     )
     taxonomy <- data.frame(
-        Taxon = c("d__Bacteria;p__Firmicutes", "d__Bacteria;p__Bacteroidota", "d__Bacteria;p__Proteobacteria"),
+        Taxon = c("d__Bacteria;p__Firmicutes", "d__Bacteria;p__Bacteroidota",
+            "d__Bacteria;p__Proteobacteria"),
         row.names = c("OTU1", "OTU2", "OTU3")
     )
 
@@ -25,7 +26,8 @@ test_that("merge_feature_taxonomy keeps only features common to both inputs", {
         row.names = c("OTU1", "OTU2")
     )
     taxonomy <- data.frame(
-        Taxon = c("d__Bacteria;p__Firmicutes", "d__Bacteria;p__Bacteroidota", "d__Bacteria;p__Proteobacteria"),
+        Taxon = c("d__Bacteria;p__Firmicutes", "d__Bacteria;p__Bacteroidota",
+            "d__Bacteria;p__Proteobacteria"),
         row.names = c("OTU1", "OTU2", "OTU3")
     )
 
@@ -37,7 +39,8 @@ test_that("merge_feature_taxonomy keeps only features common to both inputs", {
     expect_false("OTU3" %in% rownames(result))
 })
 
-test_that("merge_feature_taxonomy errors when there are no matching IDs at all", {
+test_that("merge_feature_taxonomy errors when there are no matching IDs at all",
+    {
     table <- data.frame(Sample1 = 10, row.names = "OTU1")
     taxonomy <- data.frame(Taxon = "d__Bacteria", row.names = "OTU_other")
 
@@ -74,7 +77,8 @@ test_that("merge_feature_taxonomy matches by ID when IDs are in the first column
 
 test_that("merge_feature_taxonomy errors when IDs cannot be found", {
     table <- data.frame(Sample1 = c(10, 20), Sample2 = c(1, 2))
-    taxonomy <- data.frame(Taxon = c("p__A", "p__B"), row.names = c("OTU1", "OTU2"))
+    taxonomy <- data.frame(Taxon = c("p__A", "p__B"), row.names = c("OTU1",
+        "OTU2"))
 
     expect_error(
         merge_feature_taxonomy(table, taxonomy),
@@ -88,7 +92,8 @@ test_that("merge_feature_taxonomy writes a table to disk when save_table = TRUE"
 
     tmp <- tempfile(fileext = ".txt")
     on.exit(unlink(tmp), add = TRUE)
-    merge_feature_taxonomy(table, taxonomy, save_table = TRUE, table_filename = tmp)
+    merge_feature_taxonomy(table, taxonomy, save_table = TRUE,
+        table_filename = tmp)
 
     expect_true(file.exists(tmp))
 })

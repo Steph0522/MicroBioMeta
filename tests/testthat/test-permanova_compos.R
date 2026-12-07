@@ -90,11 +90,14 @@ test_that("beta_test_table uses a precomputed distance as-is", {
     saved <- utils::read.delim(tmp, check.names = FALSE)
 
     set.seed(1)
-    ref <- vegan::adonis2(d ~ Group, data = toy$metadata, permutations = 99, by = "terms")
-    expect_equal(as.numeric(saved$R2[saved$Term == "Group"]), round(ref$R2[1], 3))
+    ref <- vegan::adonis2(d ~ Group, data = toy$metadata, permutations = 99,
+        by = "terms")
+    expect_equal(as.numeric(saved$R2[saved$Term == "Group"]), round(ref$R2[1],
+        3))
 })
 
-test_that("beta_test_table matches metadata to samples by ID, not by row order", {
+test_that("beta_test_table matches metadata to samples by ID, not by row order",
+    {
     toy <- make_toy_community()
     shuffled <- toy$metadata[c(6, 1, 4, 2, 5, 3), ]
 
@@ -152,7 +155,8 @@ test_that("beta_test_table and beta_ord_plot take mc_samples", {
 
     set.seed(1)
     expect_s3_class(
-        beta_ord_plot(toy$table, toy$metadata, group_col = "Group", mc_samples = 16, top_n = 2),
+        beta_ord_plot(toy$table, toy$metadata, group_col = "Group",
+            mc_samples = 16, top_n = 2),
         "ggplot"
     )
 })

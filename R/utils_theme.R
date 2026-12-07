@@ -29,7 +29,8 @@
 }
 
 .mbm_row_axis_title <- function(title, n_rows, width = 18) {
-    if (n_rows > 1 && is.character(title) && length(title) == 1 && nchar(title) > width) {
+    if (n_rows > 1 && is.character(title) && length(title) == 1 &&
+        nchar(title) > width) {
         paste(strwrap(title, width = width), collapse = "\n")
     } else {
         title
@@ -54,7 +55,8 @@
 }
 
 .mbm_theme <- function(legend_position = "bottom", extra = NULL) {
-    base <- .mbm_base_theme() + ggplot2::theme(legend.position = legend_position)
+    base <- .mbm_base_theme() +
+        ggplot2::theme(legend.position = legend_position)
     if (!is.null(extra)) base <- base + extra
     base
 }
@@ -79,7 +81,8 @@
             ),
             axis.text.x = ggplot2::element_text(size = 12, color = "black"),
             axis.text.y = ggplot2::element_text(size = 12, color = "black"),
-            axis.title.x = ggplot2::element_text(size = 14, color = "black", margin = ggplot2::margin(t = 8)),
+            axis.title.x = ggplot2::element_text(size = 14, color = "black",
+                margin = ggplot2::margin(t = 8)),
             axis.title.y = ggplot2::element_text(size = 14, color = "black"),
             legend.title = ggplot2::element_text(
                 size = 14, face = "bold",
@@ -108,7 +111,8 @@
     )
 }
 
-.mbm_strip_text <- function(bold = FALSE, size = 12, angle = NULL, colour = "black") {
+.mbm_strip_text <- function(bold = FALSE, size = 12, angle = NULL,
+    colour = "black") {
     ggplot2::element_text(
         size   = size,
         face   = if (bold) "bold" else "plain",

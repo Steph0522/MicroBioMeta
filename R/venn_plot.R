@@ -23,6 +23,7 @@
 #'   colorblind-friendly Okabe-Ito palette is used.
 #' @param save_table Logical. If \code{TRUE}, saves the taxa of each group
 #'   (long format) as a tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"venn_taxa_sets.txt"}.
 #'
@@ -30,10 +31,12 @@
 #' @inheritParams from_tse
 #' @export
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' venn_plot(
@@ -67,18 +70,22 @@ venn_plot <- function(table, metadata, merge_by,
                       table_filename = "venn_taxa_sets.txt",
                       assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
     table <- as.data.frame(table)
     metadata <- as.data.frame(metadata)
 
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
     table[[tax_col]] <- .mbm_update_phyla(table[[tax_col]])
 
-    if (!merge_by %in% colnames(metadata)) stop("Group or merge column is not in the metadata file.")
+    if (!merge_by %in%
+        colnames(metadata)) stop("Group or merge column is not in the ",
+            "metadata file.")
 
     common_samples <- intersect(colnames(table), metadata[[1]])
     table <- table[, c(common_samples), drop = FALSE]
@@ -92,7 +99,8 @@ venn_plot <- function(table, metadata, merge_by,
     }
 
     metadata_split <- split(metadata[[1]], metadata[[merge_by]])
-    metadata_split <- metadata_split[vapply(metadata_split, length, integer(1)) > 0]
+    metadata_split <- metadata_split[vapply(metadata_split, length,
+        integer(1)) > 0]
     num_groups <- length(metadata_split)
 
     use_manual <- !is.null(group_colors)

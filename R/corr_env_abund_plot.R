@@ -38,10 +38,11 @@
 #'   swap axes.
 #' @param taxonomy_db Character. Database the taxonomy strings come from:
 #'   \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-#'   \code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.
+#'   \code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+#'   Case-insensitive.
 #' @param level Character. Taxonomic level: \code{"kingdom"}, \code{"phylum"},
-#'   \code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default) or
-#'   \code{"species"}. Case-insensitive.
+#'   \code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default)
+#'   or \code{"species"}. Case-insensitive.
 #' @param pval_threshold Numeric or \code{NULL}. P-value cutoff (after
 #'   \code{p_adjust_method}) to keep only taxa with a significant correlation
 #'   with at least one variable. Default \code{NULL} (no filtering).
@@ -54,6 +55,7 @@
 #' @param save_table Logical. If \code{TRUE}, saves the plotted correlations
 #'   (one row per taxon and variable, with the raw and adjusted p-values) as a
 #'   tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"corr.txt"}.
 #'
@@ -62,10 +64,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' corr_env_abund_plot(
@@ -100,7 +104,8 @@ corr_env_abund_plot <- function(table,
                                 table_filename = "corr.txt",
                                 assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
@@ -111,7 +116,8 @@ corr_env_abund_plot <- function(table,
     rownames(table) <- NULL
 
 
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
     table[[tax_col]] <- .mbm_update_phyla(table[[tax_col]])
 
@@ -134,8 +140,10 @@ corr_env_abund_plot <- function(table,
 
     if (!is.null(metadata)) {
         metadata <- as.data.frame(metadata)
-        common_samples <- Reduce(intersect, list(colnames(table), rownames(env_data), metadata[[1]]))
-        table <- table[, c(tax_col, match(common_samples, colnames(table))), drop = FALSE]
+        common_samples <- Reduce(intersect, list(colnames(table),
+            rownames(env_data), metadata[[1]]))
+        table <- table[, c(tax_col, match(common_samples, colnames(table))),
+            drop = FALSE]
         env_data <- env_data[common_samples, , drop = FALSE]
         metadata <- metadata[metadata[[1]] %in% common_samples, , drop = FALSE]
         rownames(metadata) <- metadata[[1]]
@@ -144,7 +152,8 @@ corr_env_abund_plot <- function(table,
         table <- table[, c("taxonomy", ordered_samples)]
     } else {
         common_samples <- intersect(colnames(table), rownames(env_data))
-        table <- table[, c(tax_col, match(common_samples, colnames(table))), drop = FALSE]
+        table <- table[, c(tax_col, match(common_samples, colnames(table))),
+            drop = FALSE]
         env_data <- env_data[common_samples, , drop = FALSE]
         table <- table[, c("taxonomy", setdiff(names(table), "taxonomy"))]
         ordered_samples <- common_samples
@@ -219,7 +228,8 @@ corr_env_abund_plot <- function(table,
 
     if (is.null(col_palette)) {
         if (identical(diverging_palette, "viridis")) {
-            col_palette <- scales::viridis_pal(option = "C", direction = -1)(200)
+            col_palette <- scales::viridis_pal(option = "C",
+                direction = -1)(200)
         } else {
             preset <- .mbm_div_palettes[[diverging_palette]]
             if (is.null(preset)) {
@@ -240,7 +250,8 @@ corr_env_abund_plot <- function(table,
 
     if (!is.null(env_vars)) {
         env_vars <- env_vars[env_vars %in% colnames(env)]
-        if (length(env_vars) == 0) stop("No matching variables found in env_data")
+        if (length(env_vars) ==
+            0) stop("No matching variables found in env_data")
         env <- env[, env_vars, drop = FALSE]
     }
 
@@ -258,7 +269,8 @@ corr_env_abund_plot <- function(table,
     abund <- sweep(counts, 2, colSums(counts, na.rm = TRUE), FUN = "/") * 100
     abund <- abund[apply(abund, 1, sd, na.rm = TRUE) > 0, , drop = FALSE]
 
-    corr_mat <- stats::cor(env, t(abund), method = method, use = "pairwise.complete.obs")
+    corr_mat <- stats::cor(env, t(abund), method = method,
+        use = "pairwise.complete.obs")
 
 
     pval_mat <- NULL
@@ -268,16 +280,19 @@ corr_env_abund_plot <- function(table,
         pval_mat[] <- stats::p.adjust(pval_mat, method = p_adjust_method)
     }
     if (!is.null(pval_threshold)) {
-        signif_taxa <- rownames(abund)[apply(pval_mat, 2, function(x) any(x < pval_threshold, na.rm = TRUE))]
+        signif_taxa <- rownames(abund)[apply(pval_mat, 2,
+            function(x) any(x < pval_threshold, na.rm = TRUE))]
         if (length(signif_taxa) == 0) {
             stop("No taxa have a significant correlation (p < ", pval_threshold,
                 " after p_adjust_method = '", p_adjust_method, "').\n",
-                "Try a higher pval_threshold, a coarser level, or p_adjust_method = 'none'.",
+                "Try a higher pval_threshold, a coarser level, or ",
+                "p_adjust_method = 'none'.",
                 call. = FALSE
             )
         }
         abund <- abund[signif_taxa, , drop = FALSE]
-        corr_mat <- stats::cor(env, t(abund), method = method, use = "pairwise.complete.obs")
+        corr_mat <- stats::cor(env, t(abund), method = method,
+            use = "pairwise.complete.obs")
     }
 
     if (hc.order) {
@@ -333,7 +348,8 @@ corr_env_abund_plot <- function(table,
         p <- p + ggplot2::geom_tile(color = "gray80")
         if (show_labels) {
             p <-
-                p + ggplot2::geom_text(ggplot2::aes(label = round(Correlation, 2)),
+                p + ggplot2::geom_text(ggplot2::aes(label = round(Correlation,
+                    2)),
                     size = 3,
                     color = "black"
                 )
@@ -346,7 +362,8 @@ corr_env_abund_plot <- function(table,
             ggplot2::scale_size(range = c(2, 10))
         if (show_labels) {
             p <-
-                p + ggplot2::geom_text(ggplot2::aes(label = round(Correlation, 2)),
+                p + ggplot2::geom_text(ggplot2::aes(label = round(Correlation,
+                    2)),
                     size = 3,
                     vjust = 0.5
                 )
@@ -383,7 +400,8 @@ corr_env_abund_plot <- function(table,
 .mbm_cor_pvalues <- function(env, abund, method) {
     x <- as.matrix(env)
     y <- t(abund)
-    pval <- matrix(NA_real_, ncol(x), ncol(y), dimnames = list(colnames(x), colnames(y)))
+    pval <- matrix(NA_real_, ncol(x), ncol(y), dimnames = list(colnames(x),
+        colnames(y)))
 
     loop <- matrix(TRUE, ncol(x), ncol(y))
     if (method %in% c("pearson", "spearman")) {
@@ -403,9 +421,11 @@ corr_env_abund_plot <- function(table,
             if (method == "pearson") {
                 r <- suppressWarnings(stats::cor(x, y))
                 t_stat <- sqrt(df) * r / sqrt(1 - r^2)
-                p_fast <- 2 * pmin(stats::pt(t_stat, df), stats::pt(t_stat, df, lower.tail = FALSE))
+                p_fast <- 2 * pmin(stats::pt(t_stat, df), stats::pt(t_stat, df,
+                    lower.tail = FALSE))
             } else {
-                r <- suppressWarnings(stats::cor(apply(x, 2, rank), apply(y, 2, rank)))
+                r <- suppressWarnings(stats::cor(apply(x, 2, rank), apply(y, 2,
+                    rank)))
                 q <- (n^3 - n) * (1 - r) / 6
                 r <- 1 - q / ((n * (n^2 - 1)) / 6)
                 t_stat <- r / sqrt((1 - r^2) / df)
@@ -422,7 +442,8 @@ corr_env_abund_plot <- function(table,
     for (k in which(loop)) {
         i <- (k - 1) %% nrow(pval) + 1
         j <- (k - 1) %/% nrow(pval) + 1
-        pval[k] <- suppressWarnings(stats::cor.test(x[, i], y[, j], method = method))$p.value
+        pval[k] <- suppressWarnings(stats::cor.test(x[, i], y[, j],
+            method = method))$p.value
     }
     pval
 }

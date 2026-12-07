@@ -37,8 +37,9 @@ covariate.}
 
 \item{level}{Character or \code{NULL}. Taxonomic level to agglomerate
 to before running \code{ancombc2} (e.g. \code{"genus"}, \code{"family"};
-case-insensitive). Default \code{"genus"}. Pass \code{NULL} to skip agglomeration and run
-ANCOMBC2 directly on the ASV/OTU/species-level table (rows of \code{table}, as-is).}
+case-insensitive). Default \code{"genus"}. Pass \code{NULL} to skip
+agglomeration and run ANCOMBC2 directly on the ASV/OTU/species-level table
+(rows of \code{table}, as-is).}
 
 \item{min_prevalence}{Numeric. Prevalence cut-off passed to \code{ancombc2}
 (default \code{0.1}). Lower values retain more taxa.}
@@ -77,7 +78,8 @@ in the reference group. Default \code{c("#56B4E9", "#E69F00")}.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the ANCOMBC2 results
 table (log fold change, standard error, p- and q-values and \code{diff_}
-of each term) as a tab-delimited file. Default \code{FALSE}.}
+of each term) as a tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"ancombc_results.txt"}.}
@@ -95,10 +97,12 @@ Runs ANCOMBC2 on a table and metadata, then visualizes differentially
 abundant taxa.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 if (requireNamespace("ANCOMBC", quietly = TRUE)) {

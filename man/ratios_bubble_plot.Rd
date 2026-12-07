@@ -30,8 +30,8 @@ The last column must be named \code{taxonomy}, containing full taxonomic strings
 must hold the sample IDs (the column names of \code{table}).}
 
 \item{group_col}{Character. Name of the column in \code{metadata} that
-defines the groups. \code{condition_A} and \code{condition_B} are two of its
-values.}
+defines the groups. \code{condition_A} and \code{condition_B} are two of
+its values.}
 
 \item{condition_A}{Character. Name of the first condition to compare.}
 
@@ -39,14 +39,15 @@ values.}
 
 \item{taxonomy_db}{Character. Database the taxonomy strings come from:
 \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.}
+\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+Case-insensitive.}
 
 \item{top_n}{Integer. Number of taxa with the highest mean abundance to
 show. Default \code{30}.}
 
 \item{level}{Character. Taxonomic level: \code{"kingdom"}, \code{"phylum"},
-\code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default) or
-\code{"species"}. Case-insensitive.}
+\code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default)
+or \code{"species"}. Case-insensitive.}
 
 \item{x_axis_title}{Character. Title of the x-axis (taxon names). Default
 \code{"Taxon"}.}
@@ -56,10 +57,12 @@ the dominant condition. If \code{NULL} (default), the name of
 \code{group_col} is used.}
 
 \item{group_colors}{Optional character vector of two colors, one per
-condition. If \code{NULL} (default), the package's orange/blue pair is used.}
+condition. If \code{NULL} (default), the package's orange/blue pair is
+used.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the ratio table as a
-tab-delimited file. Default \code{FALSE}.}
+tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"ratios_bubble_table.txt"}.}
@@ -77,10 +80,12 @@ two experimental conditions by calculating a directional abundance ratio
 for each taxon.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 ratios_bubble_plot(

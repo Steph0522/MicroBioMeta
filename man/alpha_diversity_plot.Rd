@@ -50,7 +50,8 @@ column must be named \code{taxonomy}, containing full taxonomic strings.}
 \item{metadata}{A data frame containing sample metadata. Its first column
 must hold the sample IDs (the column names of \code{table}).}
 
-\item{type}{Type of plot: \code{"boxplot"} (default) or \code{"barplot"}. Case-insensitive.}
+\item{type}{Type of plot: \code{"boxplot"} (default) or \code{"barplot"}.
+Case-insensitive.}
 
 \item{stat}{Character or \code{NULL}. Statistical test to compare the groups
 within each panel. \code{"wilcox.test"} or \code{"t.test"} compare every
@@ -146,7 +147,8 @@ bold. Default \code{FALSE}.}
 Default \code{NULL} (automatic).}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the diversity table as a
-tab-delimited file. Default \code{FALSE}.}
+tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"diversity.txt"}.}
@@ -178,10 +180,12 @@ by one or two metadata variables and with statistical comparisons between
 groups.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # Panel tags (A/B/C) are always added (see panel_label_case and

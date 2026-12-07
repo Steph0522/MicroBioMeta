@@ -24,7 +24,8 @@ absent, the first column) must hold the feature IDs of \code{table}.
 Features are matched by ID, so both inputs can be in any order.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the merged table as a
-tab-delimited file. Default \code{FALSE}.}
+tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"merged_feature_taxonomy.txt"}.}
@@ -40,10 +41,12 @@ columns. A single taxonomy column is renamed to \code{taxonomy}. If
 same class instead, with the taxonomy as its \code{rowData}.
 }
 \description{
-This function joins a feature table (counts per sample) with the corresponding taxonomy data.
+This function joins a feature table (counts per sample) with the
+corresponding taxonomy data.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 full_table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
 feature_table <- full_table[, setdiff(colnames(full_table), "taxonomy")]

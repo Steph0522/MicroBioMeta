@@ -72,8 +72,6 @@ page](https://steph0522.github.io/MicroBioMeta/):
   [Metagenómica](https://steph0522.github.io/MicroBioMeta/articles/metagenomic_es.html)
 - [Hill numbers](https://steph0522.github.io/MicroBioMeta/articles/hill_diversity.html)
   / [Números de Hill](https://steph0522.github.io/MicroBioMeta/articles/hill_diversity_es.html)
-- [Using TreeSummarizedExperiment](https://steph0522.github.io/MicroBioMeta/articles/tse.html)
-  / [Usar TreeSummarizedExperiment](https://steph0522.github.io/MicroBioMeta/articles/tse_es.html)
 - [Comparison with phyloseq and microbiome](https://steph0522.github.io/MicroBioMeta/articles/comparison.html)
   / [Comparación con phyloseq y microbiome](https://steph0522.github.io/MicroBioMeta/articles/comparison_es.html)
 

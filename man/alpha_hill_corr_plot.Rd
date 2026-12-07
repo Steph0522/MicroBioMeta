@@ -48,7 +48,8 @@ bold. Set to \code{FALSE} for journals that require plain (non-bold)
 panel tags.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the Hill numbers table as a
-tab-delimited file. Default \code{FALSE}.}
+tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"hill.txt"}.}
@@ -69,7 +70,8 @@ against the sequencing depth (total reads), with a regression line and the
 correlation coefficient, combining the three panels in one figure.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
 # Always tagged A/B/C (see panel_label_case and panel_labels to customize)

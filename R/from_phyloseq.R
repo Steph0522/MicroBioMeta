@@ -50,7 +50,8 @@ from_phyloseq <- function(physeq) {
             call. = FALSE
         )
     }
-    if (!methods::is(physeq, "phyloseq")) stop("`physeq` must be a phyloseq object.")
+    if (!methods::is(physeq,
+        "phyloseq")) stop("`physeq` must be a phyloseq object.")
 
     counts <- methods::as(phyloseq::otu_table(physeq), "matrix")
     if (!phyloseq::taxa_are_rows(physeq)) counts <- t(counts)
@@ -59,7 +60,8 @@ from_phyloseq <- function(physeq) {
     if (!is.null(tax)) tax <- methods::as(tax, "matrix")
 
     samples <- phyloseq::sample_data(physeq, errorIfNULL = FALSE)
-    samples <- if (is.null(samples)) NULL else data.frame(samples, check.names = FALSE)
+    samples <- if (is.null(samples)) NULL else data.frame(samples,
+        check.names = FALSE)
 
     .mbm_from_parts(counts, tax, samples)
 }

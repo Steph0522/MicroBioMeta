@@ -1,8 +1,11 @@
-test_that("corr_env_abund_plot corrects correlation p-values before filtering", {
-    table <- read.delim(system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta"),
+test_that("corr_env_abund_plot corrects correlation p-values before filtering",
+    {
+    table <- read.delim(system.file("extdata", "subset_table_bacteria.txt",
+        package = "MicroBioMeta"),
         row.names = 1, check.names = FALSE
     )
-    metadata <- read.delim(system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta"),
+    metadata <- read.delim(system.file("extdata",
+        "subset_metadata_bacteria.txt", package = "MicroBioMeta"),
         check.names = FALSE
     )
     colnames(metadata)[1] <- "SampleID"
@@ -23,17 +26,21 @@ test_that("corr_env_abund_plot corrects correlation p-values before filtering", 
     expect_s3_class(p_raw, "ggplot")
     p_bh <- tryCatch(run("BH"), error = function(e) e)
     if (inherits(p_bh, "error")) {
-        expect_match(conditionMessage(p_bh), "No taxa have a significant correlation")
+        expect_match(conditionMessage(p_bh),
+            "No taxa have a significant correlation")
     } else {
         expect_lte(nrow(p_bh$data), nrow(p_raw$data))
     }
 })
 
-test_that("corr_env_abund_plot saves the plotted correlations with taxon names", {
-    table <- read.delim(system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta"),
+test_that("corr_env_abund_plot saves the plotted correlations with taxon names",
+    {
+    table <- read.delim(system.file("extdata", "subset_table_bacteria.txt",
+        package = "MicroBioMeta"),
         row.names = 1, check.names = FALSE
     )
-    metadata <- read.delim(system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta"),
+    metadata <- read.delim(system.file("extdata",
+        "subset_metadata_bacteria.txt", package = "MicroBioMeta"),
         check.names = FALSE
     )
     colnames(metadata)[1] <- "SampleID"
@@ -49,7 +56,8 @@ test_that("corr_env_abund_plot saves the plotted correlations with taxon names",
     ))
 
     saved <- utils::read.delim(tmp, check.names = FALSE)
-    expect_named(saved, c("Taxon", "Variable", "Correlation", "p_value", "p_adj"))
+    expect_named(saved, c("Taxon", "Variable", "Correlation", "p_value",
+        "p_adj"))
     expect_equal(nrow(saved), nrow(p$data))
     expect_setequal(saved$Taxon, unique(as.character(p$data$Taxon)))
     expect_true(all(saved$Variable %in% c("pH", "TOC")))

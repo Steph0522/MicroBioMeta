@@ -44,9 +44,9 @@ or \code{"effect"} (effect-size plot). Case-insensitive.}
 
 \item{mc_samples}{Integer. Number of ALDEx2 Monte Carlo instances. Default
 \code{128} (ALDEx2's default), recommended for final analyses. Fewer
-instances are faster but the p-values and effect sizes are less stable (e.g.
-\code{16} for a quick look); call \code{set.seed()} before the function to
-make the result reproducible.}
+instances are faster but the p-values and effect sizes are less stable
+(e.g. \code{16} for a quick look); call \code{set.seed()} before the
+function to make the result reproducible.}
 
 \item{col_inf}{Character. Color of the taxa lower in \code{cond}. Default
 \code{"#56B4E9"} (Okabe-Ito blue).}
@@ -70,8 +70,8 @@ condition of the first sample in \code{table}.}
 
 \item{p_adjust_method}{Character. \code{"BH"} (default) or \code{"none"}:
 use the Benjamini-Hochberg adjusted p-values of ALDEx2 (\code{wi.eBH}) or
-the raw ones (\code{wi.ep}) for the y-axis and \code{pval_threshold}. ALDEx2
-only computes the BH correction.}
+the raw ones (\code{wi.ep}) for the y-axis and \code{pval_threshold}.
+ALDEx2 only computes the BH correction.}
 
 \item{show_labels}{Logical. If \code{TRUE} (default), shows the "Higher
 in"/"Lower in" \code{cond} labels (only for \code{type = "effect"}).}
@@ -96,7 +96,8 @@ keeping the volcano plot's text annotations to named taxa. Default
 a tab-delimited file. Default \code{FALSE}. \code{effect} and
 \code{diff.btw} are saved as ALDEx2 returns them (second group in
 alphabetical order minus the first); in the plot, positive means higher in
-\code{cond}.}
+\code{cond}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"aldex_pval_effect.txt"}.}
@@ -113,10 +114,12 @@ Runs ALDEx2 between two groups and plots the results as a volcano plot or an
 effect size plot.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # group_col must have exactly two groups; Location has two

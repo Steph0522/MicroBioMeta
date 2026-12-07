@@ -14,10 +14,10 @@
 #' @param distance Character. Distance metric: \code{"compositional"} (CLR with
 #'   ALDEx2), \code{"aitchison"}, \code{"robust.aitchison"} or any other method
 #'   of \code{vegan::vegdist()} (e.g. \code{"bray"}, \code{"jaccard"}), or the
-#'   Hill-number dissimilarities \code{"U"}, \code{"C"}, \code{"V"} or \code{"S"}
-#'   of \code{hilldiv3::hillpair()} (see \code{q}). Default
-#'   \code{"euclidean"}. Case-insensitive. Ignored when \code{table} is already a
-#'   distance.
+#'   Hill-number dissimilarities \code{"U"}, \code{"C"}, \code{"V"} or
+#'   \code{"S"} of \code{hilldiv3::hillpair()} (see \code{q}). Default
+#'   \code{"euclidean"}. Case-insensitive. Ignored when \code{table} is already
+#'   a distance.
 #' @param test Statistical test to run: one of \code{"permanova"} (default) or
 #'   \code{"betadisper"}. Case-insensitive.
 #' @param permutations Integer. Number of permutations for the test. Default
@@ -29,6 +29,7 @@
 #'   p-value). Default \code{3}.
 #' @param save_table Logical. If \code{TRUE}, saves the results table as a
 #'   tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"beta_test_results.txt"}.
 #' @param q Numeric. Order of the Hill-number dissimilarities \code{"U"},
@@ -42,9 +43,9 @@
 #' @param traits A data frame with taxa in rows and traits in columns. Used when
 #'   \code{diversity = "functional"}.
 #' @param tau Numeric. Threshold of functional distinctiveness: taxa at this
-#'   distance or more count as different functional groups. \code{NULL} (default)
-#'   uses the mean distance between two reads of the pooled samples (Chao et al.
-#'   2019). Used when \code{diversity = "functional"}.
+#'   distance or more count as different functional groups. \code{NULL}
+#'   (default) uses the mean distance between two reads of the pooled samples
+#'   (Chao et al. 2019). Used when \code{diversity = "functional"}.
 #' @param mc_samples Number of ALDEx2 Monte Carlo instances used when
 #'   \code{distance = "compositional"}. With \code{1} (default) the clr values
 #'   of one random instance are used: fast, but the result changes
@@ -72,10 +73,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' # Example using a data frame: the results as a data frame...
@@ -141,7 +144,8 @@ beta_test_table <- function(table,
                             output = c("table", "plot"),
                             assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, tree, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, tree,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
         tree <- x$tree
@@ -158,7 +162,8 @@ beta_test_table <- function(table,
         if (distance == "compositional") {
             stop(
                 "distance = 'compositional' requires a raw abundance table ",
-                "(data frame with a taxonomy column), not a precomputed distance matrix."
+                "(data frame with a taxonomy column), not a precomputed ",
+                "distance matrix."
             )
         }
         dist_matrix <- stats::as.dist(table)
@@ -181,7 +186,8 @@ beta_test_table <- function(table,
         n_cols_in_meta <- sum(colnames(table) %in% meta_ids)
         n_rows_in_meta <- sum(rownames(table) %in% meta_ids)
         if (n_cols_in_meta == 0 && n_rows_in_meta == 0) {
-            stop("None of the sample names in table are in the first column of metadata.")
+            stop("None of the sample names in table are in the first column ",
+                "of metadata.")
         }
         if (n_cols_in_meta >= n_rows_in_meta) table <- t(table)
         sample_ids <- rownames(table)
@@ -207,7 +213,8 @@ beta_test_table <- function(table,
         vars <- all.vars(as.formula(paste("~", formula_str)))
         vars_in_metadata <- vars %in% colnames(metadata)
         if (!all(vars_in_metadata)) {
-            stop("Variables ", paste(vars[!vars_in_metadata], collapse = ", "), " are not in metadata")
+            stop("Variables ", paste(vars[!vars_in_metadata], collapse = ", "),
+                " are not in metadata")
         }
     }
 
@@ -223,21 +230,25 @@ beta_test_table <- function(table,
         if (!raw_input) {
             stop(
                 "distance = 'compositional' requires a raw abundance table ",
-                "(data frame with a taxonomy column), not a precomputed distance matrix."
+                "(data frame with a taxonomy column), not a precomputed ",
+                "distance matrix."
             )
         }
         clr_samples <- .mbm_aldex_clr(t(table), mc_samples)
         dist_matrix <- stats::dist(clr_samples, method = "euclidean")
     } else if (distance %in% c("aitchison", "robust.aitchison")) {
-        dist_matrix <- vegan::vegdist(table, method = distance, pseudocount = 0.5)
+        dist_matrix <- vegan::vegdist(table, method = distance,
+            pseudocount = 0.5)
     } else if (distance %in% c("u", "c", "v", "s")) {
-        dist_matrix <- .mbm_hill_dist(t(table), distance, q, diversity, tree, traits, tau)
+        dist_matrix <- .mbm_hill_dist(t(table), distance, q, diversity, tree,
+            traits, tau)
     } else {
         dist_matrix <- vegan::vegdist(table, method = distance)
     }
 
     if (test == "permanova") {
-        resultado <- vegan::adonis2(as.formula(paste("dist_matrix ~", formula_str)),
+        resultado <- vegan::adonis2(as.formula(paste("dist_matrix ~",
+            formula_str)),
             data = metadata,
             permutations = permutations,
             strata = strata,
@@ -254,7 +265,8 @@ beta_test_table <- function(table,
         perm <- vegan::permutest(disp, permutations = permutations)
 
         tabla <- as.data.frame(perm$tab)
-        tabla$Term <- ifelse(rownames(tabla) == "Groups", var_group, rownames(tabla))
+        tabla$Term <- ifelse(rownames(tabla) == "Groups", var_group,
+            rownames(tabla))
         rownames(tabla) <- NULL
     }
 
@@ -266,8 +278,10 @@ beta_test_table <- function(table,
     results[to_round] <- lapply(results[to_round], round, digits = digits)
 
     tabla <- tabla %>%
-        dplyr::mutate(across(where(is.numeric) & !dplyr::any_of(col_p_name), ~ round(., digits))) %>%
-        dplyr::mutate(across(dplyr::any_of(col_p_name), ~ .mbm_format_pval(.))) %>%
+        dplyr::mutate(across(where(is.numeric) & !dplyr::any_of(col_p_name),
+            ~ round(., digits))) %>%
+        dplyr::mutate(across(dplyr::any_of(col_p_name),
+            ~ .mbm_format_pval(.))) %>%
         dplyr::mutate(across(everything(), as.character)) %>%
         dplyr::mutate(across(everything(), ~ ifelse(is.na(.), "-", .)))
 
@@ -318,10 +332,12 @@ beta_test_table <- function(table,
         is_number <- grepl("[0-9]", p_text) & !is_below_threshold
         p_values <- rep(NA_real_, length(p_text))
         p_values[is_number] <- as.numeric(p_text[is_number])
-        filas_signif <- which(is_below_threshold | (!is.na(p_values) & p_values < 0.05))
+        filas_signif <- which(is_below_threshold | (!is.na(p_values) &
+            p_values < 0.05))
         if (length(filas_signif) > 0) {
             for (fila in filas_signif) {
-                tab <- ggpubr::table_cell_font(tab, row = fila + 1, column = col_p, face = "bold")
+                tab <- ggpubr::table_cell_font(tab, row = fila + 1,
+                    column = col_p, face = "bold")
             }
         }
     }

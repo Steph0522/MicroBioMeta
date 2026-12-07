@@ -63,7 +63,8 @@ test_that("beta_dissimilarity_plot keeps each pair of samples once and no self-c
 
         expect_equal(nrow(saved), choose(n, 2))
         expect_false(any(saved$site1 == saved$site2))
-        pair_key <- paste(pmin(saved$site1, saved$site2), pmax(saved$site1, saved$site2))
+        pair_key <- paste(pmin(saved$site1, saved$site2), pmax(saved$site1,
+            saved$site2))
         expect_false(any(duplicated(pair_key)))
     }
 })

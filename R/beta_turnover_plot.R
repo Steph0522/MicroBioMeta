@@ -39,8 +39,8 @@
 #' @param facet_colors Optional character vector of background colors for the
 #'   facet strips. If \code{NULL} (default), a neutral \code{"grey85"} is used.
 #' @param group_colors Optional character vector of colors, one per comparison
-#'   on the x-axis, named after them or in their order. If \code{NULL} (default),
-#'   the colorblind-friendly Okabe-Ito palette is used.
+#'   on the x-axis, named after them or in their order. If \code{NULL}
+#'   (default), the colorblind-friendly Okabe-Ito palette is used.
 #' @param x_axis_title Character. Title of the x-axis. Default
 #'   \code{"Section"}.
 #' @param y_axis_title Character. Title of the y-axis. Default
@@ -70,6 +70,7 @@
 #'   \code{"holm"}; \code{"none"} uses the raw p-values.
 #' @param save_table Logical. If \code{TRUE}, saves the turnover table as a
 #'   tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"betadiv_turnover.txt"}.
 #'
@@ -78,10 +79,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #' colnames(metadata)[1] <- "OTUID"
 #'
@@ -91,8 +94,10 @@
 #' beta_turnover_plot(
 #'     table = table,
 #'     metadata = metadata,
-#'     comparison_condition1 = c("Rhizosphere_vs_Roots", "Rhizosphere_vs_Rhizosphere"),
-#'     comparison_condition2 = c("Control_vs_Control", "Moderate_drought_vs_Moderate_drought"),
+#'     comparison_condition1 = c("Rhizosphere_vs_Roots",
+#'         "Rhizosphere_vs_Rhizosphere"),
+#'     comparison_condition2 = c("Control_vs_Control",
+#'         "Moderate_drought_vs_Moderate_drought"),
 #'     condition1_col = "Location",
 #'     condition2_col = "Treatment",
 #'     facet_colors = c("#5D478B", "#8B668B"),
@@ -122,28 +127,33 @@ beta_turnover_plot <- function(table,
                                table_filename = "betadiv_turnover.txt",
                                assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
     colnames(metadata)[1] <- "OTUID"
 
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) == 1) table <- table[, -tax_col, drop = FALSE]
 
     otu_filter <- table %>%
         dplyr::filter(rowSums(dplyr::across(dplyr::where(is.numeric))) != 0)
 
-    if (nrow(otu_filter) == 0) stop("OTU table is empty after filtering rows with sum=0.")
+    if (nrow(otu_filter) ==
+        0) stop("OTU table is empty after filtering rows with sum=0.")
 
     otu_filter_t <- as.data.frame(t(otu_filter))
 
     if (!condition1_col %in% names(metadata)) {
-        stop("condition1_col '", condition1_col, "' is not a column of metadata.")
+        stop("condition1_col '", condition1_col,
+            "' is not a column of metadata.")
     }
     if (!is.null(condition2_col) && is.null(comparison_condition2)) {
         if (!condition2_col %in% names(metadata)) {
-            stop("condition2_col '", condition2_col, "' is not a column of metadata.")
+            stop("condition2_col '", condition2_col,
+                "' is not a column of metadata.")
         }
         col2 <- metadata[[condition2_col]]
         lv2 <- if (is.factor(col2)) levels(droplevels(col2)) else sort(unique(as.character(col2)))
@@ -157,21 +167,27 @@ beta_turnover_plot <- function(table,
             stop("condition2_col is required when comparison_condition2 is set.")
         }
         if (!condition2_col %in% names(metadata)) {
-            stop("condition2_col '", condition2_col, "' is not a column of metadata.")
+            stop("condition2_col '", condition2_col,
+                "' is not a column of metadata.")
         }
     }
 
     groups1_needed <- unique(unlist(strsplit(comparison_condition1, "_vs_")))
-    keep_samples <- metadata$OTUID[metadata[[condition1_col]] %in% groups1_needed]
+    keep_samples <- metadata$OTUID[metadata[[condition1_col]] %in%
+        groups1_needed]
 
     if (!is.null(comparison_condition2)) {
-        groups2_needed <- unique(unlist(strsplit(comparison_condition2, "_vs_")))
-        keep_samples <- intersect(keep_samples, metadata$OTUID[metadata[[condition2_col]] %in% groups2_needed])
+        groups2_needed <- unique(unlist(strsplit(comparison_condition2,
+            "_vs_")))
+        keep_samples <- intersect(keep_samples,
+            metadata$OTUID[metadata[[condition2_col]] %in% groups2_needed])
     }
 
-    otu_filter_t <- otu_filter_t[rownames(otu_filter_t) %in% keep_samples, , drop = FALSE]
+    otu_filter_t <- otu_filter_t[rownames(otu_filter_t) %in% keep_samples, ,
+        drop = FALSE]
     if (nrow(otu_filter_t) == 0) {
-        stop("No samples left after restricting to the groups named in comparison_condition1/2.")
+        stop("No samples left after restricting to the groups named in ",
+            "comparison_condition1/2.")
     }
 
     beta_q_list <- list()
@@ -182,7 +198,8 @@ beta_turnover_plot <- function(table,
                     dplyr::mutate(Recambio = TD_beta - 1, q = q)
             },
             error = function(e) {
-                warning("Could not compute hill_taxa_parti_pairwise with q = ", q, ": ", e$message)
+                warning("Could not compute hill_taxa_parti_pairwise with q = ",
+                    q, ": ", e$message)
                 NULL
             }
         )
@@ -191,23 +208,27 @@ beta_turnover_plot <- function(table,
 
     beta_total <- dplyr::bind_rows(beta_q_list)
 
-    if (nrow(beta_total) == 0) stop("Could not compute beta partitions (empty table).")
+    if (nrow(beta_total) ==
+        0) stop("Could not compute beta partitions (empty table).")
 
     beta_formato <- beta_total %>%
         dplyr::inner_join(metadata, by = c("site1" = "OTUID")) %>%
         dplyr::inner_join(metadata, by = c("site2" = "OTUID"))
 
-    if (nrow(beta_formato) == 0) stop("Could not join beta_total with metadata (empty table).")
+    if (nrow(beta_formato) ==
+        0) stop("Could not join beta_total with metadata (empty table).")
 
     c1_x <- as.character(beta_formato[[paste0(condition1_col, ".x")]])
     c1_y <- as.character(beta_formato[[paste0(condition1_col, ".y")]])
-    beta_formato$compar_condition1 <- paste0(pmin(c1_x, c1_y), "_vs_", pmax(c1_x, c1_y))
+    beta_formato$compar_condition1 <- paste0(pmin(c1_x, c1_y), "_vs_",
+        pmax(c1_x, c1_y))
 
     has_condition2 <- !is.null(comparison_condition2)
     if (has_condition2) {
         c2_x <- as.character(beta_formato[[paste0(condition2_col, ".x")]])
         c2_y <- as.character(beta_formato[[paste0(condition2_col, ".y")]])
-        beta_formato$compar_condition2 <- paste0(pmin(c2_x, c2_y), "_vs_", pmax(c2_x, c2_y))
+        beta_formato$compar_condition2 <- paste0(pmin(c2_x, c2_y), "_vs_",
+            pmax(c2_x, c2_y))
     }
 
     pair_norm <- .mbm_normalize_pair(comparison_condition1)
@@ -224,7 +245,8 @@ beta_turnover_plot <- function(table,
             unname(label_by_norm2[beta_formato$compar_condition2]),
             levels = unique(comparison_condition2)
         )
-        if (!is.null(facet2_labels)) levels(beta_formato$.facet2_col) <- facet2_labels
+        if (!is.null(facet2_labels)) levels(beta_formato$.facet2_col) <-
+            facet2_labels
     }
     has_facet_by <- has_condition2
 
@@ -233,7 +255,8 @@ beta_turnover_plot <- function(table,
 
     if (has_condition2) {
         beta_final <- beta_final %>%
-            dplyr::filter(compar_condition2 %in% .mbm_normalize_pair(comparison_condition2))
+            dplyr::filter(compar_condition2 %in%
+                .mbm_normalize_pair(comparison_condition2))
     }
 
     beta_final <- beta_final %>%
@@ -241,14 +264,17 @@ beta_turnover_plot <- function(table,
             q == 0 ~ "q0", q == 1 ~ "q1", q == 2 ~ "q2", TRUE ~ as.character(q)
         ))
 
-    if (nrow(beta_final) == 0) stop("After filtering comparisons, the table is empty.")
+    if (nrow(beta_final) ==
+        0) stop("After filtering comparisons, the table is empty.")
 
     if (is.null(group_colors)) {
         n_groups <- length(unique(beta_final$.compar_label))
-        group_colors <- if (n_groups == 2) .mbm_colors_2group else rep_len(.mbm_colors, n_groups)
+        group_colors <- if (n_groups ==
+            2) .mbm_colors_2group else rep_len(.mbm_colors, n_groups)
         names(group_colors) <- unique(beta_final$.compar_label)
     }
-    .mbm_check_color_names(group_colors, as.character(unique(beta_final$.compar_label)))
+    .mbm_check_color_names(group_colors,
+        as.character(unique(beta_final$.compar_label)))
     if (has_facet_by && is.null(facet_colors)) {
         if (missing(strip_text_color)) strip_text_color <- "black"
         n_facets <- length(unique(beta_final$.facet2_col))
@@ -265,14 +291,18 @@ beta_turnover_plot <- function(table,
 
     q_labeller <- .mbm_q_labeller(strip_text_bold)
 
-    x_text <- if (show_x_labels) .mbm_x_text(x_label_angle) else ggplot2::element_blank()
-    x_ticks <- if (show_x_labels) ggplot2::element_line(colour = "black") else ggplot2::element_blank()
+    x_text <-
+        if (show_x_labels) .mbm_x_text(x_label_angle) else ggplot2::element_blank()
+    x_ticks <-
+        if (show_x_labels) ggplot2::element_line(colour =
+            "black") else ggplot2::element_blank()
 
     facet_spec <- if (has_facet_by) {
         ggh4x::facet_grid2(orden ~ .facet2_col,
             scales = "free_x",
             labeller = ggplot2::labeller(orden = q_labeller),
-            strip = ggh4x::strip_themed(background_x = ggh4x::elem_list_rect(fill = facet_colors))
+            strip = ggh4x::strip_themed(background_x =
+                ggh4x::elem_list_rect(fill = facet_colors))
         )
     } else {
         ggh4x::facet_grid2(orden ~ .,
@@ -282,7 +312,8 @@ beta_turnover_plot <- function(table,
     }
 
     figura <- beta_final %>%
-        ggpubr::ggboxplot(x = ".compar_label", y = "Recambio", fill = ".compar_label") +
+        ggpubr::ggboxplot(x = ".compar_label", y = "Recambio",
+            fill = ".compar_label") +
         ggplot2::ylab(y_axis_title) +
         ggplot2::scale_fill_manual(values = group_colors) +
         ggplot2::labs(fill = "Comparison") +
@@ -297,10 +328,13 @@ beta_turnover_plot <- function(table,
                     size = 14, color = "black",
                     margin = ggplot2::margin(t = 0, r = 0.5, b = 0, l = 0, "cm")
                 ),
-                strip.background.y = ggplot2::element_rect(fill = "grey", color = "black"),
-                strip.text.x = .mbm_strip_text(strip_text_bold, colour = strip_text_color),
+                strip.background.y = ggplot2::element_rect(fill = "grey",
+                    color = "black"),
+                strip.text.x = .mbm_strip_text(strip_text_bold,
+                    colour = strip_text_color),
                 strip.text.y = .mbm_strip_text(strip_text_bold),
-                panel.border = ggplot2::element_rect(color = "black", fill = NA, linewidth = 0.5),
+                panel.border = ggplot2::element_rect(color = "black", fill = NA,
+                    linewidth = 0.5),
                 panel.spacing.y = grid::unit(0.8, "lines")
             )
         ) +

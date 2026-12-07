@@ -50,16 +50,18 @@
 #'   (default), the name of \code{group_col} is used.
 #' @param taxonomy_db Character. Database the taxonomy strings come from:
 #'   \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-#'   \code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.
-#'   Only used when \code{ordination = "PCA"}.
+#'   \code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+#'   Case-insensitive. Only used when \code{ordination = "PCA"}.
 #' @param top_n Integer. Number of taxa that contribute most to the PCA, drawn
 #'   as arrows. Default \code{5}.
-#' @param arrows_size Numeric. Size/length scaling factor for biplot arrows. Default \code{10}.
+#' @param arrows_size Numeric. Size/length scaling factor for biplot arrows.
+#'   Default \code{10}.
 #' @param title Character. Plot title. \code{"auto"} (default) shows
-#'   \code{"Ordination - <distance>"}; \code{NULL} shows no title; any other text
-#'   is used as the title.
+#'   \code{"Ordination - <distance>"}; \code{NULL} shows no title; any other
+#'   text is used as the title.
 #' @param save_table Logical. If \code{TRUE}, saves the ordination scores and
 #'   loadings (one table) as a tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"ordination_scores.txt"}.
 #' @param q Numeric. Order of the Hill-number dissimilarities \code{"U"},
@@ -73,9 +75,9 @@
 #' @param traits A data frame with taxa in rows and traits in columns. Used when
 #'   \code{diversity = "functional"}.
 #' @param tau Numeric. Threshold of functional distinctiveness: taxa at this
-#'   distance or more count as different functional groups. \code{NULL} (default)
-#'   uses the mean distance between two reads of the pooled samples (Chao et al.
-#'   2019). Used when \code{diversity = "functional"}.
+#'   distance or more count as different functional groups. \code{NULL}
+#'   (default) uses the mean distance between two reads of the pooled samples
+#'   (Chao et al. 2019). Used when \code{diversity = "functional"}.
 #' @details With \code{distance = "compositional"} and \code{mc_samples = 1},
 #'   the clr values come from one random Monte Carlo instance of
 #'   \code{ALDEx2::aldex.clr()}; call \code{set.seed()} before the function
@@ -85,10 +87,12 @@
 #' @inheritParams from_tse
 #' @export
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' beta_ord_plot(
@@ -120,7 +124,8 @@ beta_ord_plot <- function(table, metadata,
                           tau = NULL,
                           assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, tree, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, tree,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
         tree <- x$tree
@@ -142,11 +147,13 @@ beta_ord_plot <- function(table, metadata,
         )
     )
 
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
 
     if (ordination == "PCA" && distance != "compositional") {
-        stop("PCA is only available with 'compositional' (Aitchison). Use PCoA or NMDS instead.")
+        stop("PCA is only available with 'compositional' (Aitchison). Use ",
+            "PCoA or NMDS instead.")
     }
 
     tax_col <- names(table)[ncol(table)]
@@ -161,7 +168,8 @@ beta_ord_plot <- function(table, metadata,
         feature_ids <- rownames(abund_table)
     }
     rownames(abund_table) <- feature_ids
-    otu_table <- as.data.frame(lapply(abund_table, as.numeric), check.names = FALSE)
+    otu_table <- as.data.frame(lapply(abund_table, as.numeric),
+        check.names = FALSE)
     rownames(otu_table) <- feature_ids
 
 
@@ -177,13 +185,16 @@ beta_ord_plot <- function(table, metadata,
         otu_trans <- .mbm_aldex_clr(otu_table, mc_samples)
         dist_matrix <- dist(otu_trans, method = "euclidean")
     } else if (distance %in% c("aitchison", "robust.aitchison")) {
-        dist_matrix <- vegan::vegdist(t(otu_table), method = distance, pseudocount = 0.5)
+        dist_matrix <- vegan::vegdist(t(otu_table), method = distance,
+            pseudocount = 0.5)
         otu_trans <- NULL
     } else if (distance == "sorensen") {
-        dist_matrix <- vegan::vegdist(t(otu_table), method = "bray", binary = TRUE)
+        dist_matrix <- vegan::vegdist(t(otu_table), method = "bray",
+            binary = TRUE)
         otu_trans <- NULL
     } else if (distance %in% c("u", "c", "v", "s")) {
-        dist_matrix <- .mbm_hill_dist(otu_table, distance, q, diversity, tree, traits, tau)
+        dist_matrix <- .mbm_hill_dist(otu_table, distance, q, diversity, tree,
+            traits, tau)
         otu_trans <- NULL
     } else {
         dist_matrix <- vegan::vegdist(t(otu_table), method = distance)
@@ -195,14 +206,18 @@ beta_ord_plot <- function(table, metadata,
         "PCA" = {
             pca_input <- if (!is.null(otu_trans)) otu_trans else t(otu_table)
             pca <- prcomp(pca_input)
-            list(ord = pca, expl_var = round(100 * summary(pca)$importance[2, seq_len(2)], 1))
+            list(ord = pca, expl_var = round(100 * summary(pca)$importance[2,
+                seq_len(2)], 1))
         },
         "PCoA" = {
             pcoa <- cmdscale(dist_matrix, eig = TRUE, k = 2)
             eigs <- pcoa$eig
-            list(ord = pcoa, expl_var = round(100 * eigs[seq_len(2)] / sum(eigs[eigs > 0]), 1))
+            list(ord = pcoa,
+                expl_var = round(100 * eigs[seq_len(2)] / sum(eigs[eigs > 0]),
+                    1))
         },
-        "NMDS" = list(ord = vegan::metaMDS(dist_matrix, k = 2, trymax = 100), expl_var = NULL),
+        "NMDS" = list(ord = vegan::metaMDS(dist_matrix, k = 2, trymax = 100),
+            expl_var = NULL),
         stop("Invalid ordination method.")
     )
 
@@ -225,8 +240,10 @@ beta_ord_plot <- function(table, metadata,
     merged <- dplyr::inner_join(ord_df, metadata, by = "SampleID")
     if (nrow(merged) == 0) stop("No common samples between table and metadata.")
 
-    x_lab <- if (!is.null(expl_var)) paste0(names(ord_df)[1], " (", expl_var[1], "%)") else names(ord_df)[1]
-    y_lab <- if (!is.null(expl_var)) paste0(names(ord_df)[2], " (", expl_var[2], "%)") else names(ord_df)[2]
+    x_lab <- if (!is.null(expl_var)) paste0(names(ord_df)[1], " (", expl_var[1],
+        "%)") else names(ord_df)[1]
+    y_lab <- if (!is.null(expl_var)) paste0(names(ord_df)[2], " (", expl_var[2],
+        "%)") else names(ord_df)[2]
 
     is_continuous <- !is.null(group_col) && is.numeric(merged[[group_col]])
     legend_name <- if (!is.null(legend_title)) legend_title else group_col
@@ -245,36 +262,46 @@ beta_ord_plot <- function(table, metadata,
         if (is_continuous) {
             if (!is_named_palette) {
                 if (fill) {
-                    ggplot2::scale_fill_gradientn(name = legend_name, colours = palette)
+                    ggplot2::scale_fill_gradientn(name = legend_name,
+                        colours = palette)
                 } else {
-                    ggplot2::scale_color_gradientn(name = legend_name, colours = palette)
+                    ggplot2::scale_color_gradientn(name = legend_name,
+                        colours = palette)
                 }
             } else if (palette == "gradient") {
                 if (fill) {
-                    ggplot2::scale_fill_gradient(name = legend_name, low = "#0072B2", high = "#E69F00")
+                    ggplot2::scale_fill_gradient(name = legend_name,
+                        low = "#0072B2", high = "#E69F00")
                 } else {
-                    ggplot2::scale_color_gradient(name = legend_name, low = "#0072B2", high = "#E69F00")
+                    ggplot2::scale_color_gradient(name = legend_name,
+                        low = "#0072B2", high = "#E69F00")
                 }
             } else {
                 if (fill) {
-                    ggplot2::scale_fill_viridis_c(name = legend_name, option = "cividis")
+                    ggplot2::scale_fill_viridis_c(name = legend_name,
+                        option = "cividis")
                 } else {
-                    ggplot2::scale_color_viridis_c(name = legend_name, option = "cividis")
+                    ggplot2::scale_color_viridis_c(name = legend_name,
+                        option = "cividis")
                 }
             }
         } else {
             if (!is_named_palette) {
                 if (fill) {
-                    ggplot2::scale_fill_manual(name = legend_name, values = palette)
+                    ggplot2::scale_fill_manual(name = legend_name,
+                        values = palette)
                 } else {
-                    ggplot2::scale_color_manual(name = legend_name, values = palette)
+                    ggplot2::scale_color_manual(name = legend_name,
+                        values = palette)
                 }
             } else {
                 switch(palette,
                     "grey" = if (fill) {
-                        ggplot2::scale_fill_grey(name = legend_name, start = 0.9, end = 0.3)
+                        ggplot2::scale_fill_grey(name = legend_name,
+                            start = 0.9, end = 0.3)
                     } else {
-                        ggplot2::scale_color_grey(name = legend_name, start = 0.9, end = 0.3)
+                        ggplot2::scale_color_grey(name = legend_name,
+                            start = 0.9, end = 0.3)
                     },
                     "viridis" = if (fill) {
                         ggplot2::scale_fill_viridis_d(name = legend_name)
@@ -282,24 +309,31 @@ beta_ord_plot <- function(table, metadata,
                         ggplot2::scale_color_viridis_d(name = legend_name)
                     },
                     "brewer" = if (fill) {
-                        ggplot2::scale_fill_brewer(name = legend_name, palette = "Set2")
+                        ggplot2::scale_fill_brewer(name = legend_name,
+                            palette = "Set2")
                     } else {
-                        ggplot2::scale_color_brewer(name = legend_name, palette = "Set2")
+                        ggplot2::scale_color_brewer(name = legend_name,
+                            palette = "Set2")
                     },
                     "safe" = ,
                     "earth" = {
                         n_groups <- length(unique(merged[[group_col]]))
-                        cols <- if (palette == "safe") .mbm_safe_colors(n_groups) else .mbm_earth_colors(n_groups)
+                        cols <- if (palette ==
+                            "safe") .mbm_safe_colors(n_groups) else .mbm_earth_colors(n_groups)
                         if (fill) {
-                            ggplot2::scale_fill_manual(name = legend_name, values = cols)
+                            ggplot2::scale_fill_manual(name = legend_name,
+                                values = cols)
                         } else {
-                            ggplot2::scale_color_manual(name = legend_name, values = cols)
+                            ggplot2::scale_color_manual(name = legend_name,
+                                values = cols)
                         }
                     },
                     if (fill) {
-                        ggplot2::scale_fill_manual(name = legend_name, values = colorb_default)
+                        ggplot2::scale_fill_manual(name = legend_name,
+                            values = colorb_default)
                     } else {
-                        ggplot2::scale_color_manual(name = legend_name, values = colorb_default)
+                        ggplot2::scale_color_manual(name = legend_name,
+                            values = colorb_default)
                     }
                 )
             }
@@ -345,7 +379,8 @@ beta_ord_plot <- function(table, metadata,
             } else {
                 title
             },
-            caption = if (ordination == "NMDS") sprintf("Stress = %.3f", ord_res$stress) else NULL
+            caption = if (ordination == "NMDS") sprintf("Stress = %.3f",
+                ord_res$stress) else NULL
         ) +
         .mbm_theme(
             legend_position = "right",
@@ -364,14 +399,16 @@ beta_ord_plot <- function(table, metadata,
         rot_df <- as.data.frame(ord_res$rotation)
         rot_df$Feature.ID <- rownames(rot_df)
         rot_df$mag <- sqrt(rot_df$PC1^2 + rot_df$PC2^2)
-        rot_df <- rot_df[order(rot_df$mag, decreasing = TRUE), ][seq_len(top_n), ]
+        rot_df <- rot_df[order(rot_df$mag, decreasing = TRUE), ][seq_len(top_n),
+            ]
         rot_df$PC1 <- rot_df$PC1 * arrows_size
         rot_df$PC2 <- rot_df$PC2 * arrows_size
         rot_df$Taxon <- taxonomy[match(rot_df$Feature.ID, feature_ids)]
 
 
         extract_clean_label <- function(taxon_string, taxonomy_db = "silva") {
-            if (is.na(taxon_string) || taxon_string == "" || taxon_string == "Other") {
+            if (is.na(taxon_string) || taxon_string == "" || taxon_string ==
+                "Other") {
                 return("Other")
             }
 
@@ -407,8 +444,10 @@ beta_ord_plot <- function(table, metadata,
 
                 if (!(lvl %in% invalid_literals) &&
                     !any(grepl(invalid_regex, lvl, ignore.case = TRUE))) {
-                    if (taxonomy_db_norm == "kraken2" && grepl("s__", levels[i])) {
-                        genus_full <- stringr::str_extract(taxon_string, "g__[^;]*")
+                    if (taxonomy_db_norm == "kraken2" && grepl("s__",
+                        levels[i])) {
+                        genus_full <- stringr::str_extract(taxon_string,
+                            "g__[^;]*")
 
                         if (!is.na(genus_full)) {
                             genus <- sub("g__", "", genus_full)
@@ -429,7 +468,8 @@ beta_ord_plot <- function(table, metadata,
         }
 
 
-        rot_df$label <- vapply(rot_df$Taxon, extract_clean_label, character(1), taxonomy_db = taxonomy_db)
+        rot_df$label <- vapply(rot_df$Taxon, extract_clean_label, character(1),
+            taxonomy_db = taxonomy_db)
         rot_df$label <- gsub("_", " ", rot_df$label)
         rot_df$label <- gsub(" ", "\n", rot_df$label)
         rot_df_out <- rot_df
@@ -462,11 +502,13 @@ beta_ord_plot <- function(table, metadata,
 
     if (save_table) {
         site_out <- merged
-        colnames(site_out)[colnames(site_out) %in% names(ord_df)[seq_len(2)]] <- c("Axis1", "Axis2")
+        colnames(site_out)[colnames(site_out) %in% names(ord_df)[seq_len(2)]] <-
+            c("Axis1", "Axis2")
         site_out$type <- "site"
         if (!is.null(rot_df_out)) {
             loading_out <- rot_df_out
-            colnames(loading_out)[colnames(loading_out) %in% c("PC1", "PC2")] <- c("Axis1", "Axis2")
+            colnames(loading_out)[colnames(loading_out) %in% c("PC1",
+                "PC2")] <- c("Axis1", "Axis2")
             loading_out$type <- "loading"
             combined_table <- dplyr::bind_rows(site_out, loading_out)
         } else {

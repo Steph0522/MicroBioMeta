@@ -20,6 +20,7 @@
 #' @param size Numeric. Size of the lollipop points. Default \code{8}.
 #' @param save_table Logical. If \code{TRUE}, saves the feature-importance
 #'   table as a tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param x_axis_title Character. Title of the x-axis (feature importance).
 #'   Default \code{"Feature importance (MeanDecreaseGini)"}.
 #' @param table_filename Character. Name or path of the saved file (used when
@@ -33,10 +34,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' random_forest_lollipop_plot(
@@ -58,15 +61,18 @@ random_forest_lollipop_plot <- function(table,
                                         x_axis_title = "Feature importance (MeanDecreaseGini)",
                                         assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
 
     if (is.null(title)) {
-        title <- sprintf("Top %d most important features (Random Forest)", top_n)
+        title <- sprintf("Top %d most important features (Random Forest)",
+            top_n)
     }
 
     ncols <- ncol(table)
@@ -105,7 +111,8 @@ random_forest_lollipop_plot <- function(table,
 
     top_asvs <- dplyr::left_join(
         top_asvs,
-        data.frame(ASV = colnames(as.data.frame(table_numeric)), taxonomy = taxonomy),
+        data.frame(ASV = colnames(as.data.frame(table_numeric)),
+            taxonomy = taxonomy),
         by = "ASV"
     ) %>%
         dplyr::mutate(taxonomy_original = taxonomy)
@@ -113,7 +120,8 @@ random_forest_lollipop_plot <- function(table,
     top_asvs <- top_asvs %>%
         tidyr::separate(
             col = taxonomy_original,
-            into = c("Domain", "Phylum", "Class", "Order", "Family", "Genus", "Species"),
+            into = c("Domain", "Phylum", "Class", "Order", "Family", "Genus",
+                "Species"),
             sep = ";",
             fill = "right"
         ) %>%
@@ -122,16 +130,25 @@ random_forest_lollipop_plot <- function(table,
     top_asvs.modified <- top_asvs %>%
         dplyr::mutate(
             taxonomy = dplyr::case_when(
-                grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$", taxonomy) ~
+                grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$",
+                    taxonomy) ~
                     sub(".*g__([^;]*).*", "\\1", taxonomy),
-                grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$", taxonomy) ~
-                    paste0("other ", stringr::str_extract(taxonomy, "f__[^;]*") %>% sub("f__", "", .)),
-                grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$", taxonomy) ~
-                    paste0("other ", stringr::str_extract(taxonomy, "o__[^;]*") %>% sub("o__", "", .)),
-                grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$", taxonomy) ~
-                    paste0("other ", stringr::str_extract(taxonomy, "c__[^;]*") %>% sub("c__", "", .)),
-                grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$", taxonomy) ~
-                    paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$",
+                    taxonomy) ~
+                    paste0("other ", stringr::str_extract(taxonomy,
+                        "f__[^;]*") %>% sub("f__", "", .)),
+                grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$",
+                    taxonomy) ~
+                    paste0("other ", stringr::str_extract(taxonomy,
+                        "o__[^;]*") %>% sub("o__", "", .)),
+                grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$",
+                    taxonomy) ~
+                    paste0("other ", stringr::str_extract(taxonomy,
+                        "c__[^;]*") %>% sub("c__", "", .)),
+                grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$",
+                    taxonomy) ~
+                    paste0("other ", stringr::str_extract(taxonomy,
+                        "p__[^;]*") %>% sub("p__", "", .)),
                 TRUE ~ "Unclassified"
             ),
             Phylum = sub("^(p__|D_1__)", "", as.character(Phylum)),
@@ -141,7 +158,10 @@ random_forest_lollipop_plot <- function(table,
     if (!is.null(group_colors)) {
         if (length(group_colors) < n_phyla) {
             warning(sprintf(
-                "Custom palette has %d colors but %d are needed. Recycling palette.",
+                paste0(
+                    "Custom palette has %d colors but %d are needed. ",
+                    "Recycling palette."
+                ),
                 length(group_colors), n_phyla
             ))
             group_colors <- rep_len(group_colors, n_phyla)
@@ -151,7 +171,8 @@ random_forest_lollipop_plot <- function(table,
         fill_colors <- rep_len(.mbm_colors, n_phyla)
     }
 
-    top_asvs.modified$MeanDecreaseGini <- as.numeric(top_asvs.modified$MeanDecreaseGini)
+    top_asvs.modified$MeanDecreaseGini <-
+        as.numeric(top_asvs.modified$MeanDecreaseGini)
 
     if (save_table) {
         utils::write.table(top_asvs.modified,

@@ -51,22 +51,23 @@ annotation. ALDEx2 only computes the BH correction.}
 
 \item{mc_samples}{Integer. Number of ALDEx2 Monte Carlo instances. Default
 \code{128} (ALDEx2's default), recommended for final analyses. Fewer
-instances are faster but the p-values and effect sizes are less stable (e.g.
-\code{16} for a quick look); call \code{set.seed()} before the function to
-make the result reproducible.}
+instances are faster but the p-values and effect sizes are less stable
+(e.g. \code{16} for a quick look); call \code{set.seed()} before the
+function to make the result reproducible.}
 
 \item{cluster_rows}{Logical. Cluster heatmap rows (default \code{FALSE}).}
 
-\item{cluster_columns}{Logical. Cluster heatmap columns (default \code{FALSE}).}
+\item{cluster_columns}{Logical. Cluster heatmap columns (default
+\code{FALSE}).}
 
-\item{heatmap_colors}{Controls the color scale of the main heatmap body (CLR values).
-Three options: \code{NULL} (default, same as \code{"viridis"}) uses a sequential
-colorblind-friendly viridis scale (the same family used in
-\code{abundance_heatmap_plot}), with range computed automatically from the data;
-a preset name string: \code{"viridis"} or one of the diverging presets
-\code{"BuOr"} (blue-orange), \code{"BuVm"} (blue-vermillion), \code{"BuPk"}
-(blue-pink), \code{"GnPk"} (green-pink); or a \code{circlize::colorRamp2}
-function for full manual control.}
+\item{heatmap_colors}{Controls the color scale of the main heatmap body (CLR
+values). Three options: \code{NULL} (default, same as \code{"viridis"})
+uses a sequential colorblind-friendly viridis scale (the same family used
+in \code{abundance_heatmap_plot}), with range computed automatically from
+the data; a preset name string: \code{"viridis"} or one of the diverging
+presets \code{"BuOr"} (blue-orange), \code{"BuVm"} (blue-vermillion),
+\code{"BuPk"} (blue-pink), \code{"GnPk"} (green-pink); or a
+\code{circlize::colorRamp2} function for full manual control.}
 
 \item{effect_colors}{Three colors for the effect size annotation strip:
 negative, zero and positive effect (mapped to -1.5, 0 and 1.5). Default
@@ -90,7 +91,8 @@ plotted taxa (effect size, \code{diff.btw} and p-value category) as a
 tab-delimited file. Default \code{FALSE}. \code{effect} and \code{diff.btw}
 are saved as ALDEx2 returns them (second group in alphabetical order minus
 the first); the \code{higher_in} column says in which group each taxon is
-higher.}
+higher.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"aldex_pval_effect.txt"}.}
@@ -115,10 +117,12 @@ a heatmap (with ComplexHeatmap) of their CLR values, annotated with the
 effect size and the p-value.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # group_col must have exactly two groups; Location has two

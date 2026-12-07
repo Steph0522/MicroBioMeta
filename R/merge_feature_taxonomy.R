@@ -1,6 +1,7 @@
 #' Merge feature table and taxonomy
 #'
-#' This function joins a feature table (counts per sample) with the corresponding taxonomy data.
+#' This function joins a feature table (counts per sample) with the
+#' corresponding taxonomy data.
 #'
 #' @param table A data frame with features in rows and samples in columns, or
 #'   a \code{(Tree)SummarizedExperiment} (see \code{\link{from_tse}}). Row
@@ -12,6 +13,7 @@
 #'   Features are matched by ID, so both inputs can be in any order.
 #' @param save_table Logical. If \code{TRUE}, saves the merged table as a
 #'   tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"merged_feature_taxonomy.txt"}.
 #'
@@ -23,7 +25,8 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' full_table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
 #' feature_table <- full_table[, setdiff(colnames(full_table), "taxonomy")]
@@ -59,7 +62,8 @@ merge_feature_taxonomy <- function(table, taxonomy,
         missing_from_table <- setdiff(ids_taxonomy, ids_table)
         warning(
             length(missing_from_table),
-            " taxonomy IDs are not present in the table and will be excluded from the result."
+            " taxonomy IDs are not present in the table and will be excluded ",
+            "from the result."
         )
     }
 
@@ -108,7 +112,8 @@ ids_to_rownames <- function(df, arg) {
     if (ncol(df) > 1 && (is.character(first) || is.factor(first)) &&
         !anyNA(first) && !anyDuplicated(first)) {
         message(
-            "`", arg, "` has no feature IDs as row names; using its first column (\"",
+            "`", arg, "` has no feature IDs as row names; using its first ",
+            "column (\"",
             colnames(df)[1], "\") as feature IDs."
         )
         rownames(df) <- as.character(first)

@@ -29,7 +29,8 @@ test_that("aldex_heatmap_plot errors when group_col doesn't have exactly two gro
     )
 })
 
-test_that("aldex_heatmap_plot saves the filtered results table when requested", {
+test_that("aldex_heatmap_plot saves the filtered results table when requested",
+    {
     toy <- make_toy_community()
 
     tmp <- tempfile(fileext = ".txt")

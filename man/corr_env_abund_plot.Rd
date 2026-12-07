@@ -72,11 +72,12 @@ swap axes.}
 
 \item{taxonomy_db}{Character. Database the taxonomy strings come from:
 \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.}
+\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+Case-insensitive.}
 
 \item{level}{Character. Taxonomic level: \code{"kingdom"}, \code{"phylum"},
-\code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default) or
-\code{"species"}. Case-insensitive.}
+\code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default)
+or \code{"species"}. Case-insensitive.}
 
 \item{pval_threshold}{Numeric or \code{NULL}. P-value cutoff (after
 \code{p_adjust_method}) to keep only taxa with a significant correlation
@@ -92,7 +93,8 @@ Default \code{45}; \code{0} for horizontal labels.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the plotted correlations
 (one row per taxon and variable, with the raw and adjusted p-values) as a
-tab-delimited file. Default \code{FALSE}.}
+tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"corr.txt"}.}
@@ -110,10 +112,12 @@ it with environmental variables, and shows the correlations as a heatmap
 (tile) or a bubble plot (circle).
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 corr_env_abund_plot(

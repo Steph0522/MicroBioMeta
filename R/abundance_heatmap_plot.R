@@ -49,10 +49,11 @@
 #' @param cell_size Numeric. Side, in millimeters, of each (square) cell. If
 #'   \code{NULL} (default), it is set automatically.
 #' @param annotation_height Numeric. Height, in millimeters, of each column
-#'   annotation bar (\code{condition1}, \code{condition2}, \code{condition3}). If
-#'   \code{NULL} (default), the cell height is used.
+#'   annotation bar (\code{condition1}, \code{condition2}, \code{condition3}).
+#'   If \code{NULL} (default), the cell height is used.
 #' @param save_table Logical. If \code{TRUE}, saves the abundance table shown
 #'   in the heatmap as a tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"abundance_heatmap_table.txt"}.
 #' @param feature_prefix Character. Prefix of the row labels, before the row
@@ -81,9 +82,11 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' abundance_heatmap_plot(
@@ -143,17 +146,21 @@ abundance_heatmap_plot <- function(table,
                                    draw = TRUE,
                                    assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
     .mbm_check_table(table)
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
     table[[tax_col]] <- .mbm_update_phyla(table[[tax_col]])
     if (is.null(metadata)) {
-        if (!is.null(condition1) || !is.null(condition2) || !is.null(condition3)) {
-            stop("`condition1`/`condition2`/`condition3` need `metadata`.", call. = FALSE)
+        if (!is.null(condition1) || !is.null(condition2) ||
+            !is.null(condition3)) {
+            stop("`condition1`/`condition2`/`condition3` need `metadata`.",
+                call. = FALSE)
         }
         metadata <- data.frame(SAMPLEID = names(table)[-tax_col])
     }
@@ -172,11 +179,20 @@ abundance_heatmap_plot <- function(table,
 
     tax_strings <- unique(table_tax$taxonomy)
     tax_labels <- dplyr::case_when(
-        grepl("g__[^;]*", tax_strings) & !grepl("g__uncultured|g__$", tax_strings) ~ sub(".*g__([^;]*).*", "\\1", tax_strings),
-        grepl("f__[^;]*", tax_strings) & !grepl("f__uncultured|f__$", tax_strings) ~ paste0("other ", stringr::str_extract(tax_strings, "f__[^;]*") %>% sub("f__", "", .)),
-        grepl("o__[^;]*", tax_strings) & !grepl("o__uncultured|o__$", tax_strings) ~ paste0("other ", stringr::str_extract(tax_strings, "o__[^;]*") %>% sub("o__", "", .)),
-        grepl("c__[^;]*", tax_strings) & !grepl("c__uncultured|c__$", tax_strings) ~ paste0("other ", stringr::str_extract(tax_strings, "c__[^;]*") %>% sub("c__", "", .)),
-        grepl("p__[^;]*", tax_strings) & !grepl("p__uncultured|p__$", tax_strings) ~ paste0("other ", stringr::str_extract(tax_strings, "p__[^;]*") %>% sub("p__", "", .)),
+        grepl("g__[^;]*", tax_strings) & !grepl("g__uncultured|g__$",
+            tax_strings) ~ sub(".*g__([^;]*).*", "\\1", tax_strings),
+        grepl("f__[^;]*", tax_strings) & !grepl("f__uncultured|f__$",
+            tax_strings) ~ paste0("other ", stringr::str_extract(tax_strings,
+                "f__[^;]*") %>% sub("f__", "", .)),
+        grepl("o__[^;]*", tax_strings) & !grepl("o__uncultured|o__$",
+            tax_strings) ~ paste0("other ", stringr::str_extract(tax_strings,
+                "o__[^;]*") %>% sub("o__", "", .)),
+        grepl("c__[^;]*", tax_strings) & !grepl("c__uncultured|c__$",
+            tax_strings) ~ paste0("other ", stringr::str_extract(tax_strings,
+                "c__[^;]*") %>% sub("c__", "", .)),
+        grepl("p__[^;]*", tax_strings) & !grepl("p__uncultured|p__$",
+            tax_strings) ~ paste0("other ", stringr::str_extract(tax_strings,
+                "p__[^;]*") %>% sub("p__", "", .)),
         TRUE ~ "Unclassified"
     )
 
@@ -189,19 +205,22 @@ abundance_heatmap_plot <- function(table,
             taxonomy = tax_labels[match(taxonomy, tax_strings)]
         ) %>%
         {
-            if (exclude_unclassified) dplyr::filter(., taxonomy != "Unclassified") else .
+            if (exclude_unclassified) dplyr::filter(.,
+                taxonomy != "Unclassified") else .
         } %>%
         dplyr::arrange(-abun) %>%
         dplyr::slice(seq_len(top_n)) %>%
         tidyr::separate(taxonomy2,
-            into = c("dominio", "phylum", "clase", "orden", "familia", "genero", "especie"),
+            into = c("dominio", "phylum", "clase", "orden", "familia", "genero",
+                "especie"),
             sep = ";", fill = "right", extra = "merge"
         ) %>%
         dplyr::mutate(asv = paste0(feature_prefix, dplyr::row_number())) %>%
         tidyr::unite("taxa", asv, taxonomy, remove = FALSE) %>%
         dplyr::mutate(dplyr::across(dplyr::everything(), ~ trimws(.))) %>%
         dplyr::mutate(phylum = sub("^(p__|D_1__)", "", phylum)) %>%
-        dplyr::mutate(phylum = ifelse(is.na(phylum) | phylum == "", "Unclassified", phylum))
+        dplyr::mutate(phylum = ifelse(is.na(phylum) | phylum == "",
+            "Unclassified", phylum))
 
     if (save_table) {
         utils::write.table(table_abundance,
@@ -221,7 +240,8 @@ abundance_heatmap_plot <- function(table,
         tibble::rownames_to_column(var = OTU_ID) %>%
         dplyr::inner_join(metadata, by = OTU_ID)
 
-    abundance_breaks <- c(0.001, 0.005, 0.01, 0.10, 0.20, 1, 2, 5, 10, 25, 50, 75)
+    abundance_breaks <- c(0.001, 0.005, 0.01, 0.10, 0.20, 1, 2, 5, 10, 25, 50,
+        75)
 
     heatmap <- heat %>%
         tibble::column_to_rownames(var = OTU_ID) %>%
@@ -229,7 +249,8 @@ abundance_heatmap_plot <- function(table,
         t() %>%
         as.data.frame() %>%
         dplyr::mutate(dplyr::across(dplyr::everything(), ~ as.numeric(.))) %>%
-        dplyr::mutate(dplyr::across(dplyr::everything(), ~ as.numeric(findInterval(
+        dplyr::mutate(dplyr::across(dplyr::everything(),
+            ~ as.numeric(findInterval(
             ., abundance_breaks,
             left.open = TRUE
         ))))
@@ -250,7 +271,8 @@ abundance_heatmap_plot <- function(table,
         tibble::column_to_rownames(var = "OTUID")
     rownames(annotation_rows) <- rownames(heatmap)
 
-    conditions <- Filter(Negate(is.null), list(condition1, condition2, condition3))
+    conditions <- Filter(Negate(is.null), list(condition1, condition2,
+        condition3))
 
     if (length(conditions) > 0) {
         annotation_columns <- heat %>%
@@ -261,11 +283,14 @@ abundance_heatmap_plot <- function(table,
         annotation_columns <- data.frame()
     }
 
-    gp_rows <- grid::gpar(fontsize = 12, fontface = "italic", fontfamily = "serif")
+    gp_rows <- grid::gpar(fontsize = 12, fontface = "italic",
+        fontfamily = "serif")
     gp_labels <- grid::gpar(fontsize = 12, fontfamily = "serif")
-    gp_names <- grid::gpar(fontsize = 12, fontface = "bold", fontfamily = "serif")
+    gp_names <- grid::gpar(fontsize = 12, fontface = "bold",
+        fontfamily = "serif")
     text_mm <- function(x, gp) {
-        grid::convertWidth(ComplexHeatmap::max_text_width(x, gp = gp), "mm", valueOnly = TRUE)
+        grid::convertWidth(ComplexHeatmap::max_text_width(x, gp = gp), "mm",
+            valueOnly = TRUE)
     }
     min_row_mm <- 12 * 0.3528 * 1.15
     flexible <- !draw && is.null(cell_size)
@@ -286,12 +311,15 @@ abundance_heatmap_plot <- function(table,
         )
         side_mm <- max(
             text_mm(rownames(heatmap), gp_rows),
-            if (length(conditions) > 0) text_mm(unlist(conditions), gp_names) else 0
+            if (length(conditions) > 0) text_mm(unlist(conditions),
+                gp_names) else 0
         )
-        avail_w <- dev_mm[1] - side_mm - legend_mm - (if (cluster) 10 else 0) - 15
+        avail_w <-
+            dev_mm[1] - side_mm - legend_mm - (if (cluster) 10 else 0) - 15
         avail_h <- dev_mm[2] - 25 - text_mm("Phylum", gp_names) - 8
         n_cond <- length(conditions)
-        cell_w <- min(avail_w / (ncol(heatmap) + 1), avail_h / (nrow(heatmap) + n_cond))
+        cell_w <- min(avail_w / (ncol(heatmap) + 1),
+            avail_h / (nrow(heatmap) + n_cond))
         cell_h <- cell_w
         if (cell_h < min_row_mm) {
             cell_h <- min(min_row_mm, avail_h / (nrow(heatmap) + n_cond))
@@ -306,14 +334,16 @@ abundance_heatmap_plot <- function(table,
     my_palette <- scales::viridis_pal(option = "C", direction = -1)(13)
 
     unique_phyla <- unique(annotation_rows$phylum)
-    c5.phylum <- rep_len(scales::brewer_pal(palette = "Set2")(8), length(unique_phyla))
+    c5.phylum <- rep_len(scales::brewer_pal(palette = "Set2")(8),
+        length(unique_phyla))
     cols_phyl <- list(Phylum = setNames(c5.phylum, unique_phyla))
 
     annphylum <- ComplexHeatmap::rowAnnotation(
         Phylum = annotation_rows$phylum,
         show_legend = FALSE,
         show_annotation_name = TRUE,
-        annotation_name_gp = grid::gpar(fontsize = 12, fontface = "bold", fontfamily = "serif"),
+        annotation_name_gp = grid::gpar(fontsize = 12, fontface = "bold",
+            fontfamily = "serif"),
         gp = grid::gpar(col = "white"),
         col = cols_phyl,
         simple_anno_size = grid::unit(cell_w, "mm")
@@ -336,7 +366,8 @@ abundance_heatmap_plot <- function(table,
             } else {
                 rep_len(.mbm_colors, length(unique_vals))
             }
-        } else if (is.null(names(colors_condition1)) && length(colors_condition1) < length(unique_vals)) {
+        } else if (is.null(names(colors_condition1)) &&
+            length(colors_condition1) < length(unique_vals)) {
             colors_condition1 <- rep_len(colors_condition1, length(unique_vals))
         }
 
@@ -348,7 +379,8 @@ abundance_heatmap_plot <- function(table,
             col = setNames(list(color_mapping), condition1),
             show_legend = FALSE,
             show_annotation_name = TRUE,
-            annotation_name_gp = grid::gpar(fontsize = ann_name_size, fontface = "bold", fontfamily = "serif"),
+            annotation_name_gp = grid::gpar(fontsize = ann_name_size,
+                fontface = "bold", fontfamily = "serif"),
             gp = grid::gpar(col = "white"),
             simple_anno_size = grid::unit(annotation_height, "mm")
         )
@@ -365,7 +397,8 @@ abundance_heatmap_plot <- function(table,
 
         if (is.null(colors_condition2)) {
             colors_condition2 <- rep_len(.mbm_colors_safe, length(unique_vals))
-        } else if (is.null(names(colors_condition2)) && length(colors_condition2) < length(unique_vals)) {
+        } else if (is.null(names(colors_condition2)) &&
+            length(colors_condition2) < length(unique_vals)) {
             colors_condition2 <- rep_len(colors_condition2, length(unique_vals))
         }
 
@@ -377,7 +410,8 @@ abundance_heatmap_plot <- function(table,
             col = setNames(list(color_mapping), condition2),
             show_legend = FALSE,
             show_annotation_name = TRUE,
-            annotation_name_gp = grid::gpar(fontsize = ann_name_size, fontface = "bold", fontfamily = "serif"),
+            annotation_name_gp = grid::gpar(fontsize = ann_name_size,
+                fontface = "bold", fontfamily = "serif"),
             gp = grid::gpar(col = "white"),
             simple_anno_size = grid::unit(annotation_height, "mm")
         )
@@ -396,7 +430,8 @@ abundance_heatmap_plot <- function(table,
         if (is.null(colors_condition3)) {
             mbm_shift3 <- c(.mbm_colors[5:8], .mbm_colors[seq_len(4)])
             colors_condition3 <- rep_len(mbm_shift3, length(unique_vals))
-        } else if (is.null(names(colors_condition3)) && length(colors_condition3) < length(unique_vals)) {
+        } else if (is.null(names(colors_condition3)) &&
+            length(colors_condition3) < length(unique_vals)) {
             colors_condition3 <- rep_len(colors_condition3, length(unique_vals))
         }
 
@@ -408,7 +443,8 @@ abundance_heatmap_plot <- function(table,
             col = setNames(list(color_mapping), condition3),
             show_legend = FALSE,
             show_annotation_name = TRUE,
-            annotation_name_gp = grid::gpar(fontsize = ann_name_size, fontface = "bold", fontfamily = "serif"),
+            annotation_name_gp = grid::gpar(fontsize = ann_name_size,
+                fontface = "bold", fontfamily = "serif"),
             gp = grid::gpar(col = "white"),
             simple_anno_size = grid::unit(annotation_height, "mm")
         )
@@ -428,12 +464,14 @@ abundance_heatmap_plot <- function(table,
     .mbm_require("circlize")
     heats <- ComplexHeatmap::Heatmap(
         heatmap,
-        # fixed scale: a plain color vector would stretch over the classes present
+        # fixed scale: a plain color vector would stretch over the classes
+        # present
         col = circlize::colorRamp2(seq_along(my_palette) - 1, my_palette),
         heatmap_legend_param = list(
             direction = "horizontal",
             labels_gp = grid::gpar(fontsize = 12, fontfamily = "serif"),
-            title_gp = grid::gpar(fontsize = 14, fontface = "bold", fontfamily = "serif"),
+            title_gp = grid::gpar(fontsize = 14, fontface = "bold",
+                fontfamily = "serif"),
             legend_gp = grid::gpar(fontsize = 12, fontfamily = "serif"),
             title = "Relative abundance (%)",
             title_position = "topcenter",
@@ -444,7 +482,8 @@ abundance_heatmap_plot <- function(table,
         ),
         rect_gp = grid::gpar(col = "black", lwd = 0.5),
         row_names_gp = gp_rows,
-        row_names_max_width = ComplexHeatmap::max_text_width(rownames(heatmap), gp = gp_rows),
+        row_names_max_width = ComplexHeatmap::max_text_width(rownames(heatmap),
+            gp = gp_rows),
         column_names_gp = grid::gpar(fontsize = 12, fontfamily = "serif"),
         cluster_columns = FALSE,
         cluster_rows = cluster,
@@ -453,7 +492,8 @@ abundance_heatmap_plot <- function(table,
         row_order = row_order,
         show_column_names = show_column_names,
         show_heatmap_legend = TRUE,
-        top_annotation = if (length(heatmap_annotations) > 0) top_annotation else NULL,
+        top_annotation = if (length(heatmap_annotations) >
+            0) top_annotation else NULL,
         left_annotation = annphylum
     )
 

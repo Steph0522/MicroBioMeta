@@ -37,15 +37,17 @@ without skipping columns.}
 
 \item{taxonomy_db}{Character. Database the taxonomy strings come from:
 \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.}
+\code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+Case-insensitive.}
 
 \item{width, height}{Numeric or \code{NULL}. Width and height of the
 diagram in pixels. If \code{NULL} (default), the widget's default size
 is used (it fills the available width).}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the Sankey nodes and links
-(one table, with a \code{table_type} column: \code{"node"} or \code{"link"})
-as a tab-delimited file. Default \code{FALSE}.}
+(one table, with a \code{table_type} column: \code{"node"} or
+\code{"link"}) as a tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"sankey_nodes_links.txt"}.}
@@ -64,7 +66,8 @@ Creates an interactive Sankey diagram (with networkD3) of how the relative
 abundance flows across taxonomic ranks.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
 abundance_sankey_plot(

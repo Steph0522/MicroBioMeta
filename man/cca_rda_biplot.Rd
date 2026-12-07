@@ -65,14 +65,15 @@ to draw only the significant environmental variables. Default \code{0.05}.}
 
 \item{p_adjust_method}{Character. Multiple-testing correction for the
 \code{vegan::envfit()} p-values of the environmental variables, any method
-of \code{stats::p.adjust()}. Default \code{"none"} (raw p-values), the usual
-choice with few variables.}
+of \code{stats::p.adjust()}. Default \code{"none"} (raw p-values), the
+usual choice with few variables.}
 
 \item{show_all_env_vectors}{Logical. If \code{TRUE}, all the environmental
 variables are drawn, significant or not. Default \code{FALSE}.}
 
 \item{analysis}{Constrained ordination method: \code{"CCA"} (default, Canonical
-Correspondence Analysis) or \code{"RDA"} (Redundancy Analysis). Case-insensitive.}
+Correspondence Analysis) or \code{"RDA"} (Redundancy Analysis).
+Case-insensitive.}
 
 \item{scale_arrows}{Numeric. Multiplies the length of the environmental
 arrows; it only changes how they are drawn. Default \code{1}.}
@@ -84,7 +85,8 @@ is used as the title.}
 \item{save_table}{Logical. If \code{TRUE}, saves the sample scores and
 environmental vector loadings (one table, with a \code{type} column:
 \code{"site"} or \code{"vector"}) as a tab-delimited file. Default
-\code{FALSE}.}
+\code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"cca_rda_scores.txt"}.}
@@ -108,10 +110,12 @@ The p-values of the environmental vectors come from
 function to make them reproducible.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # The environmental variables are columns of metadata, chosen with env_vars

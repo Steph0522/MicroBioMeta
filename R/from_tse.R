@@ -56,7 +56,8 @@
 #' }
 from_tse <- function(tse, assay.type = "counts") {
     if (!methods::is(tse, "SummarizedExperiment")) {
-        stop("`tse` must be a TreeSummarizedExperiment or SummarizedExperiment object.")
+        stop("`tse` must be a TreeSummarizedExperiment or ",
+            "SummarizedExperiment object.")
     }
     if (!assay.type %in% SummarizedExperiment::assayNames(tse)) {
         stop("Assay '", assay.type, "' not found. Available assays: ",
@@ -66,8 +67,10 @@ from_tse <- function(tse, assay.type = "counts") {
     }
 
     counts <- as.matrix(SummarizedExperiment::assay(tse, assay.type))
-    if (is.null(rownames(counts))) rownames(counts) <- paste0("feature", seq_len(nrow(counts)))
-    if (is.null(colnames(counts))) stop("The samples (columns) of `tse` have no names.")
+    if (is.null(rownames(counts))) rownames(counts) <- paste0("feature",
+        seq_len(nrow(counts)))
+    if (is.null(colnames(counts))) stop("The samples (columns) of `tse` have ",
+        "no names.")
 
     tax <- as.data.frame(SummarizedExperiment::rowData(tse))
     tax <- if (ncol(tax) == 0) NULL else tax

@@ -11,7 +11,8 @@
 #'   column must be named `taxonomy`, containing full taxonomic strings.
 #' @param metadata A data frame containing sample metadata. Its first column
 #'   must hold the sample IDs (the column names of `table`).
-#' @param type Type of plot: `"boxplot"` (default) or `"barplot"`. Case-insensitive.
+#' @param type Type of plot: `"boxplot"` (default) or `"barplot"`.
+#'   Case-insensitive.
 #' @param stat Character or \code{NULL}. Statistical test to compare the groups
 #'   within each panel. \code{"wilcox.test"} or \code{"t.test"} compare every
 #'   pair of groups, each with its own bracket and p-value
@@ -81,6 +82,7 @@
 #'   Default \code{NULL} (automatic).
 #' @param save_table Logical. If \code{TRUE}, saves the diversity table as a
 #'   tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"diversity.txt"}.
 #' @param diversity Character. \code{"taxonomic"} (default; Chao1, Shannon and
@@ -97,10 +99,12 @@
 #' @inheritParams from_tse
 #' @export
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' # Panel tags (A/B/C) are always added (see panel_label_case and
@@ -158,7 +162,8 @@ alpha_diversity_plot <- function(
   assay.type = "counts"
 ) {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, tree, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, tree,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
         tree <- x$tree
@@ -173,7 +178,8 @@ alpha_diversity_plot <- function(
             "taxonomic" = "Diversity measure",
             "phylogenetic" = "Branch length",
             "functional" = "Mean functional distance",
-            stop("Invalid diversity. Use 'taxonomic', 'phylogenetic' or 'functional'.")
+            stop("Invalid diversity. Use 'taxonomic', 'phylogenetic' or ",
+                "'functional'.")
         )
     }
 
@@ -181,7 +187,8 @@ alpha_diversity_plot <- function(
 
     sample_order <- metadata[[1]]
     common_samples <- intersect(colnames(table), sample_order)
-    if (length(common_samples) == 0) stop("No matching sample names between table and metadata.")
+    if (length(common_samples) ==
+        0) stop("No matching sample names between table and metadata.")
     table <- table[, common_samples, drop = FALSE]
     table <- data.frame(t(table), check.names = FALSE)
 
@@ -199,7 +206,8 @@ alpha_diversity_plot <- function(
         .mbm_classic_weighted(t(table), diversity, tree, traits)
     }
 
-    results <- data.frame(SAMPLEID = rownames(table), indices, check.names = FALSE)
+    results <- data.frame(SAMPLEID = rownames(table), indices,
+        check.names = FALSE)
 
     results <- dplyr::left_join(results, metadata, by = "SAMPLEID")
 
@@ -215,9 +223,12 @@ alpha_diversity_plot <- function(
     }
 
     # keep the levels of a factor (e.g. TC, TD, TED); otherwise sort the groups
-    group_levels <- function(x) if (is.factor(x)) levels(droplevels(x)) else sort(unique(x))
-    results[[fill_col]] <- factor(results[[fill_col]], levels = group_levels(results[[fill_col]]))
-    results[[x_col]] <- factor(results[[x_col]], levels = group_levels(results[[x_col]]))
+    group_levels <-
+        function(x) if (is.factor(x)) levels(droplevels(x)) else sort(unique(x))
+    results[[fill_col]] <- factor(results[[fill_col]],
+        levels = group_levels(results[[fill_col]]))
+    results[[x_col]] <- factor(results[[x_col]],
+        levels = group_levels(results[[x_col]]))
 
     results_largo <- tidyr::pivot_longer(
         results,
@@ -226,14 +237,17 @@ alpha_diversity_plot <- function(
         values_to = "value"
     )
 
-    colorb_default <- if (nlevels(results[[fill_col]]) == 2) .mbm_colors_2group else .mbm_colors
+    colorb_default <- if (nlevels(results[[fill_col]]) ==
+        2) .mbm_colors_2group else .mbm_colors
     fill_scale <- if (!is.null(group_colors)) {
         ggplot2::scale_fill_manual(values = group_colors)
     } else {
         switch(palette,
             "colorb" = ggplot2::scale_fill_manual(values = colorb_default),
-            "safe" = ggplot2::scale_fill_manual(values = .mbm_safe_colors(length(unique(results[[fill_col]])))),
-            "earth" = ggplot2::scale_fill_manual(values = .mbm_earth_colors(length(unique(results[[fill_col]])))),
+            "safe" = ggplot2::scale_fill_manual(values =
+                .mbm_safe_colors(length(unique(results[[fill_col]])))),
+            "earth" = ggplot2::scale_fill_manual(values =
+                .mbm_earth_colors(length(unique(results[[fill_col]])))),
             "grey" = ggplot2::scale_fill_grey(start = 0.9, end = 0.3),
             "viridis" = ggplot2::scale_fill_viridis_d(option = "plasma"),
             "brewer" = ggplot2::scale_fill_brewer(palette = "Set2"),
@@ -256,7 +270,8 @@ alpha_diversity_plot <- function(
             formula_facet,
             nest_line = ggplot2::element_line(colour = "black"),
             scales = "free_y",
-            independent = if (free_y || facet_orientation == "horizontal") "y" else "none",
+            independent = if (free_y || facet_orientation ==
+                "horizontal") "y" else "none",
             axes = "x",
             remove_labels = "x"
         )
@@ -343,15 +358,18 @@ alpha_diversity_plot <- function(
         index_levels <- unique(results_largo$Index)
         has_facet_by <- !is.null(facet_by)
         col_levels <- index_levels
-        row_levels <- if (has_facet_by) sort(unique(as.character(results_largo[[facet_by]]))) else "__all__"
+        row_levels <-
+            if (has_facet_by) sort(unique(as.character(results_largo[[facet_by]]))) else "__all__"
         n_rows_grid <- length(row_levels)
         n_cols_grid <- length(col_levels)
         # free_y = FALSE: one scale per index (column), shared by its rows
         y_ranges <- if (!free_y) {
             lapply(stats::setNames(col_levels, col_levels), function(i) {
                 # leave room above the data for the p-value label
-                y_range <- range(results_largo$value[results_largo$Index == i], na.rm = TRUE)
-                if (!is.null(stat)) y_range[2] <- y_range[2] + diff(y_range) * 0.2
+                y_range <- range(results_largo$value[results_largo$Index == i],
+                    na.rm = TRUE)
+                if (!is.null(stat)) y_range[2] <- y_range[2] +
+                    diff(y_range) * 0.2
                 y_range
             })
         } else {
@@ -379,17 +397,20 @@ alpha_diversity_plot <- function(
             index_val <- col_levels[col_idx]
             fb_val <- row_levels[row_idx]
             cell_data <- results_largo[results_largo$Index == index_val, ]
-            if (has_facet_by) cell_data <- cell_data[cell_data[[facet_by]] == fb_val, ]
+            if (has_facet_by) cell_data <- cell_data[cell_data[[facet_by]] ==
+                fb_val, ]
 
             p_cell <- ggplot2::ggplot(
                 cell_data,
-                ggplot2::aes(x = .data[[x_col]], y = value, fill = .data[[fill_col]])
+                ggplot2::aes(x = .data[[x_col]], y = value,
+                    fill = .data[[fill_col]])
             ) +
                 capa_geom +
                 capa_error +
                 fill_scale +
                 {
-                    if (!is.null(y_ranges)) ggplot2::coord_cartesian(ylim = y_ranges[[index_val]])
+                    if (!is.null(y_ranges)) ggplot2::coord_cartesian(ylim =
+                        y_ranges[[index_val]])
                 } +
                 ggplot2::labs(
                     x = if (row_idx == n_rows_grid) x_axis_title else NULL,
@@ -397,8 +418,10 @@ alpha_diversity_plot <- function(
                     fill = legend_title
                 ) +
                 cell_theme
-            # a single index (Faith PD, Rao Q) would otherwise stretch over the whole device
-            cell_aspect <- if (is.null(aspect_ratio) && n_cols_grid == 1) 1 else aspect_ratio
+            # a single index (Faith PD, Rao Q) would otherwise stretch over the
+            # whole device
+            cell_aspect <- if (is.null(aspect_ratio) && n_cols_grid ==
+                1) 1 else aspect_ratio
             if (!is.null(cell_aspect)) {
                 p_cell <- p_cell + ggplot2::theme(aspect.ratio = cell_aspect)
             }
@@ -410,7 +433,8 @@ alpha_diversity_plot <- function(
                 x_numeric <- match(cell_data[[x_col]], x_lvls)
                 x_center <- mean(range(x_numeric, na.rm = TRUE))
                 p_cell <- p_cell +
-                    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.18))) +
+                    ggplot2::scale_y_continuous(expand =
+                        ggplot2::expansion(mult = c(0.05, 0.18))) +
                     .mbm_stat_layer(stat, p_adjust_method,
                         data = cell_data,
                         label.x = x_center, label.y = y_val
@@ -427,23 +451,30 @@ alpha_diversity_plot <- function(
                         cols     = ggplot2::vars(Index)
                     ) +
                     ggplot2::theme(
-                        strip.background = ggplot2::element_rect(fill = strip_color, color = "black"),
-                        strip.text.x = .mbm_strip_text(strip_text_bold, size = 12),
-                        strip.text.y = .mbm_strip_text(strip_text_bold, size = 11, angle = -90)
+                        strip.background = ggplot2::element_rect(fill =
+                            strip_color, color = "black"),
+                        strip.text.x = .mbm_strip_text(strip_text_bold,
+                            size = 12),
+                        strip.text.y = .mbm_strip_text(strip_text_bold,
+                            size = 11, angle = -90)
                     )
             } else if (show_top_strip) {
                 p_cell <- p_cell +
                     ggplot2::facet_wrap(~Index) +
                     ggplot2::theme(
-                        strip.background = ggplot2::element_rect(fill = strip_color, color = "black"),
+                        strip.background = ggplot2::element_rect(fill =
+                            strip_color, color = "black"),
                         strip.text = .mbm_strip_text(strip_text_bold, size = 12)
                     )
             } else if (show_right_strip) {
                 p_cell <- p_cell +
-                    ggplot2::facet_grid(rows = ggplot2::vars(.data[[facet_by]])) +
+                    ggplot2::facet_grid(rows =
+                        ggplot2::vars(.data[[facet_by]])) +
                     ggplot2::theme(
-                        strip.background.y = ggplot2::element_rect(fill = strip_color, color = "black"),
-                        strip.text.y = .mbm_strip_text(strip_text_bold, size = 11, angle = -90)
+                        strip.background.y = ggplot2::element_rect(fill =
+                            strip_color, color = "black"),
+                        strip.text.y = .mbm_strip_text(strip_text_bold,
+                            size = 11, angle = -90)
                     )
             }
 
@@ -493,7 +524,8 @@ alpha_diversity_plot <- function(
                 panel.spacing    = grid::unit(1, "lines"),
                 axis.text.x      = .mbm_x_text(x_label_angle),
                 strip.text       = .mbm_strip_text(strip_text_bold),
-                strip.background = ggplot2::element_rect(fill = strip_color, color = "black")
+                strip.background = ggplot2::element_rect(fill = strip_color,
+                    color = "black")
             )
         ) +
         aspect_ratio_theme
@@ -517,7 +549,8 @@ alpha_diversity_plot <- function(
             })
 
         p <- p +
-            ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.18))) +
+            ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult =
+                c(0.05, 0.18))) +
             p_vals_layers
     }
 

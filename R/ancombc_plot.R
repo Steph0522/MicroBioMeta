@@ -13,8 +13,9 @@
 #'   covariate.
 #' @param level Character or \code{NULL}. Taxonomic level to agglomerate
 #'   to before running \code{ancombc2} (e.g. \code{"genus"}, \code{"family"};
-#'   case-insensitive). Default \code{"genus"}. Pass \code{NULL} to skip agglomeration and run
-#'   ANCOMBC2 directly on the ASV/OTU/species-level table (rows of \code{table}, as-is).
+#'   case-insensitive). Default \code{"genus"}. Pass \code{NULL} to skip
+#'   agglomeration and run ANCOMBC2 directly on the ASV/OTU/species-level table
+#'   (rows of \code{table}, as-is).
 #' @param min_prevalence Numeric. Prevalence cut-off passed to \code{ancombc2}
 #'   (default \code{0.1}). Lower values retain more taxa.
 #' @param p_adjust_method Character. Multiple-testing correction for the
@@ -45,6 +46,7 @@
 #' @param save_table Logical. If \code{TRUE}, saves the ANCOMBC2 results
 #'   table (log fold change, standard error, p- and q-values and \code{diff_}
 #'   of each term) as a tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"ancombc_results.txt"}.
 #' @return A ggplot object: a bar plot (2 groups) or a heatmap (3 or more
@@ -53,10 +55,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' if (requireNamespace("ANCOMBC", quietly = TRUE)) {
@@ -85,7 +89,8 @@ ancombc_plot <- function(table,
                          table_filename = "ancombc_results.txt",
                          assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
@@ -105,9 +110,11 @@ ancombc_plot <- function(table,
 
     if (!is.null(ref_level)) {
         if (!ref_level %in% metadata[[group_col]]) {
-            stop("ref_level '", ref_level, "' not found in column '", group_col, "'.")
+            stop("ref_level '", ref_level, "' not found in column '", group_col,
+                "'.")
         }
-        metadata[[group_col]] <- stats::relevel(factor(metadata[[group_col]]), ref = ref_level)
+        metadata[[group_col]] <- stats::relevel(factor(metadata[[group_col]]),
+            ref = ref_level)
     }
 
     tax_col <- grep("taxonomy|taxon|taxa", names(table), ignore.case = TRUE)
@@ -141,9 +148,11 @@ ancombc_plot <- function(table,
 
     tax_rank <- NULL
     if (!is.null(level)) {
-        tax_rank <- colnames(taxmat)[match(tolower(level), tolower(colnames(taxmat)))]
+        tax_rank <- colnames(taxmat)[match(tolower(level),
+            tolower(colnames(taxmat)))]
         if (is.na(tax_rank)) {
-            stop("level '", level, "' is not one of: ", paste(tolower(colnames(taxmat)), collapse = ", "),
+            stop("level '", level, "' is not one of: ",
+                paste(tolower(colnames(taxmat)), collapse = ", "),
                 call. = FALSE
             )
         }
@@ -155,7 +164,8 @@ ancombc_plot <- function(table,
 
     agg_mat <- NULL
     if (!is.null(tax_rank)) {
-        lineage <- taxmat[, seq_len(match(tax_rank, colnames(taxmat))), drop = FALSE]
+        lineage <- taxmat[, seq_len(match(tax_rank, colnames(taxmat))),
+            drop = FALSE]
         lineage[is.na(lineage)] <- "Unknown"
         lineage[lineage[, tax_rank] == "Unknown", ] <- "Unknown"
         lineage_id <- apply(lineage, 1, paste, collapse = "_")
@@ -202,7 +212,8 @@ ancombc_plot <- function(table,
     }
 
     fix_formula_str <- if (is.null(formula)) group_col else formula
-    simple_terms <- trimws(unlist(strsplit(gsub("\\*", "+", fix_formula_str), "\\+")))
+    simple_terms <- trimws(unlist(strsplit(gsub("\\*", "+", fix_formula_str),
+        "\\+")))
     simple_terms <- unique(simple_terms[nchar(simple_terms) > 0])
 
     all_terms <- simple_terms
@@ -222,7 +233,8 @@ ancombc_plot <- function(table,
         if (is.na(ref_group)) ref_group <- "reference"
 
         df <- res %>%
-            dplyr::select(taxon, dplyr::all_of(c(lfc_col, diff_col, se_col))) %>%
+            dplyr::select(taxon, dplyr::all_of(c(lfc_col, diff_col,
+                se_col))) %>%
             dplyr::filter(.data[[diff_col]] %in% TRUE) %>%
             dplyr::arrange(.data[[lfc_col]]) %>%
             dplyr::mutate(
@@ -238,7 +250,8 @@ ancombc_plot <- function(table,
             return(NULL)
         }
 
-        fill_colors <- stats::setNames(bar_colors[seq_len(2)], c(cmp_group, ref_group))
+        fill_colors <- stats::setNames(bar_colors[seq_len(2)], c(cmp_group,
+            ref_group))
         legend_labs <- stats::setNames(
             paste0("Higher in ", c(cmp_group, ref_group)),
             c(cmp_group, ref_group)
@@ -256,10 +269,13 @@ ancombc_plot <- function(table,
                 ),
                 width = 0.3, color = "black", linewidth = 0.4, orientation = "y"
             ) +
-            ggplot2::geom_vline(xintercept = 0, color = "black", linewidth = 0.5) +
-            ggplot2::scale_fill_manual(values = fill_colors, name = NULL, labels = legend_labs) +
+            ggplot2::geom_vline(xintercept = 0, color = "black",
+                linewidth = 0.5) +
+            ggplot2::scale_fill_manual(values = fill_colors, name = NULL,
+                labels = legend_labs) +
             ggplot2::labs(
-                x     = if (is.null(x_axis_title)) paste0("Log fold change (", cmp_group, " vs ", ref_group, ")") else x_axis_title,
+                x     = if (is.null(x_axis_title)) paste0("Log fold change (",
+                    cmp_group, " vs ", ref_group, ")") else x_axis_title,
                 y     = y_axis_title,
                 title = paste0("Differential taxa by ", term)
             ) +
@@ -276,7 +292,8 @@ ancombc_plot <- function(table,
     }
     .make_continuous_barplot <- function(res, lfc_col, diff_col, se_col, term) {
         df <- res %>%
-            dplyr::select(taxon, dplyr::all_of(c(lfc_col, diff_col, se_col))) %>%
+            dplyr::select(taxon, dplyr::all_of(c(lfc_col, diff_col,
+                se_col))) %>%
             dplyr::filter(.data[[diff_col]] %in% TRUE) %>%
             dplyr::arrange(.data[[lfc_col]]) %>%
             dplyr::mutate(
@@ -310,10 +327,13 @@ ancombc_plot <- function(table,
                 ),
                 width = 0.3, color = "black", linewidth = 0.4, orientation = "y"
             ) +
-            ggplot2::geom_vline(xintercept = 0, color = "black", linewidth = 0.5) +
-            ggplot2::scale_fill_manual(values = fill_colors, name = NULL, labels = legend_labs) +
+            ggplot2::geom_vline(xintercept = 0, color = "black",
+                linewidth = 0.5) +
+            ggplot2::scale_fill_manual(values = fill_colors, name = NULL,
+                labels = legend_labs) +
             ggplot2::labs(
-                x     = if (is.null(x_axis_title)) paste0("Log fold change (", term, ")") else x_axis_title,
+                x     = if (is.null(x_axis_title)) paste0("Log fold change (",
+                    term, ")") else x_axis_title,
                 y     = y_axis_title,
                 title = paste0("Differential taxa by ", term)
             ) +
@@ -334,7 +354,8 @@ ancombc_plot <- function(table,
             dplyr::select(taxon, dplyr::all_of(c(diff_cols, lfc_cols)))
 
         df_sig <- df_cond %>%
-            dplyr::filter(dplyr::if_any(dplyr::all_of(diff_cols), ~ . %in% TRUE))
+            dplyr::filter(dplyr::if_any(dplyr::all_of(diff_cols),
+                ~ . %in% TRUE))
 
         if (nrow(df_sig) == 0) {
             return(NULL)
@@ -358,13 +379,15 @@ ancombc_plot <- function(table,
         lim <- ceiling(max(abs(df_long$lfc), na.rm = TRUE))
 
         df_long %>%
-            ggplot2::ggplot(ggplot2::aes(x = comparison, y = taxon, fill = lfc)) +
+            ggplot2::ggplot(ggplot2::aes(x = comparison, y = taxon,
+                fill = lfc)) +
             ggplot2::geom_tile(color = "black") +
             ggplot2::scale_fill_gradient2(
                 low = .mbm_div_palettes[[diverging_palette]][1],
                 mid = "white",
                 high = .mbm_div_palettes[[diverging_palette]][3],
-                na.value = "white", midpoint = 0, limit = c(-lim, lim), name = "LFC"
+                na.value = "white", midpoint = 0, limit = c(-lim,
+                    lim), name = "LFC"
             ) +
             ggplot2::geom_text(ggplot2::aes(label = lfc), size = 3.5) +
             ggplot2::labs(
@@ -417,7 +440,8 @@ ancombc_plot <- function(table,
             }
             message(sprintf("Term '%s': %d significant taxa", term, n_sig))
         } else {
-            message(sprintf("Term '%s': no significant taxa found - skipped", term))
+            message(sprintf("Term '%s': no significant taxa found - skipped",
+                term))
         }
     }
 

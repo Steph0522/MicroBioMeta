@@ -39,10 +39,10 @@ columns of \code{metadata} (e.g. \code{"Type_of_soil*Treatment"}).}
 \item{distance}{Character. Distance metric: \code{"compositional"} (CLR with
 ALDEx2), \code{"aitchison"}, \code{"robust.aitchison"} or any other method
 of \code{vegan::vegdist()} (e.g. \code{"bray"}, \code{"jaccard"}), or the
-Hill-number dissimilarities \code{"U"}, \code{"C"}, \code{"V"} or \code{"S"}
-of \code{hilldiv3::hillpair()} (see \code{q}). Default
-\code{"euclidean"}. Case-insensitive. Ignored when \code{table} is already a
-distance.}
+Hill-number dissimilarities \code{"U"}, \code{"C"}, \code{"V"} or
+\code{"S"} of \code{hilldiv3::hillpair()} (see \code{q}). Default
+\code{"euclidean"}. Case-insensitive. Ignored when \code{table} is already
+a distance.}
 
 \item{test}{Statistical test to run: one of \code{"permanova"} (default) or
 \code{"betadisper"}. Case-insensitive.}
@@ -66,7 +66,8 @@ which the permutations are restricted (strata). Optional; \code{NULL}
 p-value). Default \code{3}.}
 
 \item{save_table}{Logical. If \code{TRUE}, saves the results table as a
-tab-delimited file. Default \code{FALSE}.}
+tab-delimited file. Default \code{FALSE}.
+Nothing is written to disk unless \code{save_table = TRUE}.}
 
 \item{table_filename}{Character. Name or path of the saved file (used when
 \code{save_table = TRUE}). Default \code{"beta_test_results.txt"}.}
@@ -86,9 +87,9 @@ tab-delimited file. Default \code{FALSE}.}
 \code{diversity = "functional"}.}
 
 \item{tau}{Numeric. Threshold of functional distinctiveness: taxa at this
-distance or more count as different functional groups. \code{NULL} (default)
-uses the mean distance between two reads of the pooled samples (Chao et al.
-2019). Used when \code{diversity = "functional"}.}
+distance or more count as different functional groups. \code{NULL}
+(default) uses the mean distance between two reads of the pooled samples
+(Chao et al. 2019). Used when \code{diversity = "functional"}.}
 
 \item{output}{Character. What to return: \code{"table"} (default), a data
 frame with the results, or \code{"plot"}, the same results drawn as a
@@ -118,10 +119,12 @@ The p-values come from permutations; call \code{set.seed()} before the
 function to make the result reproducible.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # Example using a data frame: the results as a data frame...

@@ -5,7 +5,8 @@ make_toy_community <- function() {
     counts <- matrix(
         stats::rpois(n_feat * n_samp, lambda = 50),
         nrow = n_feat,
-        dimnames = list(paste0("OTU", seq_len(n_feat)), paste0("S", seq_len(n_samp)))
+        dimnames = list(paste0("OTU", seq_len(n_feat)), paste0("S",
+            seq_len(n_samp)))
     )
     counts[seq_len(4), seq_len(3)] <- counts[seq_len(4), seq_len(3)] + 100
     counts[5:8, 4:6] <- counts[5:8, 4:6] + 100

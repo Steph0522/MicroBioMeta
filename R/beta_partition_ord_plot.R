@@ -33,6 +33,7 @@
 #'   panel tags.
 #' @param save_table Logical. If \code{TRUE}, saves the PCoA coordinates of the
 #'   three ordinations as tab-delimited files. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Base name or path of the saved files (used
 #'   when \code{save_table = TRUE}): three files, \code{<name>_jacs.txt},
 #'   \code{<name>_jtus.txt} and \code{<name>_jnes.txt}. Default
@@ -44,10 +45,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' beta_partition_ord_plot(
@@ -70,7 +73,8 @@ beta_partition_ord_plot <- function(table, metadata,
                                     table_filename = "beta_partition",
                                     assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
@@ -154,9 +158,12 @@ beta_partition_ord_plot <- function(table, metadata,
         file_jtus <- paste0(base_name, "_jtus.txt")
         file_jnes <- paste0(base_name, "_jnes.txt")
 
-        utils::write.table(jacs_df, file = file_jacs, sep = "\t", quote = FALSE, row.names = FALSE)
-        utils::write.table(jtus_df, file = file_jtus, sep = "\t", quote = FALSE, row.names = FALSE)
-        utils::write.table(jnes_df, file = file_jnes, sep = "\t", quote = FALSE, row.names = FALSE)
+        utils::write.table(jacs_df, file = file_jacs, sep = "\t", quote = FALSE,
+            row.names = FALSE)
+        utils::write.table(jtus_df, file = file_jtus, sep = "\t", quote = FALSE,
+            row.names = FALSE)
+        utils::write.table(jnes_df, file = file_jnes, sep = "\t", quote = FALSE,
+            row.names = FALSE)
 
         message("Tables saved as:")
         message(file_jacs)
@@ -190,7 +197,8 @@ beta_partition_ord_plot <- function(table, metadata,
             ggplot2::ylab(ylabs) +
             ggplot2::geom_segment(
                 data = y$df_spiders,
-                ggplot2::aes(x = cntr.x, xend = x, y = cntr.y, yend = y, color = Group),
+                ggplot2::aes(x = cntr.x, xend = x, y = cntr.y, yend = y,
+                    color = Group),
                 show.legend = FALSE
             )
 
@@ -211,7 +219,8 @@ beta_partition_ord_plot <- function(table, metadata,
             ggplot2::geom_vline(xintercept = 0, linetype = 2) +
             ggplot2::geom_hline(yintercept = 0, linetype = 2) +
             color_scale +
-            ggplot2::labs(color = if (!is.null(legend_title)) legend_title else group_col) +
+            ggplot2::labs(color =
+                if (!is.null(legend_title)) legend_title else group_col) +
             .mbm_theme(
                 legend_position = "right",
                 extra = ggplot2::theme(
@@ -231,7 +240,8 @@ beta_partition_ord_plot <- function(table, metadata,
     }
 
     legend_guides <- ggplot2::guides(
-        colour = ggplot2::guide_legend(nrow = 1, title = if (!is.null(legend_title)) legend_title else group_col),
+        colour = ggplot2::guide_legend(nrow = 1,
+            title = if (!is.null(legend_title)) legend_title else group_col),
         shape  = ggplot2::guide_legend(nrow = 1, title = shape_col)
     )
     title_theme <- ggplot2::theme(
@@ -243,7 +253,8 @@ beta_partition_ord_plot <- function(table, metadata,
     )
     plot_jac <- function_plot_beta(jacs, env1) + legend_guides + title_theme +
         ggplot2::ylab("DIM2") + ggplot2::xlab("DIM1") +
-        ggplot2::ggtitle(paste0(family, " dissimilarity (mean = ", mean_jac, ")"))
+        ggplot2::ggtitle(paste0(family, " dissimilarity (mean = ", mean_jac,
+            ")"))
     plot_turn <- function_plot_beta(jtus, env1) + legend_guides + title_theme +
         ggplot2::ylab("") + ggplot2::xlab("DIM1") +
         ggplot2::ggtitle(paste0("Turnover component (mean = ", mean_turn, ")"))
@@ -253,7 +264,8 @@ beta_partition_ord_plot <- function(table, metadata,
 
     resolved_labels <- if (!is.null(panel_labels)) {
         panel_labels
-    } else if (identical(panel_label_case, "lower")) c("a", "b", "c") else c("A", "B", "C")
+    } else if (identical(panel_label_case,
+        "lower")) c("a", "b", "c") else c("A", "B", "C")
 
     combined_plot <- patchwork::wrap_plots(
         patchwork::guide_area(), plot_jac, plot_turn, plot_nes,

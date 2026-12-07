@@ -43,14 +43,14 @@ Its first column must hold the sample IDs (the column names of \code{table}).}
 \code{metadata} to place on the x-axis (e.g. \code{"dist_km"}).}
 
 \item{group_col}{Character. Name of the column in \code{metadata} that
-defines the groups, used to color the points and fit one regression line per
-group. Optional; \code{NULL} (default) for no groups.}
+defines the groups, used to color the points and fit one regression line
+per group. Optional; \code{NULL} (default) for no groups.}
 
 \item{method}{Character. Correlation method for the statistic annotation.
 One of \code{"spearman"} (default) or \code{"pearson"}.}
 
-\item{show_lm_stats}{Logical. If \code{TRUE} (default), adds \eqn{R^2} and slope
-from the linear model to the annotation label.}
+\item{show_lm_stats}{Logical. If \code{TRUE} (default), adds \eqn{R^2} and
+slope from the linear model to the annotation label.}
 
 \item{facet_orientation}{Character. \code{"horizontal"} (default) puts the
 three q0/q1/q2 panels in a row; \code{"vertical"} in a column.}
@@ -117,14 +117,17 @@ modified: \code{p & theme(...)} changes every panel, \code{p[[2]] +
 \description{
 Computes Hill numbers (q = 0, 1, 2) from table and plots them
 against a continuous metadata variable (e.g. distance to urban center,
-elevation, pH). It reports the Spearman rank correlation coefficient (rho, or Pearson r),
+elevation, pH). It reports the Spearman rank correlation coefficient (rho, or
+Pearson r),
 its p-value, and optionally the linear regression \eqn{R^2} and slope.
 }
 \examples{
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 loc_dist <- data.frame(Loc = 1:7, dist_km = seq(0, 12, length.out = 7))

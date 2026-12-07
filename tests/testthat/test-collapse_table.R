@@ -22,7 +22,8 @@ test_that("collapse_table sums counts of features sharing taxonomy at the reques
     expect_equal(lacto_row$Sample2, 5)
 })
 
-test_that("collapse_table converts to relative abundance when rel_abun = TRUE", {
+test_that("collapse_table converts to relative abundance when rel_abun = TRUE",
+    {
     table <- data.frame(
         taxonomy = c(
             "d__Bacteria;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Lactobacillaceae;g__Lactobacillus;s__casei",
@@ -46,7 +47,8 @@ test_that("collapse_table writes a table to disk when save_table = TRUE", {
 
     tmp <- tempfile(fileext = ".txt")
     on.exit(unlink(tmp), add = TRUE)
-    collapse_table(table, level = "genus", save_table = TRUE, table_filename = tmp)
+    collapse_table(table, level = "genus", save_table = TRUE,
+        table_filename = tmp)
 
     expect_true(file.exists(tmp))
 })
@@ -77,6 +79,7 @@ test_that("collapse_table also sums features not resolved to the level that shar
     )
     collapsed <- collapse_table(table, level = "genus")$collapsed_table
     expect_equal(nrow(collapsed), 2)
-    sordario <- collapsed[collapsed$taxonomy == "d__Eukaryota;p__Ascomycota;c__Sordariomycetes", ]
+    sordario <- collapsed[collapsed$taxonomy ==
+        "d__Eukaryota;p__Ascomycota;c__Sordariomycetes", ]
     expect_equal(c(sordario$S1, sordario$S2), c(3, 7))
 })

@@ -1,8 +1,10 @@
 # Internal helpers: colour palettes and colour checks.
 
 .mbm_check_color_names <- function(group_colors, groups, arg = "group_colors") {
-    if (!is.null(names(group_colors)) && !any(names(group_colors) %in% groups)) {
-        warning("None of the names of `", arg, "` (", paste(names(group_colors), collapse = ", "),
+    if (!is.null(names(group_colors)) && !any(names(group_colors) %in%
+        groups)) {
+        warning("None of the names of `", arg, "` (", paste(names(group_colors),
+            collapse = ", "),
             ") match the groups in the plot (", paste(groups, collapse = ", "),
             "), so they are drawn grey. Name the colors after these groups.",
             call. = FALSE
@@ -46,9 +48,13 @@
 
 # Qualitative RColorBrewer palettes joined, without repeats or greys
 .mbm_colors_brewer_qual <- function() {
-    pals <- c(Accent = 8, Dark2 = 8, Paired = 12, Pastel1 = 9, Pastel2 = 8, Set1 = 9, Set2 = 8, Set3 = 12)
-    cols <- toupper(unlist(Map(function(p, n) scales::brewer_pal(palette = p)(n), names(pals), pals), use.names = FALSE))
-    setdiff(unique(cols), c("#666666", "#999999", "#B3B3B3", "#CCCCCC", "#D9D9D9", "#F2F2F2"))
+    pals <- c(Accent = 8, Dark2 = 8, Paired = 12, Pastel1 = 9, Pastel2 = 8,
+        Set1 = 9, Set2 = 8, Set3 = 12)
+    cols <- toupper(unlist(Map(function(p,
+        n) scales::brewer_pal(palette = p)(n), names(pals), pals),
+            use.names = FALSE))
+    setdiff(unique(cols), c("#666666", "#999999", "#B3B3B3", "#CCCCCC",
+        "#D9D9D9", "#F2F2F2"))
 }
 
 .mbm_colors_safe <- c(

@@ -18,7 +18,8 @@
 #'   (columns of \code{metadata}, or of \code{env_data} if given) to include in
 #'   the analysis.
 #' @param analysis Constrained ordination method: `"CCA"` (default, Canonical
-#'   Correspondence Analysis) or `"RDA"` (Redundancy Analysis). Case-insensitive.
+#'   Correspondence Analysis) or `"RDA"` (Redundancy Analysis).
+#'   Case-insensitive.
 #' @param method Character. Transformation of the abundances, passed to
 #'   \code{vegan::decostand()}. Default \code{"hell"} (Hellinger).
 #' @param group_col Character. Name of the column in \code{metadata} that
@@ -37,8 +38,8 @@
 #'   to draw only the significant environmental variables. Default \code{0.05}.
 #' @param p_adjust_method Character. Multiple-testing correction for the
 #'   \code{vegan::envfit()} p-values of the environmental variables, any method
-#'   of \code{stats::p.adjust()}. Default \code{"none"} (raw p-values), the usual
-#'   choice with few variables.
+#'   of \code{stats::p.adjust()}. Default \code{"none"} (raw p-values), the
+#'   usual choice with few variables.
 #' @param show_all_env_vectors Logical. If \code{TRUE}, all the environmental
 #'   variables are drawn, significant or not. Default \code{FALSE}.
 #' @param title Character. Plot title. \code{"auto"} (default) shows \code{"CCA
@@ -48,6 +49,7 @@
 #'   environmental vector loadings (one table, with a \code{type} column:
 #'   \code{"site"} or \code{"vector"}) as a tab-delimited file. Default
 #'   \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"cca_rda_scores.txt"}.
 #'
@@ -61,10 +63,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' # The environmental variables are columns of metadata, chosen with env_vars
@@ -95,13 +99,15 @@ cca_rda_biplot <- function(table,
                            table_filename = "cca_rda_scores.txt",
                            assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
     analysis <- match.arg(toupper(analysis), c("CCA", "RDA"))
 
-    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table), ignore.case = TRUE)
+    tax_col <- grep("taxonomy|Taxonomy|taxon|Taxa|taxa|Taxon", names(table),
+        ignore.case = TRUE)
     if (length(tax_col) != 1) stop("There is no taxonomy column in the table")
 
     taxonomy_col <- ncol(table)
@@ -128,7 +134,8 @@ cca_rda_biplot <- function(table,
     spp_hell <- vegan::decostand(spp_table, method = method)
 
     if (scale_env) {
-        env_scaled <- scale(env_data[, env_vars, drop = FALSE], scale = TRUE, center = FALSE) %>% as.data.frame()
+        env_scaled <- scale(env_data[, env_vars, drop = FALSE], scale = TRUE,
+            center = FALSE) %>% as.data.frame()
     } else {
         env_scaled <- env_data[, env_vars, drop = FALSE]
     }
@@ -162,20 +169,24 @@ cca_rda_biplot <- function(table,
         vars_to_plot <- sig_vars
     }
 
-    vectors_scores <- vegan::scores(fit, display = "vectors")[vars_to_plot, , drop = FALSE] %>%
+    vectors_scores <- vegan::scores(fit, display = "vectors")[vars_to_plot, ,
+        drop = FALSE] %>%
         as.data.frame()
     vectors_scores$Variable <- rownames(vectors_scores)
 
-    site_scores <- vegan::scores(ord_result, display = "sites") %>% as.data.frame()
+    site_scores <- vegan::scores(ord_result,
+        display = "sites") %>% as.data.frame()
     colnames(site_scores)[seq_len(2)] <- axis_names
     site_scores$SampleID <- rownames(site_scores)
 
     if (save_table) {
         site_out <- site_scores
-        colnames(site_out)[colnames(site_out) %in% axis_names] <- c("Axis1", "Axis2")
+        colnames(site_out)[colnames(site_out) %in% axis_names] <- c("Axis1",
+            "Axis2")
         site_out$type <- "site"
         vec_out <- vectors_scores
-        colnames(vec_out)[colnames(vec_out) %in% axis_names] <- c("Axis1", "Axis2")
+        colnames(vec_out)[colnames(vec_out) %in% axis_names] <- c("Axis1",
+            "Axis2")
         vec_out$type <- "vector"
         combined_table <- dplyr::bind_rows(site_out, vec_out)
         utils::write.table(combined_table,
@@ -185,29 +196,38 @@ cca_rda_biplot <- function(table,
         message("Table saved as: ", table_filename)
     }
 
-    if (!is.null(metadata) && !is.null(group_col) && group_col %in% colnames(metadata)) {
+    if (!is.null(metadata) && !is.null(group_col) && group_col %in%
+        colnames(metadata)) {
         if (!"SampleID" %in% colnames(metadata)) {
             metadata$SampleID <- rownames(metadata)
         }
-        site_scores <- merge(site_scores, metadata[, c("SampleID", group_col)], by = "SampleID", all.x = TRUE)
+        site_scores <- merge(site_scores, metadata[, c("SampleID", group_col)],
+            by = "SampleID", all.x = TRUE)
         colnames(site_scores)[colnames(site_scores) == group_col] <- "Group"
 
         groups_present <- unique(site_scores$Group)
-        default_colors <- if (length(groups_present) == 2) .mbm_colors_2group else .mbm_colors
+        default_colors <- if (length(groups_present) ==
+            2) .mbm_colors_2group else .mbm_colors
 
         if (is.null(group_colors)) {
-            color_values <- rep(default_colors, length.out = length(groups_present))
+            color_values <- rep(default_colors,
+                length.out = length(groups_present))
             names(color_values) <- groups_present
             group_colors <- color_values
         }
 
         legend_name <- ifelse(is.null(legend_title), group_col, legend_title)
 
-        plot <- ggplot2::ggplot(site_scores, ggplot2::aes(x = .data[[axis_names[1]]], y = .data[[axis_names[2]]], fill = Group)) +
+        plot <- ggplot2::ggplot(site_scores,
+            ggplot2::aes(x = .data[[axis_names[1]]], y = .data[[axis_names[2]]],
+                fill = Group)) +
             ggplot2::geom_point(size = 4, shape = 21) +
-            ggplot2::scale_fill_manual(name = legend_name, values = group_colors)
+            ggplot2::scale_fill_manual(name = legend_name,
+                values = group_colors)
     } else {
-        plot <- ggplot2::ggplot(site_scores, ggplot2::aes(x = .data[[axis_names[1]]], y = .data[[axis_names[2]]])) +
+        plot <- ggplot2::ggplot(site_scores,
+            ggplot2::aes(x = .data[[axis_names[1]]],
+                y = .data[[axis_names[2]]])) +
             ggplot2::geom_point(size = 4, shape = 21)
     }
 
@@ -254,8 +274,10 @@ cca_rda_biplot <- function(table,
     )))
     buffer <- 1.2
     plot <- plot +
-        ggplot2::scale_x_continuous(limits = c(-max_range, max_range) * buffer) +
-        ggplot2::scale_y_continuous(limits = c(-max_range, max_range) * buffer) +
+        ggplot2::scale_x_continuous(limits = c(-max_range,
+            max_range) * buffer) +
+        ggplot2::scale_y_continuous(limits = c(-max_range,
+            max_range) * buffer) +
         ggplot2::geom_vline(xintercept = 0, linetype = 2, color = "grey50") +
         ggplot2::geom_hline(yintercept = 0, linetype = 2, color = "grey50") +
         .mbm_theme(
@@ -272,7 +294,8 @@ cca_rda_biplot <- function(table,
         ) +
         ggplot2::guides(fill = ggplot2::guide_legend(title = legend_title))
 
-    axis_pct <- 100 * vegan::eigenvals(ord_result)[axis_names] / ord_result$tot.chi
+    axis_pct <-
+        100 * vegan::eigenvals(ord_result)[axis_names] / ord_result$tot.chi
     axis_labels <- sprintf("%s (%.1f%%)", axis_names, axis_pct)
     auto_title <- paste(toupper(analysis), "Biplot")
     plot <- plot + ggplot2::labs(

@@ -54,10 +54,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' loc_coords <- data.frame(
@@ -116,7 +118,8 @@ beta_decay_plot <- function(
   assay.type = "counts"
 ) {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
@@ -164,7 +167,8 @@ beta_decay_plot <- function(
         drop = FALSE
     ]
 
-    groups <- if (!is.null(group_col)) as.character(meta_sub[[group_col]]) else NULL
+    groups <-
+        if (!is.null(group_col)) as.character(meta_sub[[group_col]]) else NULL
 
     dis_mat <- vegan::vegdist(otu_t, method = distance)
 
@@ -251,7 +255,8 @@ beta_decay_plot <- function(
             }
 
             res <- .group_stats(samp_idx, sub_pairs)
-            side <- if (n_groups == 1) "right" else if (i %% 2 == 1) "left" else "right"
+            side <- if (n_groups == 1) "right" else if (i %% 2 ==
+                1) "left" else "right"
             data.frame(
                 group = g,
                 geo_km = if (side == "left") -Inf else Inf,
@@ -290,7 +295,8 @@ beta_decay_plot <- function(
         cao        = "Cao",
         chao       = "Chao"
     )
-    dist_name <- if (distance %in% names(dist_labels)) dist_labels[distance] else distance
+    dist_name <- if (distance %in%
+        names(dist_labels)) dist_labels[distance] else distance
     y_lab <- if (!is.null(y_axis_title)) {
         y_axis_title
     } else {
@@ -338,17 +344,23 @@ beta_decay_plot <- function(
     color_scale <- NULL
     if (!is.null(group_col)) {
         is_named_palette <- is.character(palette) && length(palette) == 1
-        colorb_default <- if (length(unique(groups)) == 2) .mbm_colors_2group else .mbm_colors
+        colorb_default <- if (length(unique(groups)) ==
+            2) .mbm_colors_2group else .mbm_colors
         color_scale <- if (!is_named_palette) {
             ggplot2::scale_color_manual(name = group_col, values = palette)
         } else {
             switch(palette,
-                "safe" = ggplot2::scale_color_manual(name = group_col, values = .mbm_safe_colors(length(unique(groups)))),
-                "earth" = ggplot2::scale_color_manual(name = group_col, values = .mbm_earth_colors(length(unique(groups)))),
-                "grey" = ggplot2::scale_color_grey(name = group_col, start = 0.7, end = 0.2),
+                "safe" = ggplot2::scale_color_manual(name = group_col,
+                    values = .mbm_safe_colors(length(unique(groups)))),
+                "earth" = ggplot2::scale_color_manual(name = group_col,
+                    values = .mbm_earth_colors(length(unique(groups)))),
+                "grey" = ggplot2::scale_color_grey(name = group_col,
+                    start = 0.7, end = 0.2),
                 "viridis" = ggplot2::scale_color_viridis_d(name = group_col),
-                "brewer" = ggplot2::scale_color_brewer(name = group_col, palette = "Set2"),
-                ggplot2::scale_color_manual(name = group_col, values = colorb_default)
+                "brewer" = ggplot2::scale_color_brewer(name = group_col,
+                    palette = "Set2"),
+                ggplot2::scale_color_manual(name = group_col,
+                    values = colorb_default)
             )
         }
     }

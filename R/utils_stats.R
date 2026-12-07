@@ -13,7 +13,8 @@
 
 .mbm_aldex_clr <- function(counts, mc_samples = 1) {
     if (!is.numeric(mc_samples) || length(mc_samples) != 1 || mc_samples < 1) {
-        stop("`mc_samples` must be a single number >= 1 (e.g. 1 or 128).", call. = FALSE)
+        stop("`mc_samples` must be a single number >= 1 (e.g. 1 or 128).",
+            call. = FALSE)
     }
     aldex_obj <- withCallingHandlers(
         ALDEx2::aldex.clr(counts,
@@ -21,7 +22,8 @@
             denom = "all", verbose = FALSE, useMC = FALSE
         ),
         warning = function(w) {
-            if (grepl("so few MC smps", conditionMessage(w))) invokeRestart("muffleWarning")
+            if (grepl("so few MC smps",
+                conditionMessage(w))) invokeRestart("muffleWarning")
         }
     )
     if (mc_samples == 1) {
@@ -39,22 +41,27 @@
     n_axes <- length(vegan::eigenvals(betadisper_obj))
     if (n_axes < 2) {
         stop(
-            "This dissimilarity partition only has ", n_axes, " usable ordination axis, ",
-            "so a 2D spider plot can't be drawn for it. This happens when one component ",
-            "of the beta-diversity partition (often nestedness) is close to zero across ",
-            "the whole dataset - i.e. it's a property of this data, not a fixable bug.",
+            "This dissimilarity partition only has ", n_axes,
+            " usable ordination axis, so a 2D spider plot can't be drawn ",
+            "for it. This happens when one component of the beta-diversity ",
+            "partition (often nestedness) is close to zero across the whole ",
+            "dataset - i.e. it's a property of this data, not a fixable bug.",
             call. = FALSE
         )
     }
 
-    df_ord <- vegan::scores(betadisper_obj, display = "sites", choices = c(1, 2))
+    df_ord <- vegan::scores(betadisper_obj, display = "sites", choices = c(1,
+        2))
     df_ord <- data.frame(x = df_ord[, 1], y = df_ord[, 2], Group = groups)
 
-    df_mean.ord <- stats::aggregate(df_ord[, c("x", "y")], by = list(Group = df_ord$Group), mean)
+    df_mean.ord <- stats::aggregate(df_ord[, c("x", "y")],
+        by = list(Group = df_ord$Group), mean)
 
     df_spiders <- df_ord
-    df_spiders$cntr.x <- df_mean.ord$x[match(df_spiders$Group, df_mean.ord$Group)]
-    df_spiders$cntr.y <- df_mean.ord$y[match(df_spiders$Group, df_mean.ord$Group)]
+    df_spiders$cntr.x <- df_mean.ord$x[match(df_spiders$Group,
+        df_mean.ord$Group)]
+    df_spiders$cntr.y <- df_mean.ord$y[match(df_spiders$Group,
+        df_mean.ord$Group)]
 
     eig <- vegan::eigenvals(betadisper_obj)
     pos_sum <- sum(eig[eig > 0])
@@ -92,7 +99,8 @@
             method          = stat,
             p.adjust.method = p_adjust_method,
             p.adjust.by     = "panel",
-            label           = paste0("{scales::pvalue(", p_col, ", 0.001, add_p = TRUE)}"),
+            label           = paste0("{scales::pvalue(", p_col,
+                ", 0.001, add_p = TRUE)}"),
             hide.ns         = p_col,
             size            = 0.4,
             label.size      = 3,
@@ -115,5 +123,6 @@
 
 .mbm_normalize_pair <- function(x) {
     parts <- strsplit(x, "_vs_", fixed = TRUE)
-    vapply(parts, function(p) paste0(pmin(p[1], p[2]), "_vs_", pmax(p[1], p[2])), character(1))
+    vapply(parts, function(p) paste0(pmin(p[1], p[2]), "_vs_", pmax(p[1],
+        p[2])), character(1))
 }

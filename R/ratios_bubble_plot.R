@@ -10,27 +10,30 @@
 #' @param metadata A data frame containing sample metadata. Its first column
 #'   must hold the sample IDs (the column names of `table`).
 #' @param group_col Character. Name of the column in \code{metadata} that
-#'   defines the groups. \code{condition_A} and \code{condition_B} are two of its
-#'   values.
+#'   defines the groups. \code{condition_A} and \code{condition_B} are two of
+#'   its values.
 #' @param condition_A Character. Name of the first condition to compare.
 #' @param condition_B Character. Name of the second condition to compare.
 #' @param taxonomy_db Character. Database the taxonomy strings come from:
 #'   \code{"silva"} (default), \code{"gg2"} (Greengenes2, also \code{"gg"}),
-#'   \code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}). Case-insensitive.
+#'   \code{"unite"} or \code{"Kraken2"} (also \code{"kraken"}).
+#'   Case-insensitive.
 #' @param top_n Integer. Number of taxa with the highest mean abundance to
 #'   show. Default \code{30}.
 #' @param level Character. Taxonomic level: \code{"kingdom"}, \code{"phylum"},
-#'   \code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default) or
-#'   \code{"species"}. Case-insensitive.
+#'   \code{"class"}, \code{"order"}, \code{"family"}, \code{"genus"} (default)
+#'   or \code{"species"}. Case-insensitive.
 #' @param x_axis_title Character. Title of the x-axis (taxon names). Default
 #'   \code{"Taxon"}.
 #' @param legend_title Character. Title of the legend and of the axis showing
 #'   the dominant condition. If \code{NULL} (default), the name of
 #'   \code{group_col} is used.
 #' @param group_colors Optional character vector of two colors, one per
-#'   condition. If \code{NULL} (default), the package's orange/blue pair is used.
+#'   condition. If \code{NULL} (default), the package's orange/blue pair is
+#'   used.
 #' @param save_table Logical. If \code{TRUE}, saves the ratio table as a
 #'   tab-delimited file. Default \code{FALSE}.
+#'   Nothing is written to disk unless \code{save_table = TRUE}.
 #' @param table_filename Character. Name or path of the saved file (used when
 #'   \code{save_table = TRUE}). Default \code{"ratios_bubble_table.txt"}.
 #'
@@ -40,10 +43,12 @@
 #' @export
 #'
 #' @examples
-#' table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+#' table_path <- system.file("extdata", "subset_table_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 #'
-#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+#' metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+#'     package = "MicroBioMeta")
 #' metadata <- read.delim(metadata_path, check.names = FALSE)
 #'
 #' ratios_bubble_plot(
@@ -71,7 +76,8 @@ ratios_bubble_plot <- function(table,
                                table_filename = "ratios_bubble_table.txt",
                                assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
-        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL, assay.type)
+        x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,
+            assay.type)
         table <- x$table
         metadata <- x$metadata
     }
@@ -95,7 +101,8 @@ ratios_bubble_plot <- function(table,
 
     abundance_raw <- abundance_raw %>%
         dplyr::group_by(taxonomy) %>%
-        dplyr::summarise(dplyr::across(dplyr::where(is.numeric), \(x) sum(x, na.rm = TRUE)), .groups = "drop")
+        dplyr::summarise(dplyr::across(dplyr::where(is.numeric), \(x) sum(x,
+            na.rm = TRUE)), .groups = "drop")
 
     abundance_rel <- abundance_raw %>%
         tibble::column_to_rownames("taxonomy") %>%
@@ -104,7 +111,8 @@ ratios_bubble_plot <- function(table,
         tibble::rownames_to_column("taxonomy")
 
     long_data <- abundance_rel %>%
-        tidyr::pivot_longer(-taxonomy, names_to = "SampleID", values_to = "Abundance") %>%
+        tidyr::pivot_longer(-taxonomy, names_to = "SampleID",
+            values_to = "Abundance") %>%
         dplyr::left_join(metadata_sub, by = "SampleID")
 
     summary_data <- long_data %>%
@@ -119,14 +127,18 @@ ratios_bubble_plot <- function(table,
         dplyr::mutate(
             Ratio = dplyr::if_else(
                 .data[[condition_A]] > .data[[condition_B]],
-                (.data[[condition_A]] - .data[[condition_B]]) / .data[[condition_B]],
-                (.data[[condition_B]] - .data[[condition_A]]) / .data[[condition_A]]
+                (.data[[condition_A]] -
+                    .data[[condition_B]]) / .data[[condition_B]],
+                (.data[[condition_B]] -
+                    .data[[condition_A]]) / .data[[condition_A]]
             ),
-            Dominant = dplyr::if_else(.data[[condition_A]] > .data[[condition_B]],
+            Dominant = dplyr::if_else(.data[[condition_A]] >
+                .data[[condition_B]],
                 condition_A,
                 condition_B
             ),
-            MeanAbund = mean(c(.data[[condition_A]], .data[[condition_B]]), na.rm = TRUE)
+            MeanAbund = mean(c(.data[[condition_A]], .data[[condition_B]]),
+                na.rm = TRUE)
         ) %>%
         dplyr::ungroup()
 

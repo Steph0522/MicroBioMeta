@@ -18,7 +18,8 @@
 # THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 .mbm_parse_taxonomy <- function(taxonomy, tax_sep = "; |;", trim_extra = TRUE) {
     if (sum(colnames(taxonomy) %in% c("Feature.ID", "Taxon")) != 2) {
-        stop("Table does not match expected format, i.e. does not have columns Feature.ID and Taxon.")
+        stop("Table does not match expected format, i.e. does not have ",
+            "columns Feature.ID and Taxon.")
     }
 
     taxonomy <- taxonomy[, c("Feature.ID", "Taxon")]
@@ -30,7 +31,8 @@
         c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species"),
         sep = tax_sep, fill = "right", extra = "merge"
     )
-    taxonomy <- apply(taxonomy, 2, function(x) ifelse(x == "", NA_character_, x))
+    taxonomy <- apply(taxonomy, 2, function(x) ifelse(x == "", NA_character_,
+        x))
     taxonomy <- as.data.frame(taxonomy)
     rownames(taxonomy) <- taxonomy$Feature.ID
     taxonomy$Feature.ID <- NULL
@@ -100,7 +102,8 @@
         )
         hit <- grepl(pattern, updated, perl = TRUE)
         if (any(hit)) {
-            updated[hit] <- sub(pattern, paste0("\\1", .mbm_phylum_names[[old]]),
+            updated[hit] <- sub(pattern, paste0("\\1",
+                .mbm_phylum_names[[old]]),
                 updated[hit],
                 perl = TRUE
             )
@@ -137,7 +140,8 @@
 
 .mbm_taxonomy_string <- function(tax, feature_ids) {
     if (is.null(tax)) {
-        warning("No taxonomy found: the `taxonomy` column is left empty.", call. = FALSE)
+        warning("No taxonomy found: the `taxonomy` column is left empty.",
+            call. = FALSE)
         return(rep("", length(feature_ids)))
     }
     tax <- as.data.frame(tax, check.names = FALSE)
@@ -165,7 +169,8 @@
     tax <- tax[, cols[!is.na(cols)], drop = FALSE]
 
     vapply(seq_len(nrow(tax)), function(i) {
-        values <- trimws(sub("^([kdpcofgs]__|D_[0-9]+__)", "", as.character(unlist(tax[i, ]))))
+        values <- trimws(sub("^([kdpcofgs]__|D_[0-9]+__)", "",
+            as.character(unlist(tax[i, ]))))
         missing <- is.na(values) | values == ""
         n <- if (any(missing)) which(missing)[1] - 1 else length(values)
         if (n == 0) {
@@ -194,9 +199,11 @@
 
 .mbm_check_level <- function(level) {
     level <- tolower(level)
-    valid <- c("kingdom", "phylum", "class", "order", "family", "genus", "species")
+    valid <- c("kingdom", "phylum", "class", "order", "family", "genus",
+        "species")
     if (length(level) != 1 || !level %in% valid) {
-        stop("Invalid `level`: '", paste(level, collapse = ", "), "'. Choose one of: ",
+        stop("Invalid `level`: '", paste(level, collapse = ", "),
+            "'. Choose one of: ",
             paste0('"', valid, '"', collapse = ", "), " (case-insensitive).",
             call. = FALSE
         )
@@ -262,20 +269,32 @@
                 taxonomy = dplyr::case_when(
                     taxonomy == "Other" ~ "Other",
                     grepl("g__[^;]*;.*s__[^;]*", taxonomy) &
-                        !grepl("g__uncultured|g__$|s__uncultured|s__$", taxonomy) ~
+                        !grepl("g__uncultured|g__$|s__uncultured|s__$",
+                            taxonomy) ~
                         paste0(
-                            stringr::str_extract(taxonomy, "s__[^;]*") %>% sub("s__", "", .)
+                            stringr::str_extract(taxonomy,
+                                "s__[^;]*") %>% sub("s__", "", .)
                         ),
-                    grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "g__[^;]*") %>% sub("g__", "", .)),
-                    grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "f__[^;]*") %>% sub("f__", "", .)),
-                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "o__[^;]*") %>% sub("o__", "", .)),
-                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "c__[^;]*") %>% sub("c__", "", .)),
-                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                    grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "g__[^;]*") %>% sub("g__", "", .)),
+                    grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "f__[^;]*") %>% sub("f__", "", .)),
+                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "o__[^;]*") %>% sub("o__", "", .)),
+                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "c__[^;]*") %>% sub("c__", "", .)),
+                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "p__[^;]*") %>% sub("p__", "", .)),
                     TRUE ~ "Unclassified"
                 )
             )
@@ -286,21 +305,34 @@
                 taxonomy = dplyr::case_when(
                     taxonomy == "Other" ~ "Other",
                     grepl("g__[^;]*;.*s__[^;]*", taxonomy) &
-                        !grepl("g__uncultured|g__$|s__uncultured|s__$", taxonomy) ~
+                        !grepl("g__uncultured|g__$|s__uncultured|s__$",
+                            taxonomy) ~
                         paste0(
-                            stringr::str_extract(taxonomy, "g__[^;]*") %>% sub("g__", "", .), " ",
-                            stringr::str_extract(taxonomy, "s__[^;]*") %>% sub("s__", "", .)
+                            stringr::str_extract(taxonomy,
+                                "g__[^;]*") %>% sub("g__", "", .), " ",
+                            stringr::str_extract(taxonomy,
+                                "s__[^;]*") %>% sub("s__", "", .)
                         ),
-                    grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "g__[^;]*") %>% sub("g__", "", .)),
-                    grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "f__[^;]*") %>% sub("f__", "", .)),
-                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "o__[^;]*") %>% sub("o__", "", .)),
-                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "c__[^;]*") %>% sub("c__", "", .)),
-                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$", taxonomy) ~
-                        paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                    grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "g__[^;]*") %>% sub("g__", "", .)),
+                    grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "f__[^;]*") %>% sub("f__", "", .)),
+                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "o__[^;]*") %>% sub("o__", "", .)),
+                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "c__[^;]*") %>% sub("c__", "", .)),
+                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$",
+                        taxonomy) ~
+                        paste0("other ", stringr::str_extract(taxonomy,
+                            "p__[^;]*") %>% sub("p__", "", .)),
                     TRUE ~ "Unclassified"
                 )
             )
@@ -311,11 +343,39 @@
             dplyr::mutate(
                 taxonomy = dplyr::case_when(
                     taxonomy == "Other" ~ "Other",
-                    grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$|g__Incertae_Sedis", taxonomy) ~ sub(".*g__([^;]*).*", "\\1", taxonomy),
-                    grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$|f__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "f__[^;]*") %>% sub("f__", "", .)),
-                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$|o__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "o__[^;]*") %>% sub("o__", "", .)),
-                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$|c__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "c__[^;]*") %>% sub("c__", "", .)),
-                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$|p__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                    grepl("g__[^;]*",
+                        taxonomy) &
+                            !grepl("g__uncultured|g__$|g__Incertae_Sedis",
+                                taxonomy) ~
+                                    sub(".*g__([^;]*).*", "\\1", taxonomy),
+                    grepl("f__[^;]*",
+                        taxonomy) &
+                            !grepl("f__uncultured|f__$|f__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "f__[^;]*") %>% sub("f__", "", .)),
+                    grepl("o__[^;]*",
+                        taxonomy) &
+                            !grepl("o__uncultured|o__$|o__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "o__[^;]*") %>% sub("o__", "", .)),
+                    grepl("c__[^;]*",
+                        taxonomy) &
+                            !grepl("c__uncultured|c__$|c__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "c__[^;]*") %>% sub("c__", "", .)),
+                    grepl("p__[^;]*",
+                        taxonomy) &
+                            !grepl("p__uncultured|p__$|p__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "p__[^;]*") %>% sub("p__", "", .)),
                     TRUE ~ "Unclassified"
                 )
             )
@@ -326,59 +386,125 @@
             dplyr::mutate(
                 taxonomy = dplyr::case_when(
                     taxonomy == "Other" ~ "Other",
-                    grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$", taxonomy) ~ sub(".*g__([^;]*).*", "\\1", taxonomy),
-                    grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "f__[^;]*") %>% sub("f__", "", .)),
-                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "o__[^;]*") %>% sub("o__", "", .)),
-                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "c__[^;]*") %>% sub("c__", "", .)),
-                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                    grepl("g__[^;]*", taxonomy) & !grepl("g__uncultured|g__$",
+                        taxonomy) ~ sub(".*g__([^;]*).*", "\\1", taxonomy),
+                    grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$",
+                        taxonomy) ~
+                            paste0("other ", stringr::str_extract(taxonomy,
+                                "f__[^;]*") %>% sub("f__", "", .)),
+                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$",
+                        taxonomy) ~
+                            paste0("other ", stringr::str_extract(taxonomy,
+                                "o__[^;]*") %>% sub("o__", "", .)),
+                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$",
+                        taxonomy) ~
+                            paste0("other ", stringr::str_extract(taxonomy,
+                                "c__[^;]*") %>% sub("c__", "", .)),
+                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$",
+                        taxonomy) ~
+                            paste0("other ", stringr::str_extract(taxonomy,
+                                "p__[^;]*") %>% sub("p__", "", .)),
                     TRUE ~ "Unclassified"
                 )
             )
     }
-    if (taxonomy_db %in% c("unite", "silva", "Kraken2", "gg2") && level == "family") {
+    if (taxonomy_db %in% c("unite", "silva", "Kraken2",
+        "gg2") && level == "family") {
         df <- df %>%
             dplyr::mutate(
                 taxonomy = dplyr::case_when(
                     taxonomy == "Other" ~ "Other",
-                    grepl("f__[^;]*", taxonomy) & !grepl("f__uncultured|f__$|f__Incertae_Sedis", taxonomy) ~ sub(".*f__([^;]*).*", "\\1", taxonomy),
-                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$|o__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "o__[^;]*") %>% sub("o__", "", .)),
-                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$|c__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "c__[^;]*") %>% sub("c__", "", .)),
-                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$|p__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                    grepl("f__[^;]*",
+                        taxonomy) &
+                            !grepl("f__uncultured|f__$|f__Incertae_Sedis",
+                                taxonomy) ~
+                                    sub(".*f__([^;]*).*", "\\1", taxonomy),
+                    grepl("o__[^;]*",
+                        taxonomy) &
+                            !grepl("o__uncultured|o__$|o__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "o__[^;]*") %>% sub("o__", "", .)),
+                    grepl("c__[^;]*",
+                        taxonomy) &
+                            !grepl("c__uncultured|c__$|c__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "c__[^;]*") %>% sub("c__", "", .)),
+                    grepl("p__[^;]*",
+                        taxonomy) &
+                            !grepl("p__uncultured|p__$|p__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "p__[^;]*") %>% sub("p__", "", .)),
                     TRUE ~ "Unclassified"
                 )
             )
     }
 
-    if (taxonomy_db %in% c("unite", "silva", "Kraken2", "gg2") && level == "order") {
+    if (taxonomy_db %in% c("unite", "silva", "Kraken2",
+        "gg2") && level == "order") {
         df <- df %>%
             dplyr::mutate(
                 taxonomy = dplyr::case_when(
                     taxonomy == "Other" ~ "Other",
-                    grepl("o__[^;]*", taxonomy) & !grepl("o__uncultured|o__$|o__Incertae_Sedis", taxonomy) ~ sub(".*o__([^;]*).*", "\\1", taxonomy),
-                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$|c__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "c__[^;]*") %>% sub("c__", "", .)),
-                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$|p__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                    grepl("o__[^;]*",
+                        taxonomy) &
+                            !grepl("o__uncultured|o__$|o__Incertae_Sedis",
+                                taxonomy) ~
+                                    sub(".*o__([^;]*).*", "\\1", taxonomy),
+                    grepl("c__[^;]*",
+                        taxonomy) &
+                            !grepl("c__uncultured|c__$|c__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "c__[^;]*") %>% sub("c__", "", .)),
+                    grepl("p__[^;]*",
+                        taxonomy) &
+                            !grepl("p__uncultured|p__$|p__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "p__[^;]*") %>% sub("p__", "", .)),
                     TRUE ~ "Unclassified"
                 )
             )
     }
 
-    if (taxonomy_db %in% c("unite", "silva", "Kraken2", "gg2") && level == "class") {
+    if (taxonomy_db %in% c("unite", "silva", "Kraken2",
+        "gg2") && level == "class") {
         df <- df %>%
             dplyr::mutate(
                 taxonomy = dplyr::case_when(
                     taxonomy == "Other" ~ "Other",
-                    grepl("c__[^;]*", taxonomy) & !grepl("c__uncultured|c__$|c__Incertae_Sedis", taxonomy) ~ sub(".*c__([^;]*).*", "\\1", taxonomy),
-                    grepl("p__[^;]*", taxonomy) & !grepl("p__uncultured|p__$|p__Incertae_Sedis", taxonomy) ~ paste0("other ", stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .)),
+                    grepl("c__[^;]*",
+                        taxonomy) &
+                            !grepl("c__uncultured|c__$|c__Incertae_Sedis",
+                                taxonomy) ~
+                                    sub(".*c__([^;]*).*", "\\1", taxonomy),
+                    grepl("p__[^;]*",
+                        taxonomy) &
+                            !grepl("p__uncultured|p__$|p__Incertae_Sedis",
+                                taxonomy) ~
+                                    paste0("other ",
+                                        stringr::str_extract(taxonomy,
+                                            "p__[^;]*") %>% sub("p__", "", .)),
                     TRUE ~ "Unclassified"
                 )
             )
     }
-    if (taxonomy_db %in% c("unite", "silva", "Kraken2", "gg2") && level == "phylum") {
+    if (taxonomy_db %in% c("unite", "silva", "Kraken2",
+        "gg2") && level == "phylum") {
         df <- df %>%
             dplyr::mutate(
                 taxonomy = dplyr::case_when(
                     taxonomy == "Other" ~ "Other",
-                    grepl("p__[^;]*", taxonomy) ~ stringr::str_extract(taxonomy, "p__[^;]*") %>% sub("p__", "", .),
+                    grepl("p__[^;]*", taxonomy) ~ stringr::str_extract(taxonomy,
+                        "p__[^;]*") %>% sub("p__", "", .),
                     TRUE ~ "Unclassified"
                 )
             )

@@ -16,10 +16,12 @@ test_that(".mbm_align_metadata is silent when metadata is already in order", {
 
 test_that(".mbm_align_metadata never matches by position", {
     meta <- data.frame(ID = c("X1", "X2", "X3"), Group = c("a", "b", "c"))
-    expect_error(.mbm_align_metadata(c("S1", "S2", "S3"), meta), "None of the samples")
+    expect_error(.mbm_align_metadata(c("S1", "S2", "S3"), meta),
+        "None of the samples")
 })
 
-test_that(".mbm_align_metadata leaves out table samples missing from metadata", {
+test_that(".mbm_align_metadata leaves out table samples missing from metadata",
+    {
     meta <- data.frame(SampleID = c("S1", "S3"), Group = c("a", "c"))
     expect_message(
         aligned <- .mbm_align_metadata(c("S1", "S2", "S3"), meta),
