@@ -194,61 +194,24 @@ metadata_fungi <- fungi_metadata[
 ]
 ```
 
-## Pre-processing data
-
-`MicroBioMeta` functions need the data in `biom` format (taxa in rows,
-samples in columns), with a **taxonomy** column at the end.
-
-If your data is not already in that form,
-[`merge_feature_taxonomy()`](https://steph0522.github.io/MicroBioMeta/reference/merge_feature_taxonomy.md)
-combines an abundance table and a taxonomy table into this format.
-Keeping taxonomy as a column of the same table means most functions can
-look up taxonomic identity without requiring a separate object.
-
-``` r
-
-table_bac <- merge_feature_taxonomy(
-    table = table_bacteria,
-    taxonomy = taxonomy_bacteria
-)
-
-table_fung <- merge_feature_taxonomy(
-    table = table_fungi,
-    taxonomy = taxonomy_fungi
-)
-```
-
-    ## Warning in merge_feature_taxonomy(table = table_fungi, taxonomy =
-    ## taxonomy_fungi): 17 taxonomy IDs are not present in the table and will be
-    ## excluded from the result.
-
-⚠️ Notice that this warning reports how many taxonomy IDs did not match
-the feature table and were excluded from the result.
-
-⚠️ Every function that uses the taxonomy shows bacterial phyla with
-their validly published names (e.g. *Proteobacteria* as
-*Pseudomonadota*, *Firmicutes* as *Bacillota*, *Actinobacteriota* as
-*Actinomycetota*), the names used by NCBI Taxonomy since 2021. A message
-lists the names that were changed (once per session).
-
 ## Two ways to give the data: tables or TreeSummarizedExperiment
 
 `MicroBioMeta` functions take the data in two ways:
 
-- **Plain tables**: the feature table with the `taxonomy` column
-  (`table_bac` above) plus the metadata as a separate data frame
-  (`metadata_bacteria`), given in each call with `metadata`.
 - **A `TreeSummarizedExperiment` (TSE)**, the Bioconductor container
   used by `mia`, `miaViz` and related packages: counts in an assay,
   taxonomy in `rowData`, sample metadata in `colData` and, optionally, a
   phylogenetic tree in `rowTree`. The metadata travels inside the
   object, so `metadata` is not needed.
+- **Plain tables**: the feature table with a `taxonomy` column plus the
+  metadata as a separate data frame, given in each call with `metadata`.
 
-💡 **If you are new to R, we recommend the plain tables**: they are the
-files your pipeline exports, and you can open and check them directly.
-If you already work with Bioconductor (e.g. with `mia`), use the TSE.
+The rest of this vignette uses a TSE. The same calls work with the plain
+tables plus `metadata`, as shown in *Using plain tables instead*.
 
-The rest of this vignette uses a TSE, built from the same tables:
+The TSE is built from the tables loaded above: the counts go in the
+assay, the taxonomy table (one `taxonomy` column, with the feature IDs
+as row names) in `rowData` and the metadata in `colData`:
 
 ``` r
 
@@ -256,11 +219,9 @@ library(TreeSummarizedExperiment)
 
 tse_bac <- TreeSummarizedExperiment(
     assays = list(
-        counts = as.matrix(table_bac[, metadata_bacteria$SAMPLEID])
+        counts = as.matrix(table_bacteria[, metadata_bacteria$SAMPLEID])
     ),
-    rowData = data.frame(
-        taxonomy = table_bac$taxonomy, row.names = rownames(table_bac)
-    ),
+    rowData = taxonomy_bacteria[rownames(table_bacteria), , drop = FALSE],
     colData = data.frame(metadata_bacteria,
         row.names = metadata_bacteria$SAMPLEID, check.names = FALSE
     )
@@ -268,11 +229,9 @@ tse_bac <- TreeSummarizedExperiment(
 
 tse_fung <- TreeSummarizedExperiment(
     assays = list(
-        counts = as.matrix(table_fung[, metadata_fungi$SAMPLEID])
+        counts = as.matrix(table_fungi[, metadata_fungi$SAMPLEID])
     ),
-    rowData = data.frame(
-        taxonomy = table_fung$taxonomy, row.names = rownames(table_fung)
-    ),
+    rowData = taxonomy_fungi[rownames(table_fungi), , drop = FALSE],
     colData = data.frame(metadata_fungi,
         row.names = metadata_fungi$SAMPLEID, check.names = FALSE
     )
@@ -304,6 +263,42 @@ give a TSE directly. To work with a subset of samples, subset the TSE
 (e.g. `tse_bac[, tse_bac$Type_of_soil == "Roots"]`), and
 [`from_tse()`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)
 gives back the two tables from a TSE.
+
+⚠️ Every function that uses the taxonomy shows bacterial phyla with
+their validly published names (e.g. *Proteobacteria* as
+*Pseudomonadota*, *Firmicutes* as *Bacillota*, *Actinobacteriota* as
+*Actinomycetota*), the names used by NCBI Taxonomy since 2021. A message
+lists the names that were changed (once per session).
+
+### Using plain tables instead
+
+For the plain-table route,
+[`merge_feature_taxonomy()`](https://steph0522.github.io/MicroBioMeta/reference/merge_feature_taxonomy.md)
+combines the abundance table and the taxonomy table into one table with
+a `taxonomy` column:
+
+``` r
+
+table_bac <- merge_feature_taxonomy(
+    table = table_bacteria,
+    taxonomy = taxonomy_bacteria
+)
+
+table_fung <- merge_feature_taxonomy(
+    table = table_fungi,
+    taxonomy = taxonomy_fungi
+)
+```
+
+    ## Warning in merge_feature_taxonomy(table = table_fungi, taxonomy =
+    ## taxonomy_fungi): 17 taxonomy IDs are not present in the table and will be
+    ## excluded from the result.
+
+⚠️ Notice that this warning reports how many taxonomy IDs did not match
+the feature table and were excluded from the result.
+
+Then give the metadata in each call with `metadata`, as in the first bar
+plot below.
 
 ## Composition exploration
 

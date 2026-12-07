@@ -121,7 +121,8 @@ R:
 qiime phylogeny align-to-tree-mafft-fasttree \
     --i-sequences rep-seqs.qza \
     --output-dir phylogeny
-qiime tools export --input-path phylogeny/rooted_tree.qza --output-path exported-tree
+qiime tools export --input-path phylogeny/rooted_tree.qza \
+    --output-path exported-tree
 ```
 
 ``` r

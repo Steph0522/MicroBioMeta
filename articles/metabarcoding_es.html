@@ -243,51 +243,11 @@ coincidan con los metadatos.</p>
 <span><span class="op">]</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="preprocesamiento-de-los-datos">Preprocesamiento de los datos<a class="anchor" aria-label="anchor" href="#preprocesamiento-de-los-datos"></a>
-</h2>
-<p>Las funciones de <code>MicroBioMeta</code> necesitan que los datos
-estén en formato <code>biom</code> (taxones en filas, muestras en
-columnas), con una columna de <strong>taxonomía</strong> al final.</p>
-<p>Si tus datos no vienen ya en ese formato,
-<code><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy()</a></code> combina una tabla de abundancia y
-una tabla de taxonomía en este formato. Mantener la taxonomía como una
-columna de la misma tabla permite que la mayoría de las funciones
-consulten la identidad taxonómica sin necesitar un objeto aparte.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">table_bac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bacteria</span>,</span>
-<span>    taxonomy <span class="op">=</span> <span class="va">taxonomy_bacteria</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">table_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fungi</span>,</span>
-<span>    taxonomy <span class="op">=</span> <span class="va">taxonomy_fungi</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning in merge_feature_taxonomy(table = table_fungi, taxonomy =</span></span>
-<span><span class="co">## taxonomy_fungi): 17 taxonomy IDs are not present in the table and will be</span></span>
-<span><span class="co">## excluded from the result.</span></span></code></pre>
-<p>⚠️ Nota que esta advertencia reporta cuántos IDs de taxonomía no
-coincidieron con la tabla de features y fueron excluidos del
-resultado.</p>
-<p>⚠️ Todas las funciones que usan la taxonomía muestran los filos
-bacterianos con sus nombres válidamente publicados (por ejemplo,
-<em>Proteobacteria</em> como <em>Pseudomonadota</em>,
-<em>Firmicutes</em> como <em>Bacillota</em>, <em>Actinobacteriota</em>
-como <em>Actinomycetota</em>), que son los que usa NCBI Taxonomy desde
-2021. Un mensaje indica qué nombres se cambiaron (una vez por
-sesión).</p>
-</div>
-<div class="section level2">
 <h2 id="dos-formas-de-dar-los-datos-tablas-o-treesummarizedexperiment">Dos formas de dar los datos: tablas o TreeSummarizedExperiment<a class="anchor" aria-label="anchor" href="#dos-formas-de-dar-los-datos-tablas-o-treesummarizedexperiment"></a>
 </h2>
 <p>Las funciones de <code>MicroBioMeta</code> reciben los datos de dos
 formas:</p>
 <ul>
-<li>
-<strong>Tablas simples</strong>: la tabla de features con la columna
-<code>taxonomy</code> (<code>table_bac</code> arriba) más la metadata
-como un data frame aparte (<code>metadata_bacteria</code>), que se da en
-cada llamada con <code>metadata</code>.</li>
 <li>
 <strong>Un <code>TreeSummarizedExperiment</code> (TSE)</strong>, el
 contenedor de Bioconductor que usan <code>mia</code>,
@@ -296,22 +256,26 @@ taxonomía en <code>rowData</code>, la metadata de las muestras en
 <code>colData</code> y, opcionalmente, un árbol filogenético en
 <code>rowTree</code>. La metadata va dentro del objeto, así que no hace
 falta <code>metadata</code>.</li>
+<li>
+<strong>Tablas simples</strong>: la tabla de features con una
+columna <code>taxonomy</code> más la metadata como un data frame aparte,
+que se da en cada llamada con <code>metadata</code>.</li>
 </ul>
-<p>💡 <strong>Si estás empezando con R, te recomendamos las tablas
-simples</strong>: son los archivos que exporta tu pipeline y puedes
-abrirlos y revisarlos directamente. Si ya trabajas con Bioconductor
-(p. ej. con <code>mia</code>), usa el TSE.</p>
-<p>El resto de esta viñeta usa un TSE, armado con las mismas tablas:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>El resto de esta viñeta usa un TSE. Las mismas llamadas funcionan con
+las tablas simples más <code>metadata</code>, como se muestra en
+<em>Usar tablas simples</em>.</p>
+<p>El TSE se arma con las tablas cargadas arriba: los conteos van en el
+assay, la tabla de taxonomía (una columna <code>taxonomy</code>, con los
+IDs de los features como nombres de fila) en <code>rowData</code> y la
+metadata en <code>colData</code>:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">TreeSummarizedExperiment</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tse_bac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/TreeSummarizedExperiment/man/TreeSummarizedExperiment-constructor.html" class="external-link">TreeSummarizedExperiment</a></span><span class="op">(</span></span>
 <span>    assays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>        counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_bac</span><span class="op">[</span>, <span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">]</span><span class="op">)</span></span>
+<span>        counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_bacteria</span><span class="op">[</span>, <span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">]</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    rowData <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>        taxonomy <span class="op">=</span> <span class="va">table_bac</span><span class="op">$</span><span class="va">taxonomy</span>, row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_bac</span><span class="op">)</span></span>
-<span>    <span class="op">)</span>,</span>
+<span>    rowData <span class="op">=</span> <span class="va">taxonomy_bacteria</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_bacteria</span><span class="op">)</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>,</span>
 <span>    colData <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">metadata_bacteria</span>,</span>
 <span>        row.names <span class="op">=</span> <span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">SAMPLEID</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>    <span class="op">)</span></span>
@@ -319,11 +283,9 @@ abrirlos y revisarlos directamente. Si ya trabajas con Bioconductor
 <span></span>
 <span><span class="va">tse_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/TreeSummarizedExperiment/man/TreeSummarizedExperiment-constructor.html" class="external-link">TreeSummarizedExperiment</a></span><span class="op">(</span></span>
 <span>    assays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>        counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_fung</span><span class="op">[</span>, <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">]</span><span class="op">)</span></span>
+<span>        counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">[</span>, <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">]</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    rowData <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>        taxonomy <span class="op">=</span> <span class="va">table_fung</span><span class="op">$</span><span class="va">taxonomy</span>, row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_fung</span><span class="op">)</span></span>
-<span>    <span class="op">)</span>,</span>
+<span>    rowData <span class="op">=</span> <span class="va">taxonomy_fungi</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>,</span>
 <span>    colData <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">metadata_fungi</span>,</span>
 <span>        row.names <span class="op">=</span> <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>    <span class="op">)</span></span>
@@ -351,6 +313,39 @@ abrirlos y revisarlos directamente. Si ya trabajas con Bioconductor
 con un subconjunto de muestras, se subdivide el TSE (p. ej.
 <code>tse_bac[, tse_bac$Type_of_soil == "Roots"]</code>), y
 <code><a href="../reference/from_tse.html">from_tse()</a></code> devuelve las dos tablas a partir de un TSE.</p>
+<p>⚠️ Todas las funciones que usan la taxonomía muestran los filos
+bacterianos con sus nombres válidamente publicados (por ejemplo,
+<em>Proteobacteria</em> como <em>Pseudomonadota</em>,
+<em>Firmicutes</em> como <em>Bacillota</em>, <em>Actinobacteriota</em>
+como <em>Actinomycetota</em>), que son los que usa NCBI Taxonomy desde
+2021. Un mensaje indica qué nombres se cambiaron (una vez por
+sesión).</p>
+<div class="section level3">
+<h3 id="usar-tablas-simples">Usar tablas simples<a class="anchor" aria-label="anchor" href="#usar-tablas-simples"></a>
+</h3>
+<p>Para la ruta con tablas simples,
+<code><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy()</a></code> combina la tabla de abundancia y
+la tabla de taxonomía en una sola tabla con una columna
+<code>taxonomy</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">table_bac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span></span>
+<span>    table <span class="op">=</span> <span class="va">table_bacteria</span>,</span>
+<span>    taxonomy <span class="op">=</span> <span class="va">taxonomy_bacteria</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">table_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span></span>
+<span>    table <span class="op">=</span> <span class="va">table_fungi</span>,</span>
+<span>    taxonomy <span class="op">=</span> <span class="va">taxonomy_fungi</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning in merge_feature_taxonomy(table = table_fungi, taxonomy =</span></span>
+<span><span class="co">## taxonomy_fungi): 17 taxonomy IDs are not present in the table and will be</span></span>
+<span><span class="co">## excluded from the result.</span></span></code></pre>
+<p>⚠️ Nota que esta advertencia reporta cuántos IDs de taxonomía no
+coincidieron con la tabla de features y fueron excluidos del
+resultado.</p>
+<p>Después se da la metadata en cada llamada con <code>metadata</code>,
+como en la primera gráfica de barras de abajo.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="exploración-de-la-composición">Exploración de la composición<a class="anchor" aria-label="anchor" href="#exploraci%C3%B3n-de-la-composici%C3%B3n"></a>
