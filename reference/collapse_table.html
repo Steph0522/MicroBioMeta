@@ -129,13 +129,15 @@ taxonomy string in <code>rowData</code> and the <code>colData</code> of the inpu
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>collapse_table()</code> is mainly meant for the data-frame input.
-For a <code>TreeSummarizedExperiment</code>, <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">mia::agglomerateByRank()</a></code>
-does a similar job; <code>collapse_table()</code> differs in that it keeps the
-features that are not resolved to <code>level</code> at their deepest assigned
-rank, and it uses the same taxonomy parsing as the rest of MicroBioMeta.
-Users working in <span class="pkg">mia</span> can use <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">agglomerateByRank()</a></code> and pass
-the result to any MicroBioMeta function.</p>
+    <p>For a <code>TreeSummarizedExperiment</code>, <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">mia::agglomerateByRank()</a></code>
+does a similar job. By default, <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">agglomerateByRank()</a></code> removes the
+features that are not assigned at the requested rank, while
+<code>collapse_table()</code> keeps them at their deepest assigned rank, so no
+reads are lost; <code>agglomerateByRank(empty.rm = FALSE)</code> gives the same
+grouping. <code>collapse_table()</code> also works on plain tables and uses the
+same taxonomy parsing as the rest of MicroBioMeta. Users working in
+<span class="pkg">mia</span> can use <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">agglomerateByRank()</a></code> and pass the result to any
+MicroBioMeta function.</p>
     </div>
 
     <div class="section level2">

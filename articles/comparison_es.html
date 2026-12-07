@@ -219,15 +219,8 @@ cada muestra, separada por tipo de suelo.</p>
 <span>    col.var <span class="op">=</span> <span class="st">"Type_of_soil"</span>, facet.cols <span class="op">=</span> <span class="cn">TRUE</span>, scales <span class="op">=</span> <span class="st">"free_x"</span>,</span>
 <span>    ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_es_files/figure-html/bar-mia-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>La misma gráfica de barras en MicroBioMeta puede empezar de este TSE,
-y la aglomeración la puede hacer cualquiera de los dos paquetes.
-<code><a href="../reference/collapse_table.html">collapse_table()</a></code> y <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">mia::agglomerateByRank()</a></code>
-hacen un trabajo parecido; <code><a href="../reference/collapse_table.html">collapse_table()</a></code> conserva los
-features que no llegan al rango pedido en su rango asignado más
-profundo, y usa el mismo parseo de taxonomía que el resto de
-MicroBioMeta. Quien trabaje con <code>mia</code> puede aglomerar con
-<code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">agglomerateByRank()</a></code> y pasar el resultado a cualquier
-función de MicroBioMeta:</p>
+<p>La misma gráfica de barras en MicroBioMeta puede empezar de este
+TSE:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
 <span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
@@ -241,6 +234,38 @@ función de MicroBioMeta:</p>
 <span>    x_label_angle <span class="op">=</span> <span class="fl">45</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_es_files/figure-html/bar-mbm-tse-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<div class="section level3">
+<h3 id="collapse_table-y-agglomeratebyrank">
+<code>collapse_table()</code> y
+<code>agglomerateByRank()</code><a class="anchor" aria-label="anchor" href="#collapse_table-y-agglomeratebyrank"></a>
+</h3>
+<p>Las dos funciones suman los conteos de los features que comparten un
+taxón en el rango elegido. Se diferencian en lo que hacen, por defecto,
+con los features que no tienen asignado ese rango (por ejemplo, un ASV
+identificado solo hasta familia): <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">mia::agglomerateByRank()</a></code>
+los elimina, mientras que <code><a href="../reference/collapse_table.html">collapse_table()</a></code> los conserva,
+agrupados en su rango asignado más profundo, así que no se pierden
+lecturas. En estos datos la mayoría de los features no tiene género
+asignado, y a nivel de género los valores por defecto dan:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">genus_mbm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collapse_table.html">collapse_table</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">tse_fung</span>, level <span class="op">=</span> <span class="st">"genus"</span><span class="op">)</span></span>
+<span><span class="va">genus_mia</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">agglomerateByRank</a></span><span class="op">(</span><span class="va">tse_fung</span>, rank <span class="op">=</span> <span class="st">"Genus"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">genus_mbm</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">genus_mia</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    reads_kept_percent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">genus_mbm</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">genus_mia</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">tse_fung</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"collapse_table()"</span>, <span class="st">"agglomerateByRank()"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##                     rows reads_kept_percent</span></span>
+<span><span class="co">## collapse_table()     102              100.0</span></span>
+<span><span class="co">## agglomerateByRank()   52               77.7</span></span></code></pre>
+<p><code>agglomerateByRank(empty.rm = FALSE)</code> también conserva
+esos features y da la misma agrupación que
+<code><a href="../reference/collapse_table.html">collapse_table()</a></code>. Además, <code><a href="../reference/collapse_table.html">collapse_table()</a></code>
+funciona con tablas simples, sin armar un TSE. Quien trabaje con
+<code>mia</code> puede aglomerar con <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">agglomerateByRank()</a></code> y
+pasar el resultado a cualquier función de MicroBioMeta.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="diversidad-alfa">Diversidad alfa<a class="anchor" aria-label="anchor" href="#diversidad-alfa"></a>
@@ -248,7 +273,7 @@ función de MicroBioMeta:</p>
 <p><strong>MicroBioMeta</strong>: números de Hill de orden 0, 1 y 2 por
 tipo de suelo, separados por tratamiento, con una prueba de
 Kruskal-Wallis en cada panel.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_plot.html">alpha_hill_plot</a></span><span class="op">(</span></span>
 <span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
 <span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
@@ -261,19 +286,19 @@ Kruskal-Wallis en cada panel.</p>
 <p><img src="comparison_es_files/figure-html/alpha-mbm-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p><strong>phyloseq</strong>: índices clásicos por grupo; las pruebas se
 hacen aparte.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/plot_richness.html" class="external-link">plot_richness</a></span><span class="op">(</span><span class="va">ps</span>, x <span class="op">=</span> <span class="st">"Type_of_soil"</span>, measures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Observed"</span>, <span class="st">"Shannon"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html" class="external-link">geom_boxplot</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_es_files/figure-html/alpha-ps-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p><strong>microbiome</strong>: una tabla de índices que hay que unir a
 la metadata y graficar por separado.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">div</span> <span class="op">&lt;-</span> <span class="fu">microbiome</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/alpha.html" class="external-link">alpha</a></span><span class="op">(</span><span class="va">ps</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"diversity_shannon"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">div</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/meta.html" class="external-link">meta</a></span><span class="op">(</span><span class="va">ps</span><span class="op">)</span><span class="op">$</span><span class="va">Type_of_soil</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">div</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">Type_of_soil</span>, <span class="va">diversity_shannon</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html" class="external-link">geom_boxplot</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_es_files/figure-html/alpha-microbiome-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/kruskal.test.html" class="external-link">kruskal.test</a></span><span class="op">(</span><span class="va">diversity_shannon</span> <span class="op">~</span> <span class="va">Type_of_soil</span>, data <span class="op">=</span> <span class="va">div</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">##  Kruskal-Wallis rank sum test</span></span>
@@ -282,11 +307,11 @@ la metadata y graficar por separado.</p>
 <span><span class="co">## Kruskal-Wallis chi-squared = 20.321, df = 2, p-value = 3.866e-05</span></span></code></pre>
 <p><strong>mia/miaViz</strong>: agregar los índices a
 <code>colData</code>, graficarlos y hacer la prueba aparte.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tse_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://microbiome.github.io/mia/reference/addAlpha.html" class="external-link">addAlpha</a></span><span class="op">(</span><span class="va">tse_fung</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"shannon_diversity"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/miaViz/man/plotBoxplot.html" class="external-link">plotBoxplot</a></span><span class="op">(</span><span class="va">tse_fung</span>, col.var <span class="op">=</span> <span class="st">"shannon_diversity"</span>, x <span class="op">=</span> <span class="st">"Type_of_soil"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_es_files/figure-html/alpha-mia-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/kruskal.test.html" class="external-link">kruskal.test</a></span><span class="op">(</span><span class="va">shannon_diversity</span> <span class="op">~</span> <span class="va">Type_of_soil</span>,</span>
 <span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">tse_fung</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
@@ -304,7 +329,7 @@ paneles), así que los títulos, las etiquetas y el tema se pueden cambiar
 con las funciones de siempre de <code>ggplot2</code>. Las excepciones
 son los heatmaps, que regresan un objeto de grid, y el diagrama de
 Sankey, que es un widget HTML.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
 <span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
@@ -366,7 +391,7 @@ MicroBioMeta.</p>
 <div class="section level2">
 <h2 id="información-de-la-sesión">Información de la sesión<a class="anchor" aria-label="anchor" href="#informaci%C3%B3n-de-la-sesi%C3%B3n"></a>
 </h2>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.1 (2026-06-24 ucrt)</span></span>
 <span><span class="co">## Platform: x86_64-w64-mingw32/x64</span></span>

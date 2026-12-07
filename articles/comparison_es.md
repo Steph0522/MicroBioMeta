@@ -171,18 +171,7 @@ plotAbundance(tse_phylum[top_phyla, ], assay.type = "relabundance",
 
 ![](comparison_es_files/figure-html/bar-mia-1.png)
 
-La misma gráfica de barras en MicroBioMeta puede empezar de este TSE, y
-la aglomeración la puede hacer cualquiera de los dos paquetes.
-[`collapse_table()`](https://steph0522.github.io/MicroBioMeta/reference/collapse_table.md)
-y
-[`mia::agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
-hacen un trabajo parecido;
-[`collapse_table()`](https://steph0522.github.io/MicroBioMeta/reference/collapse_table.md)
-conserva los features que no llegan al rango pedido en su rango asignado
-más profundo, y usa el mismo parseo de taxonomía que el resto de
-MicroBioMeta. Quien trabaje con `mia` puede aglomerar con
-[`agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
-y pasar el resultado a cualquier función de MicroBioMeta:
+La misma gráfica de barras en MicroBioMeta puede empezar de este TSE:
 
 ``` r
 
@@ -200,6 +189,45 @@ abundance_bar_plot(
 ```
 
 ![](comparison_es_files/figure-html/bar-mbm-tse-1.png)
+
+### `collapse_table()` y `agglomerateByRank()`
+
+Las dos funciones suman los conteos de los features que comparten un
+taxón en el rango elegido. Se diferencian en lo que hacen, por defecto,
+con los features que no tienen asignado ese rango (por ejemplo, un ASV
+identificado solo hasta familia):
+[`mia::agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
+los elimina, mientras que
+[`collapse_table()`](https://steph0522.github.io/MicroBioMeta/reference/collapse_table.md)
+los conserva, agrupados en su rango asignado más profundo, así que no se
+pierden lecturas. En estos datos la mayoría de los features no tiene
+género asignado, y a nivel de género los valores por defecto dan:
+
+``` r
+
+genus_mbm <- collapse_table(table = tse_fung, level = "genus")
+genus_mia <- agglomerateByRank(tse_fung, rank = "Genus")
+data.frame(
+    rows = c(nrow(genus_mbm), nrow(genus_mia)),
+    reads_kept_percent = round(100 * c(sum(assay(genus_mbm)),
+        sum(assay(genus_mia))) / sum(assay(tse_fung)), 1),
+    row.names = c("collapse_table()", "agglomerateByRank()")
+)
+```
+
+    ##                     rows reads_kept_percent
+    ## collapse_table()     102              100.0
+    ## agglomerateByRank()   52               77.7
+
+`agglomerateByRank(empty.rm = FALSE)` también conserva esos features y
+da la misma agrupación que
+[`collapse_table()`](https://steph0522.github.io/MicroBioMeta/reference/collapse_table.md).
+Además,
+[`collapse_table()`](https://steph0522.github.io/MicroBioMeta/reference/collapse_table.md)
+funciona con tablas simples, sin armar un TSE. Quien trabaje con `mia`
+puede aglomerar con
+[`agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
+y pasar el resultado a cualquier función de MicroBioMeta.
 
 ## Diversidad alfa
 
