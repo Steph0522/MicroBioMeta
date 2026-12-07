@@ -319,7 +319,8 @@ beta_ord_plot <- function(table, metadata,
                     "earth" = {
                         n_groups <- length(unique(merged[[group_col]]))
                         cols <- if (palette ==
-                            "safe") .mbm_safe_colors(n_groups) else .mbm_earth_colors(n_groups)
+                            "safe") .mbm_safe_colors(n_groups) else
+                                .mbm_earth_colors(n_groups)
                         if (fill) {
                             ggplot2::scale_fill_manual(name = legend_name,
                                 values = cols)
@@ -372,7 +373,8 @@ beta_ord_plot <- function(table, metadata,
             title = if (identical(title, "auto")) {
                 if (distance %in% c("u", "c", "v", "s")) {
                     bquote(bold(.(ordination) ~ "-" ~ .(toupper(distance)) ~
-                        "(" * bolditalic(q) ~ "=" ~ .(q) * "," ~ .(tolower(diversity)) * ")"))
+                        "(" * bolditalic(q) ~ "=" ~ .(q) * "," ~
+                        .(tolower(diversity)) * ")"))
                 } else {
                     paste(ordination, "-", distance)
                 }

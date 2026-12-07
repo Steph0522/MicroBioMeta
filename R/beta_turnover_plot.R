@@ -156,7 +156,11 @@ beta_turnover_plot <- function(table,
                 "' is not a column of metadata.")
         }
         col2 <- metadata[[condition2_col]]
-        lv2 <- if (is.factor(col2)) levels(droplevels(col2)) else sort(unique(as.character(col2)))
+        lv2 <- if (is.factor(col2)) {
+            levels(droplevels(col2))
+        } else {
+            sort(unique(as.character(col2)))
+        }
         comparison_condition2 <- paste0(lv2, "_vs_", lv2)
         facet2_labels <- lv2
     } else {
@@ -164,7 +168,8 @@ beta_turnover_plot <- function(table,
     }
     if (!is.null(comparison_condition2)) {
         if (is.null(condition2_col)) {
-            stop("condition2_col is required when comparison_condition2 is set.")
+            stop("condition2_col is required when comparison_condition2 ",
+                "is set.")
         }
         if (!condition2_col %in% names(metadata)) {
             stop("condition2_col '", condition2_col,
@@ -292,7 +297,11 @@ beta_turnover_plot <- function(table,
     q_labeller <- .mbm_q_labeller(strip_text_bold)
 
     x_text <-
-        if (show_x_labels) .mbm_x_text(x_label_angle) else ggplot2::element_blank()
+        if (show_x_labels) {
+            .mbm_x_text(x_label_angle)
+        } else {
+            ggplot2::element_blank()
+        }
     x_ticks <-
         if (show_x_labels) ggplot2::element_line(colour =
             "black") else ggplot2::element_blank()

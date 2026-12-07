@@ -208,12 +208,16 @@ beta_decay_plot <- function(
         if (show_lm_stats) {
             sprintf(
                 "Mantel %s = %.3f\n%s\nslope = %.4f\nR\u00b2 = %.3f",
-                method_sym, mantel_res$statistic, .mbm_p_label(mantel_res$signif), slope, r2
+                method_sym, mantel_res$statistic,
+                .mbm_p_label(mantel_res$signif),
+                slope, r2
             )
         } else {
             sprintf(
                 "Mantel %s = %.3f\n%s\nslope = %.4f",
-                method_sym, mantel_res$statistic, .mbm_p_label(mantel_res$signif), slope
+                method_sym, mantel_res$statistic,
+                .mbm_p_label(mantel_res$signif),
+                slope
             )
         }
     }
@@ -398,7 +402,8 @@ beta_decay_plot <- function(
                 size = 12, color = "black", family = "serif"
             ),
             plot.title = ggplot2::element_text(
-                hjust = 0.5, size = 14, color = "black", family = "serif", face = "bold"
+                hjust = 0.5, size = 14, color = "black", family = "serif",
+                face = "bold"
             ),
             legend.title = ggplot2::element_text(
                 size = 14, color = "black", family = "serif", face = "bold"

@@ -11,7 +11,11 @@
         patchwork::plot_layout(guides = "collect") +
         patchwork::plot_annotation(
             title = title,
-            tag_levels = if (!is.null(tags)) list(tags[seq_along(plots)]) else NULL,
+            tag_levels = if (!is.null(tags)) {
+                list(tags[seq_along(plots)])
+            } else {
+                NULL
+            },
             theme = ggplot2::theme(
                 plot.title = ggplot2::element_text(
                     face = "bold", family = "serif",

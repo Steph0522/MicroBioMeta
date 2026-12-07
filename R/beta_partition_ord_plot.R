@@ -79,8 +79,8 @@ beta_partition_ord_plot <- function(table, metadata,
         metadata <- x$metadata
     }
     if (missing(group_col) || is.null(group_col)) {
-        stop("`group_col` is required: the dispersion and the spider lines are ",
-            "computed per group.",
+        stop("`group_col` is required: the dispersion and the spider lines ",
+            "are computed per group.",
             call. = FALSE
         )
     }
@@ -189,7 +189,11 @@ beta_partition_ord_plot <- function(table, metadata,
                 ggplot2::aes(
                     x = x, y = y,
                     color = .data[[group_col]],
-                    shape = if (!is.null(shape_col)) .data[[shape_col]] else NULL
+                    shape = if (!is.null(shape_col)) {
+                        .data[[shape_col]]
+                    } else {
+                        NULL
+                    }
                 ),
                 size = point_size
             ) +

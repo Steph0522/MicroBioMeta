@@ -57,8 +57,10 @@ random_forest_lollipop_plot <- function(table,
                                         group_colors = NULL,
                                         title = NULL,
                                         save_table = FALSE,
-                                        table_filename = "randomforest_importance.txt",
-                                        x_axis_title = "Feature importance (MeanDecreaseGini)",
+                                        table_filename =
+                                            "randomforest_importance.txt",
+                                        x_axis_title =
+                                            "Feature importance (MeanDecreaseGini)",
                                         assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
         x <- .mbm_input(table, if (!missing(metadata)) metadata, NULL,

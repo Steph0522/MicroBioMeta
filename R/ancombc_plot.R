@@ -448,7 +448,8 @@ ancombc_plot <- function(table,
     if (length(plots) == 0) {
         stop(
             "No significantly different taxa found for any term.\n",
-            "Try p_adjust_method = 'BH' or lower min_prevalence (current = ", min_prevalence, ")."
+            "Try p_adjust_method = 'BH' or lower min_prevalence (current = ",
+            min_prevalence, ")."
         )
     }
 

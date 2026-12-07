@@ -359,7 +359,11 @@ alpha_diversity_plot <- function(
         has_facet_by <- !is.null(facet_by)
         col_levels <- index_levels
         row_levels <-
-            if (has_facet_by) sort(unique(as.character(results_largo[[facet_by]]))) else "__all__"
+            if (has_facet_by) {
+                sort(unique(as.character(results_largo[[facet_by]])))
+            } else {
+                "__all__"
+            }
         n_rows_grid <- length(row_levels)
         n_cols_grid <- length(col_levels)
         # free_y = FALSE: one scale per index (column), shared by its rows

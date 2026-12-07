@@ -139,7 +139,8 @@ abundance_heatmap_plot <- function(table,
                                    cell_size = NULL,
                                    annotation_height = NULL,
                                    save_table = FALSE,
-                                   table_filename = "abundance_heatmap_table.txt",
+                                   table_filename =
+                                       "abundance_heatmap_table.txt",
                                    feature_prefix = "",
                                    max_label_length = 35,
                                    composite_names = TRUE,
@@ -388,7 +389,11 @@ abundance_heatmap_plot <- function(table,
         legend_list$lgd2 <- ComplexHeatmap::Legend(
             at = names(color_mapping),
             legend_gp = grid::gpar(fill = color_mapping),
-            title = if (!is.null(name_legend_condition1)) name_legend_condition1 else condition1,
+            title = if (!is.null(name_legend_condition1)) {
+                name_legend_condition1
+            } else {
+                condition1
+            },
             labels_gp = grid::gpar(fontsize = 12, fontfamily = "serif")
         )
     }
@@ -419,7 +424,11 @@ abundance_heatmap_plot <- function(table,
         legend_list$lgd3 <- ComplexHeatmap::Legend(
             at = names(color_mapping),
             legend_gp = grid::gpar(fill = color_mapping),
-            title = if (!is.null(name_legend_condition2)) name_legend_condition2 else condition2,
+            title = if (!is.null(name_legend_condition2)) {
+                name_legend_condition2
+            } else {
+                condition2
+            },
             labels_gp = grid::gpar(fontsize = 12, fontfamily = "serif")
         )
     }
@@ -452,7 +461,11 @@ abundance_heatmap_plot <- function(table,
         legend_list$lgd4 <- ComplexHeatmap::Legend(
             at = names(color_mapping),
             legend_gp = grid::gpar(fill = color_mapping),
-            title = if (!is.null(name_legend_condition3)) name_legend_condition3 else condition3,
+            title = if (!is.null(name_legend_condition3)) {
+                name_legend_condition3
+            } else {
+                condition3
+            },
             labels_gp = grid::gpar(fontsize = 12, fontfamily = "serif")
         )
     }

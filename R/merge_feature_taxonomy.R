@@ -38,7 +38,8 @@
 #' )
 merge_feature_taxonomy <- function(table, taxonomy,
                                    save_table = FALSE,
-                                   table_filename = "merged_feature_taxonomy.txt",
+                                   table_filename =
+                                       "merged_feature_taxonomy.txt",
                                    assay.type = "counts") {
     input_se <- NULL
     if (methods::is(table, "SummarizedExperiment")) {
@@ -55,7 +56,8 @@ merge_feature_taxonomy <- function(table, taxonomy,
     common_species <- intersect(ids_table, ids_taxonomy)
 
     if (length(common_species) == 0) {
-        stop("No matching IDs found between the feature table and the taxonomy.")
+        stop("No matching IDs found between the feature table and the ",
+            "taxonomy.")
     }
 
     if (!all(ids_taxonomy %in% ids_table)) {

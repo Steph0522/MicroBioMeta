@@ -207,7 +207,11 @@ beta_dissimilarity_plot <- function(
     }
 
     x_text <-
-        if (show_x_labels) .mbm_x_text(x_label_angle) else ggplot2::element_blank()
+        if (show_x_labels) {
+            .mbm_x_text(x_label_angle)
+        } else {
+            ggplot2::element_blank()
+        }
     x_ticks <-
         if (show_x_labels) ggplot2::element_line(colour =
             "black") else ggplot2::element_blank()
@@ -228,7 +232,11 @@ beta_dissimilarity_plot <- function(
 
     partition_label <- if (partition ==
         "shared") "shared features" else partition
-    y_lab <- if (!is.null(y_axis_title)) y_axis_title else paste0("Beta diversity (", partition_label, ")")
+    y_lab <- if (!is.null(y_axis_title)) {
+        y_axis_title
+    } else {
+        paste0("Beta diversity (", partition_label, ")")
+    }
 
     if (!is.null(condition2_col)) {
         figura <- ggpubr::ggboxplot(

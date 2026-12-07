@@ -113,7 +113,11 @@
     if (length(changed) == 0) {
         return(taxonomy)
     }
-    shown <- if (is.null(.mbm_env$phyla_shown)) character(0) else .mbm_env$phyla_shown
+    shown <- if (is.null(.mbm_env$phyla_shown)) {
+        character(0)
+    } else {
+        .mbm_env$phyla_shown
+    }
     new_msg <- setdiff(changed, shown)
     if (length(new_msg) > 0) {
         message(
@@ -160,7 +164,8 @@
         if (length(hit) == 0) NA_integer_ else hit[1]
     }, integer(1))
     if (all(is.na(cols))) {
-        stop("No taxonomic rank columns (Kingdom/Domain, Phylum, ..., Species) ",
+        stop("No taxonomic rank columns (Kingdom/Domain, Phylum, ..., ",
+            "Species) ",
             "found in the taxonomy.",
             call. = FALSE
         )

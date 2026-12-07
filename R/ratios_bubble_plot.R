@@ -166,7 +166,11 @@ ratios_bubble_plot <- function(table,
     ) +
         ggplot2::geom_point(shape = 21, color = "black") +
         ggplot2::scale_fill_manual(
-            values = if (!is.null(group_colors)) group_colors else .mbm_colors_2group
+            values = if (!is.null(group_colors)) {
+                group_colors
+            } else {
+                .mbm_colors_2group
+            }
         ) +
         ggplot2::scale_size(range = c(3, 10)) +
         ggplot2::labs(

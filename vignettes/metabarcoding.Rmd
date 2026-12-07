@@ -201,15 +201,65 @@ metadata_fungi <- fungi_metadata[
 ]
 ```
 
-## Pre-processing data
+## Two ways to give the data: tables or TreeSummarizedExperiment
 
-`MicroBioMeta` functions need the data in `biom` format (taxa in rows, samples
-in columns), with a **taxonomy** column at the end.
+`MicroBioMeta` functions take the data in two ways:
 
-If your data is not already in that form, `merge_feature_taxonomy()` combines an
-abundance table and a taxonomy table into this format. Keeping taxonomy as a
-column of the same table means most functions can look up taxonomic identity
-without requiring a separate object.
+- **A `TreeSummarizedExperiment` (TSE)**, the Bioconductor container used by
+  `mia`, `miaViz` and related packages: counts in an assay, taxonomy in
+  `rowData`, sample metadata in `colData` and, optionally, a phylogenetic tree
+  in `rowTree`. The metadata travels inside the object, so `metadata` is not
+  needed.
+- **Plain tables**: the feature table with a `taxonomy` column plus the
+  metadata as a separate data frame, given in each call with `metadata`.
+
+The rest of this vignette uses a TSE. The same calls work with the plain
+tables plus `metadata`, as shown in *Using plain tables instead*.
+
+The TSE is built from the tables loaded above: the counts go in the assay,
+the taxonomy table (one `taxonomy` column, with the feature IDs as row names)
+in `rowData` and the metadata in `colData`:
+
+```{r tse, message=FALSE}
+library(TreeSummarizedExperiment)
+
+tse_bac <- TreeSummarizedExperiment(
+    assays = list(
+        counts = as.matrix(table_bacteria[, metadata_bacteria$SAMPLEID])
+    ),
+    rowData = taxonomy_bacteria[rownames(table_bacteria), , drop = FALSE],
+    colData = data.frame(metadata_bacteria,
+        row.names = metadata_bacteria$SAMPLEID, check.names = FALSE
+    )
+)
+
+tse_fung <- TreeSummarizedExperiment(
+    assays = list(
+        counts = as.matrix(table_fungi[, metadata_fungi$SAMPLEID])
+    ),
+    rowData = taxonomy_fungi[rownames(table_fungi), , drop = FALSE],
+    colData = data.frame(metadata_fungi,
+        row.names = metadata_fungi$SAMPLEID, check.names = FALSE
+    )
+)
+tse_bac
+```
+
+If you use `mia`, its import functions (e.g. `mia::importQIIME2()`) give a
+TSE directly. To work with a subset of samples, subset the TSE (e.g.
+`tse_bac[, tse_bac$Type_of_soil == "Roots"]`), and `from_tse()` gives back the
+two tables from a TSE.
+
+⚠️ Every function that uses the taxonomy shows bacterial phyla with their
+validly published names (e.g. *Proteobacteria* as *Pseudomonadota*, *Firmicutes*
+as *Bacillota*, *Actinobacteriota* as *Actinomycetota*), the names used by NCBI
+Taxonomy since 2021. A message lists the names that were changed (once per
+session).
+
+### Using plain tables instead
+
+For the plain-table route, `merge_feature_taxonomy()` combines the abundance
+table and the taxonomy table into one table with a `taxonomy` column:
 
 ```{r prep}
 table_bac <- merge_feature_taxonomy(
@@ -226,65 +276,8 @@ table_fung <- merge_feature_taxonomy(
 ⚠️ Notice that this warning reports how many taxonomy IDs did not match the
 feature table and were excluded from the result.
 
-⚠️ Every function that uses the taxonomy shows bacterial phyla with their
-validly published names (e.g. *Proteobacteria* as *Pseudomonadota*, *Firmicutes*
-as *Bacillota*, *Actinobacteriota* as *Actinomycetota*), the names used by NCBI
-Taxonomy since 2021. A message lists the names that were changed (once per
-session).
-
-
-## Two ways to give the data: tables or TreeSummarizedExperiment
-
-`MicroBioMeta` functions take the data in two ways:
-
-- **Plain tables**: the feature table with the `taxonomy` column (`table_bac`
-  above) plus the metadata as a separate data frame (`metadata_bacteria`),
-  given in each call with `metadata`.
-- **A `TreeSummarizedExperiment` (TSE)**, the Bioconductor container used by
-  `mia`, `miaViz` and related packages: counts in an assay, taxonomy in
-  `rowData`, sample metadata in `colData` and, optionally, a phylogenetic tree
-  in `rowTree`. The metadata travels inside the object, so `metadata` is not
-  needed.
-
-💡 **If you are new to R, we recommend the plain tables**: they are the files
-your pipeline exports, and you can open and check them directly. If you
-already work with Bioconductor (e.g. with `mia`), use the TSE.
-
-The rest of this vignette uses a TSE, built from the same tables:
-
-```{r tse, message=FALSE}
-library(TreeSummarizedExperiment)
-
-tse_bac <- TreeSummarizedExperiment(
-    assays = list(
-        counts = as.matrix(table_bac[, metadata_bacteria$SAMPLEID])
-    ),
-    rowData = data.frame(
-        taxonomy = table_bac$taxonomy, row.names = rownames(table_bac)
-    ),
-    colData = data.frame(metadata_bacteria,
-        row.names = metadata_bacteria$SAMPLEID, check.names = FALSE
-    )
-)
-
-tse_fung <- TreeSummarizedExperiment(
-    assays = list(
-        counts = as.matrix(table_fung[, metadata_fungi$SAMPLEID])
-    ),
-    rowData = data.frame(
-        taxonomy = table_fung$taxonomy, row.names = rownames(table_fung)
-    ),
-    colData = data.frame(metadata_fungi,
-        row.names = metadata_fungi$SAMPLEID, check.names = FALSE
-    )
-)
-tse_bac
-```
-
-If you use `mia`, its import functions (e.g. `mia::importQIIME2()`) give a
-TSE directly. To work with a subset of samples, subset the TSE (e.g.
-`tse_bac[, tse_bac$Type_of_soil == "Roots"]`), and `from_tse()` gives back the
-two tables from a TSE.
+Then give the metadata in each call with `metadata`, as in the first bar plot
+below.
 
 ## Composition exploration
 `MicroBioMeta` has several functions to explore composition, taxonomic identity,

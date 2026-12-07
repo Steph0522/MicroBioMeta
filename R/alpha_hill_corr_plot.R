@@ -61,7 +61,8 @@ alpha_hill_corr_plot <- function(table,
                                  panel_label_bold = TRUE,
                                  save_table = FALSE,
                                  table_filename = "hill.txt",
-                                 x_axis_title = "Sequencing depth (number of reads)",
+                                 x_axis_title =
+                                     "Sequencing depth (number of reads)",
                                  assay.type = "counts") {
     if (methods::is(table, "SummarizedExperiment")) {
         x <- .mbm_input(table, NULL, NULL, assay.type)

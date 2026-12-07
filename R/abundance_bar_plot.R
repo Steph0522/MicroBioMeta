@@ -235,7 +235,9 @@ abundance_bar_plot <- function(table,
 
         grouping_vars_no_tax <- setdiff(grouping_vars, "taxonomy")
         summed <- top_avg %>%
-            dplyr::group_by(dplyr::across(dplyr::all_of(grouping_vars_no_tax))) %>%
+            dplyr::group_by(
+                dplyr::across(dplyr::all_of(grouping_vars_no_tax))
+            ) %>%
             dplyr::summarise(SumAbundance = sum(MeanAbundance),
                 .groups = "drop")
 
@@ -310,7 +312,8 @@ abundance_bar_plot <- function(table,
         names(cbPalette) <- tax_levels_no_other
     } else {
         base_cols <- if (palette ==
-            "brewer") .mbm_colors_brewer_qual() else .mbm_safe_colors(12)[seq_len(11)]
+            "brewer") .mbm_colors_brewer_qual() else
+                .mbm_safe_colors(12)[seq_len(11)]
         n_tax <- length(tax_levels_no_other)
         cbPalette <- if (n_tax <= length(base_cols)) {
             base_cols[seq_len(n_tax)]
