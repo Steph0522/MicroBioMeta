@@ -1,19 +1,21 @@
 ---
-title: "MicroBioMeta, phyloseq and microbiome: a short comparison"
+title: "MicroBioMeta, phyloseq, microbiome and mia: a short comparison"
 output:
   BiocStyle::html_document:
     toc: true
     toc_depth: 2
     fig_caption: true
 vignette: >
-  %\VignetteIndexEntry{MicroBioMeta, phyloseq and microbiome: a short comparison}
+  %\VignetteIndexEntry{MicroBioMeta, phyloseq, microbiome and mia: a short comparison}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include=FALSE}
 has_pkgs <- requireNamespace("phyloseq", quietly = TRUE) &&
-    requireNamespace("microbiome", quietly = TRUE)
+    requireNamespace("microbiome", quietly = TRUE) &&
+    requireNamespace("mia", quietly = TRUE) &&
+    requireNamespace("miaViz", quietly = TRUE)
 knitr::opts_chunk$set(
     eval = has_pkgs,
     fig.align = "center",
@@ -30,14 +32,16 @@ knitr::opts_chunk$set(
 ## Introduction
 
 This vignette makes the same two figures, a composition bar plot and an alpha
-diversity plot, with MicroBioMeta, `phyloseq` and `microbiome`. It is not a
+diversity plot, with MicroBioMeta, `phyloseq`, `microbiome` and
+`mia`/`miaViz`. It is not a
 benchmark: it shows how the workflow differs. `phyloseq` and `microbiome`
 are built around a `phyloseq` object that the user assembles and transforms
 step by step; MicroBioMeta
 focuses on getting a finished figure, with its statistics, in one call.
 
 `mia` and `miaViz` work on the same `TreeSummarizedExperiment` as
-MicroBioMeta and provide the building blocks (transformations, alpha indices,
+MicroBioMeta (the same object is used below for both) and provide the
+building blocks (transformations, alpha indices,
 ordinations, PERMANOVA, RDA/CCA), which the user combines step by step.
 MicroBioMeta adds, in one call, figures with their statistics that are not
 available there as a single function: Hill numbers (taxonomic, phylogenetic
@@ -52,7 +56,8 @@ Sankey diagrams.
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
-BiocManager::install(c("MicroBioMeta", "phyloseq", "microbiome"))
+BiocManager::install(c("MicroBioMeta", "phyloseq", "microbiome", "mia",
+    "miaViz"))
 ```
 
 ## Data
@@ -63,6 +68,8 @@ We use the 18S example of the package (microbial eukaryotes, mostly fungi).
 library(MicroBioMeta)
 library(phyloseq)
 library(microbiome)
+library(mia)
+library(miaViz)
 library(ggplot2)
 
 table_fungi <- read.delim(
@@ -108,6 +115,18 @@ ps <- phyloseq(
 )
 ```
 
+`mia` and `miaViz` work on a `TreeSummarizedExperiment` with the same ranks
+in `rowData`. MicroBioMeta accepts this object too, so it is used for both:
+
+```{r tse-input}
+tse_fung <- TreeSummarizedExperiment(
+    assays = list(counts = as.matrix(table_fungi)),
+    rowData = S4Vectors::DataFrame(tax[rownames(table_fungi), ]),
+    colData = S4Vectors::DataFrame(metadata_fungi,
+        row.names = metadata_fungi$SAMPLEID)
+)
+```
+
 ## Composition bar plot
 
 **MicroBioMeta**: relative abundance per phylum, averaged by soil type and
@@ -147,6 +166,39 @@ ps_rel <- microbiome::transform(ps_rel, "compositional")
 plot_composition(ps_rel, average_by = "Type_of_soil")
 ```
 
+**mia/miaViz**: agglomerate to phylum, transform to relative abundance,
+keep the most abundant phyla and plot each sample, faceted by soil type.
+
+```{r bar-mia}
+tse_phylum <- agglomerateByRank(tse_fung, rank = "Phylum")
+tse_phylum <- transformAssay(tse_phylum, method = "relabundance")
+top_phyla <- getTop(tse_phylum, top = 10, assay.type = "relabundance")
+plotAbundance(tse_phylum[top_phyla, ], assay.type = "relabundance",
+    col.var = "Type_of_soil", facet.cols = TRUE, scales = "free_x",
+    ncol = 3)
+```
+
+The same bar plot in MicroBioMeta can start from this TSE, and the
+agglomeration can be done by either package. `collapse_table()` and
+`mia::agglomerateByRank()` do a similar job; `collapse_table()` keeps the
+features that are not resolved to the requested rank at their deepest
+assigned rank, and it uses the same taxonomy parsing as the rest of
+MicroBioMeta. Users working in `mia` can agglomerate with
+`agglomerateByRank()` and pass the result to any MicroBioMeta function:
+
+```{r bar-mbm-tse}
+abundance_bar_plot(
+    table = tse_fung,
+    level = "phylum",
+    top_n = 10,
+    x_col = "Type_of_soil",
+    facet_by = "Treatment",
+    add_remained = TRUE,
+    label = "Phylum",
+    x_label_angle = 45
+)
+```
+
 ## Alpha diversity
 
 **MicroBioMeta**: Hill numbers of order 0, 1 and 2 by soil type, faceted by
@@ -180,6 +232,16 @@ div$Type_of_soil <- meta(ps)$Type_of_soil
 ggplot(div, aes(Type_of_soil, diversity_shannon)) +
     geom_boxplot()
 kruskal.test(diversity_shannon ~ Type_of_soil, data = div)
+```
+
+**mia/miaViz**: add the indices to `colData`, plot them and run the test
+apart.
+
+```{r alpha-mia}
+tse_fung <- addAlpha(tse_fung, index = c("observed", "shannon_diversity"))
+plotBoxplot(tse_fung, col.var = "shannon_diversity", x = "Type_of_soil")
+kruskal.test(shannon_diversity ~ Type_of_soil,
+    data = as.data.frame(colData(tse_fung)))
 ```
 
 ## What MicroBioMeta adds

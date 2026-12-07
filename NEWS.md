@@ -1,3 +1,46 @@
+# MicroBioMeta 0.99.4
+
+Changes made during the Bioconductor review.
+
+NEW FEATURES
+
+* Every exported function accepts a `TreeSummarizedExperiment` (or
+  `SummarizedExperiment`) as input, with `assay.type` to choose the assay;
+  plain tables plus metadata are still accepted.
+* `collapse_table()` and `merge_feature_taxonomy()` return a
+  `TreeSummarizedExperiment` when given one.
+* `beta_test_table()` returns the PERMANOVA/betadisper results as a table
+  by default (`output = "table"`); `output = "plot"` gives the image.
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* Packages used by a single function (ANCOMBC, randomForest,
+  ggvenn, ggVennDiagram, circlize, geosphere) moved from Imports to Suggests.
+* Documentation of `save_table` states that nothing is written to disk
+  unless `save_table = TRUE`.
+* `?collapse_table` explains how it differs from `mia::agglomerateByRank()`.
+
+DOCUMENTATION
+
+* Vignettes use `BiocStyle::html_document`, install with `BiocManager` only,
+  open with an Introduction (purpose and input data) and build a
+  `TreeSummarizedExperiment` near the top.
+* The comparison vignette now includes `mia`/`miaViz` (bar plot and alpha
+  diversity) next to `phyloseq` and `microbiome`, and explains
+  `collapse_table()` versus `mia::agglomerateByRank()`.
+* Package-level help page (`?MicroBioMeta`); `\donttest` removed from
+  examples.
+* Provenance of the taxonomy parser (adapted from `qiime2R`) and of the
+  example traits and tree is documented.
+
+INTERNAL
+
+* Helpers in `R/zzz.R` split into topic files (`utils_*.R`).
+* Fewer `suppressWarnings()`/`suppressMessages()` calls.
+* Code, tests and vignettes wrapped to 80 characters where possible.
+* New tests check that each function gives the same result from a
+  `TreeSummarizedExperiment` as from the equivalent tables.
+
 # MicroBioMeta 0.99.0
 
 NEW FEATURES

@@ -1,6 +1,6 @@
 Package: MicroBioMeta
 Title: Analysis and Visualization of Microbiome Diversity, Composition, and Differential Abundance
-Version: 0.99.3
+Version: 0.99.4
 Date: 2026-10-12
 Authors@R: c(
     person("Stephanie", "Hereira Pacheco", , "shereirap@gmail.com", role = c("aut", "cre"),
@@ -71,7 +71,9 @@ Suggests:
     circlize,
     geosphere,
     phyloseq,
-    microbiome
+    microbiome,
+    mia,
+    miaViz
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
