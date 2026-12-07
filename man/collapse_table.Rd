@@ -55,13 +55,15 @@ also summed when they share the same taxonomy. Optionally
 converts the counts to relative abundance and saves the collapsed table.
 }
 \details{
-\code{collapse_table()} is mainly meant for the data-frame input.
 For a \code{TreeSummarizedExperiment}, \code{mia::agglomerateByRank()}
-does a similar job; \code{collapse_table()} differs in that it keeps the
-features that are not resolved to \code{level} at their deepest assigned
-rank, and it uses the same taxonomy parsing as the rest of MicroBioMeta.
-Users working in \pkg{mia} can use \code{agglomerateByRank()} and pass
-the result to any MicroBioMeta function.
+does a similar job. By default, \code{agglomerateByRank()} removes the
+features that are not assigned at the requested rank, while
+\code{collapse_table()} keeps them at their deepest assigned rank, so no
+reads are lost; \code{agglomerateByRank(empty.rm = FALSE)} gives the same
+grouping. \code{collapse_table()} also works on plain tables and uses the
+same taxonomy parsing as the rest of MicroBioMeta. Users working in
+\pkg{mia} can use \code{agglomerateByRank()} and pass the result to any
+MicroBioMeta function.
 }
 \examples{
 table_path <- system.file("extdata", "subset_table_bacteria.txt",

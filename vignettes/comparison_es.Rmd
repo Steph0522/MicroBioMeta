@@ -183,13 +183,7 @@ plotAbundance(tse_phylum[top_phyla, ], assay.type = "relabundance",
     ncol = 3)
 ```
 
-La misma gráfica de barras en MicroBioMeta puede empezar de este TSE, y la
-aglomeración la puede hacer cualquiera de los dos paquetes. `collapse_table()`
-y `mia::agglomerateByRank()` hacen un trabajo parecido; `collapse_table()`
-conserva los features que no llegan al rango pedido en su rango asignado más
-profundo, y usa el mismo parseo de taxonomía que el resto de MicroBioMeta.
-Quien trabaje con `mia` puede aglomerar con `agglomerateByRank()` y pasar el
-resultado a cualquier función de MicroBioMeta:
+La misma gráfica de barras en MicroBioMeta puede empezar de este TSE:
 
 ```{r bar-mbm-tse}
 abundance_bar_plot(
@@ -204,6 +198,33 @@ abundance_bar_plot(
     x_label_angle = 45
 )
 ```
+
+### `collapse_table()` y `agglomerateByRank()`
+
+Las dos funciones suman los conteos de los features que comparten un taxón en
+el rango elegido. Se diferencian en lo que hacen, por defecto, con los
+features que no tienen asignado ese rango (por ejemplo, un ASV identificado
+solo hasta familia): `mia::agglomerateByRank()` los elimina, mientras que
+`collapse_table()` los conserva, agrupados en su rango asignado más profundo,
+así que no se pierden lecturas. En estos datos la mayoría de los features no
+tiene género asignado, y a nivel de género los valores por defecto dan:
+
+```{r collapse-vs-agglomerate}
+genus_mbm <- collapse_table(table = tse_fung, level = "genus")
+genus_mia <- agglomerateByRank(tse_fung, rank = "Genus")
+data.frame(
+    rows = c(nrow(genus_mbm), nrow(genus_mia)),
+    reads_kept_percent = round(100 * c(sum(assay(genus_mbm)),
+        sum(assay(genus_mia))) / sum(assay(tse_fung)), 1),
+    row.names = c("collapse_table()", "agglomerateByRank()")
+)
+```
+
+`agglomerateByRank(empty.rm = FALSE)` también conserva esos features y da la
+misma agrupación que `collapse_table()`. Además, `collapse_table()` funciona
+con tablas simples, sin armar un TSE. Quien trabaje con `mia` puede aglomerar
+con `agglomerateByRank()` y pasar el resultado a cualquier función de
+MicroBioMeta.
 
 ## Diversidad alfa
 
