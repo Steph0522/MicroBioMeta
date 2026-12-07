@@ -136,7 +136,8 @@ aldex_volcano_plot(
   Logical. If `TRUE`, saves the ALDEx2 results table as a tab-delimited
   file. Default `FALSE`. `effect` and `diff.btw` are saved as ALDEx2
   returns them (second group in alphabetical order minus the first); in
-  the plot, positive means higher in `cond`.
+  the plot, positive means higher in `cond`. Nothing is written to disk
+  unless `save_table = TRUE`.
 
 - table_filename:
 
@@ -155,10 +156,12 @@ A ggplot object with the selected plot.
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # group_col must have exactly two groups; Location has two

@@ -124,7 +124,8 @@ cca_rda_biplot(
 
   Logical. If `TRUE`, saves the sample scores and environmental vector
   loadings (one table, with a `type` column: `"site"` or `"vector"`) as
-  a tab-delimited file. Default `FALSE`.
+  a tab-delimited file. Default `FALSE`. Nothing is written to disk
+  unless `save_table = TRUE`.
 
 - table_filename:
 
@@ -151,10 +152,12 @@ before the function to make them reproducible.
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # The environmental variables are columns of metadata, chosen with env_vars

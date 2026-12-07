@@ -45,7 +45,8 @@ collapse_table(
 - save_table:
 
   Logical. If `TRUE`, saves the collapsed table as a tab-delimited file.
-  Default `FALSE`.
+  Default `FALSE`. Nothing is written to disk unless
+  `save_table = TRUE`.
 
 - table_filename:
 
@@ -67,10 +68,22 @@ an object of the same class instead, with the collapsed counts (assay
 the taxonomy string in `rowData` and the `colData` of the input (the
 tree is dropped).
 
+## Details
+
+`collapse_table()` is mainly meant for the data-frame input. For a
+`TreeSummarizedExperiment`,
+[`mia::agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
+does a similar job; `collapse_table()` differs in that it keeps the
+features that are not resolved to `level` at their deepest assigned
+rank, and it uses the same taxonomy parsing as the rest of MicroBioMeta.
+Users working in mia can use `agglomerateByRank()` and pass the result
+to any MicroBioMeta function.
+
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
 collapse_table(

@@ -1,11 +1,23 @@
 # MicroBioMeta, phyloseq and microbiome: a short comparison
 
+## Introduction
+
 This vignette makes the same two figures, a composition bar plot and an
 alpha diversity plot, with MicroBioMeta, `phyloseq` and `microbiome`. It
 is not a benchmark: it shows how the workflow differs. `phyloseq` and
 `microbiome` are built around a `phyloseq` object that the user
 assembles and transforms step by step; MicroBioMeta focuses on getting a
 finished figure, with its statistics, in one call.
+
+`mia` and `miaViz` work on the same `TreeSummarizedExperiment` as
+MicroBioMeta and provide the building blocks (transformations, alpha
+indices, ordinations, PERMANOVA, RDA/CCA), which the user combines step
+by step. MicroBioMeta adds, in one call, figures with their statistics
+that are not available there as a single function: Hill numbers
+(taxonomic, phylogenetic and functional) by group with tests,
+turnover/nestedness partitions, distance-decay with a Mantel test,
+ALDEx2 and ANCOMBC2 figures, random forest importance, correlation
+heatmaps with environmental variables, and Venn and Sankey diagrams.
 
 ## Installation
 
@@ -41,7 +53,8 @@ metadata_fungi <- read.delim(
     system.file("extdata", "metadata_fungi.txt", package = "MicroBioMeta"),
     check.names = FALSE
 )
-metadata_fungi <- metadata_fungi[metadata_fungi$SAMPLEID %in% colnames(table_fungi), ]
+metadata_fungi <- metadata_fungi[metadata_fungi$SAMPLEID %in%
+    colnames(table_fungi), ]
 table_fungi <- table_fungi[, metadata_fungi$SAMPLEID]
 ```
 
@@ -49,7 +62,8 @@ MicroBioMeta only needs the taxonomy added to the table:
 
 ``` r
 
-table_fung <- merge_feature_taxonomy(table = table_fungi, taxonomy = taxonomy_fungi)
+table_fung <- merge_feature_taxonomy(table = table_fungi,
+    taxonomy = taxonomy_fungi)
 ```
 
 `phyloseq` and `microbiome` need a `phyloseq` object, with the taxonomy
@@ -112,7 +126,8 @@ plot_bar(ps_phylum, fill = "Phylum") +
 
 ``` r
 
-ps_rel <- aggregate_rare(ps, level = "Phylum", detection = 1 / 100, prevalence = 10 / 100)
+ps_rel <- aggregate_rare(ps, level = "Phylum", detection = 1 / 100,
+    prevalence = 10 / 100)
 ps_rel <- microbiome::transform(ps_rel, "compositional")
 plot_composition(ps_rel, average_by = "Type_of_soil")
 ```
@@ -177,7 +192,7 @@ kruskal.test(diversity_shannon ~ Type_of_soil, data = div)
 
 - **Plain tables in.** It starts from the tables that QIIME 2 or Kraken2
   export; no object has to be built first (a `TreeSummarizedExperiment`
-  is also accepted, see the TSE vignette).
+  is also accepted, see the Metabarcoding vignette).
 - **One call per figure.** Grouping, averaging, faceting, colours and
   the statistical test are arguments of the same function.
 - **Hill numbers.** Alpha and beta diversity as effective numbers,
@@ -224,7 +239,7 @@ sessionInfo()
     ##   [3] magrittr_2.0.5              ade4_1.7-24                
     ##   [5] otel_0.2.0                  matrixStats_1.5.0          
     ##   [7] compiler_4.6.1              mgcv_1.9-4                 
-    ##   [9] hillR_0.5.2                 systemfonts_1.3.2          
+    ##   [9] hillR_0.5.2                 systemfonts_1.3.5          
     ##  [11] vctrs_0.7.3                 reshape2_1.4.5             
     ##  [13] stringr_1.6.0               pkgconfig_2.0.3            
     ##  [15] crayon_1.5.3                fastmap_1.2.0              
@@ -263,7 +278,7 @@ sessionInfo()
     ##  [81] tidyr_1.3.2                 ape_5.8-1                  
     ##  [83] patchwork_1.3.2             nlme_3.1-169               
     ##  [85] Formula_1.2-5               cli_3.6.6                  
-    ##  [87] textshaping_1.0.5           S4Arrays_1.12.0            
+    ##  [87] textshaping_1.1.0           S4Arrays_1.12.0            
     ##  [89] dplyr_1.2.1                 gtable_0.3.6               
     ##  [91] ggh4x_0.3.1                 rstatix_1.1.0              
     ##  [93] sass_0.4.10                 digest_0.6.39              

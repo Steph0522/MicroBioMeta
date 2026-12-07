@@ -106,7 +106,8 @@ ancombc_plot(
 
   Logical. If `TRUE`, saves the ANCOMBC2 results table (log fold change,
   standard error, p- and q-values and `diff_` of each term) as a
-  tab-delimited file. Default `FALSE`.
+  tab-delimited file. Default `FALSE`. Nothing is written to disk unless
+  `save_table = TRUE`.
 
 - table_filename:
 
@@ -125,10 +126,12 @@ A ggplot object: a bar plot (2 groups) or a heatmap (3 or more groups).
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 if (requireNamespace("ANCOMBC", quietly = TRUE)) {
@@ -140,6 +143,9 @@ if (requireNamespace("ANCOMBC", quietly = TRUE)) {
         p_adjust_method = "BH"
     )
 }
+#> Registered S3 method overwritten by 'lme4':
+#>   method           from
+#>   na.action.merMod car 
 #> Checking the input data type ...
 #> The input data is of type: matrix
 #> The imported data is in a generic 'matrix'/'data.frame' format.
@@ -156,6 +162,8 @@ if (requireNamespace("ANCOMBC", quietly = TRUE)) {
 #> PASS
 #> Obtaining initial estimates ...
 #> Estimating sample-specific biases ...
+#> Loading required package: foreach
+#> Loading required package: rngtools
 #> ANCOM-BC2 primary results ...
 #> Sensitivity analysis is currently turned off.
 #> Since sensitivity analysis is essential for reducing false positives,

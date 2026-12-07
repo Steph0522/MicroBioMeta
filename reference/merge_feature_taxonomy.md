@@ -35,7 +35,8 @@ merge_feature_taxonomy(
 - save_table:
 
   Logical. If `TRUE`, saves the merged table as a tab-delimited file.
-  Default `FALSE`.
+  Default `FALSE`. Nothing is written to disk unless
+  `save_table = TRUE`.
 
 - table_filename:
 
@@ -57,7 +58,8 @@ the taxonomy as its `rowData`.
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 full_table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
 feature_table <- full_table[, setdiff(colnames(full_table), "taxonomy")]

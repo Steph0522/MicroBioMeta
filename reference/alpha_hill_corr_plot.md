@@ -69,7 +69,8 @@ alpha_hill_corr_plot(
 - save_table:
 
   Logical. If `TRUE`, saves the Hill numbers table as a tab-delimited
-  file. Default `FALSE`.
+  file. Default `FALSE`. Nothing is written to disk unless
+  `save_table = TRUE`.
 
 - table_filename:
 
@@ -93,7 +94,8 @@ A `patchwork` object with the three q0/q1/q2 panels.
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
 # Always tagged A/B/C (see panel_label_case and panel_labels to customize)

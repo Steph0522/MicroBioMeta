@@ -24,14 +24,12 @@ effect size plot."><meta name="twitter:card" content="summary_large_image"><meta
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
-    <li><a class="dropdown-item" href="../articles/tse.html">TreeSummarizedExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
-    <li><a class="dropdown-item" href="../articles/tse_es.html">TreeSummarizedExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -113,9 +111,9 @@ or <code>"effect"</code> (effect-size plot). Case-insensitive.</p></dd>
 <dt id="arg-mc-samples">mc_samples<a class="anchor" aria-label="anchor" href="#arg-mc-samples"></a></dt>
 <dd><p>Integer. Number of ALDEx2 Monte Carlo instances. Default
 <code>128</code> (ALDEx2's default), recommended for final analyses. Fewer
-instances are faster but the p-values and effect sizes are less stable (e.g.
-<code>16</code> for a quick look); call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the function to
-make the result reproducible.</p></dd>
+instances are faster but the p-values and effect sizes are less stable
+(e.g. <code>16</code> for a quick look); call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the
+function to make the result reproducible.</p></dd>
 
 
 <dt id="arg-col-inf">col_inf<a class="anchor" aria-label="anchor" href="#arg-col-inf"></a></dt>
@@ -153,8 +151,8 @@ condition of the first sample in <code>table</code>.</p></dd>
 <dt id="arg-p-adjust-method">p_adjust_method<a class="anchor" aria-label="anchor" href="#arg-p-adjust-method"></a></dt>
 <dd><p>Character. <code>"BH"</code> (default) or <code>"none"</code>:
 use the Benjamini-Hochberg adjusted p-values of ALDEx2 (<code>wi.eBH</code>) or
-the raw ones (<code>wi.ep</code>) for the y-axis and <code>pval_threshold</code>. ALDEx2
-only computes the BH correction.</p></dd>
+the raw ones (<code>wi.ep</code>) for the y-axis and <code>pval_threshold</code>.
+ALDEx2 only computes the BH correction.</p></dd>
 
 
 <dt id="arg-show-labels">show_labels<a class="anchor" aria-label="anchor" href="#arg-show-labels"></a></dt>
@@ -191,7 +189,8 @@ keeping the volcano plot's text annotations to named taxa. Default
 a tab-delimited file. Default <code>FALSE</code>. <code>effect</code> and
 <code>diff.btw</code> are saved as ALDEx2 returns them (second group in
 alphabetical order minus the first); in the plot, positive means higher in
-<code>cond</code>.</p></dd>
+<code>cond</code>.
+Nothing is written to disk unless <code>save_table = TRUE</code>.</p></dd>
 
 
 <dt id="arg-table-filename">table_filename<a class="anchor" aria-label="anchor" href="#arg-table-filename"></a></dt>
@@ -212,10 +211,12 @@ the input is a <code>(Tree)SummarizedExperiment</code>. Default
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">table_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_table_bacteria.txt"</span>, package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">table_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_table_bacteria.txt"</span>,</span></span>
+<span class="r-in"><span>    package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span><span class="va">table_path</span>, row.names <span class="op">=</span> <span class="fl">1</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">metadata_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_metadata_bacteria.txt"</span>, package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">metadata_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_metadata_bacteria.txt"</span>,</span></span>
+<span class="r-in"><span>    package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span><span class="va">metadata_path</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># group_col must have exactly two groups; Location has two</span></span></span>

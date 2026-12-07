@@ -91,7 +91,8 @@ beta_partition_ord_plot(
 - save_table:
 
   Logical. If `TRUE`, saves the PCoA coordinates of the three
-  ordinations as tab-delimited files. Default `FALSE`.
+  ordinations as tab-delimited files. Default `FALSE`. Nothing is
+  written to disk unless `save_table = TRUE`.
 
 - table_filename:
 
@@ -112,10 +113,12 @@ turnover and nestedness).
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 beta_partition_ord_plot(

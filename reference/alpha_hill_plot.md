@@ -202,7 +202,8 @@ alpha_hill_plot(
 - save_table:
 
   Logical. If `TRUE`, saves the Hill numbers table as a tab-delimited
-  file. Default `FALSE`.
+  file. Default `FALSE`. Nothing is written to disk unless
+  `save_table = TRUE`.
 
 - table_filename:
 
@@ -217,10 +218,8 @@ alpha_hill_plot(
   [`hilldiv3::hilldiv()`](https://alberdilab.github.io/hilldiv3/reference/hilldiv.html).
   Phylogenetic values are effective numbers of lineages read at one
   common tree depth (`reference = "pool"`), so a sample can fall
-  slightly below
-
-  1.  Functional values are effective numbers of functional groups at
-      the threshold `tau`. Case-insensitive.
+  slightly below 1. Functional values are effective numbers of
+  functional groups at the threshold `tau`. Case-insensitive.
 
 - tree:
 
@@ -256,10 +255,12 @@ A ggplot object.
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # Panel tags (A/B/C) are always added (see panel_label_case and

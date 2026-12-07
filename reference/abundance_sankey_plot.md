@@ -65,7 +65,8 @@ abundance_sankey_plot(
 
   Logical. If `TRUE`, saves the Sankey nodes and links (one table, with
   a `table_type` column: `"node"` or `"link"`) as a tab-delimited file.
-  Default `FALSE`.
+  Default `FALSE`. Nothing is written to disk unless
+  `save_table = TRUE`.
 
 - table_filename:
 
@@ -86,7 +87,8 @@ file.
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
 abundance_sankey_plot(
@@ -96,5 +98,5 @@ abundance_sankey_plot(
     taxRanks     = c("P", "C", "G", "S"),
     taxonomy_db  = "silva"
 )
-#> Sankey diagram saved to: C:\Users\Nestor\AppData\Local\Temp\RtmpWQP9QF/sankey_output.html
+#> Sankey diagram saved to: C:\Users\Nestor\AppData\Local\Temp\Rtmp2vmTOb/sankey_output.html
 ```

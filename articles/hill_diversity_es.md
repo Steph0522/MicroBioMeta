@@ -1,8 +1,12 @@
 # Números de Hill: diversidad taxonómica, filogenética y funcional
 
+## Introducción
+
 `MicroBioMeta` calcula la diversidad y devuelve la figura lista para
-publicar. Este tutorial explica el marco de los números de Hill y cómo
-usarlo en las funciones que trabajan con él:
+publicar. Esta viñeta explica el marco de los números de Hill (qué son,
+qué significa el orden *q* y en qué se diferencian los tipos taxonómico,
+filogenético y funcional) y cómo usarlo en las funciones que trabajan
+con él:
 [`alpha_hill_plot()`](https://steph0522.github.io/MicroBioMeta/reference/alpha_hill_plot.md)
 y
 [`alpha_diversity_plot()`](https://steph0522.github.io/MicroBioMeta/reference/alpha_diversity_plot.md)
@@ -12,6 +16,11 @@ y
 [`beta_test_table()`](https://steph0522.github.io/MicroBioMeta/reference/beta_test_table.md)
 para diversidad beta. Los cálculos con árbol o con rasgos vienen de
 `hilldiv3` ([Alberdi and Gilbert 2019](#ref-alberdi2019guide)).
+
+**Datos de entrada.** El ejemplo 18S del paquete (eucariontes
+microscópicos, sobre todo hongos) en un `TreeSummarizedExperiment`, más
+un árbol filogenético enraizado y una tabla de rasgos por feature para
+los tipos filogenético y funcional.
 
 ## Instalación
 
@@ -75,11 +84,31 @@ metadata_fungi <- read.delim(
     system.file("extdata", "metadata_fungi.txt", package = "MicroBioMeta"),
     check.names = FALSE
 )
-metadata_fungi <- metadata_fungi[metadata_fungi$SAMPLEID %in% colnames(table_fungi), ]
+metadata_fungi <- metadata_fungi[metadata_fungi$SAMPLEID %in%
+    colnames(table_fungi), ]
 table_fungi <- table_fungi[, metadata_fungi$SAMPLEID]
 
-table_fung <- merge_feature_taxonomy(table = table_fungi, taxonomy = taxonomy_fungi)
+table_fung <- merge_feature_taxonomy(table = table_fungi,
+    taxonomy = taxonomy_fungi)
+
+library(TreeSummarizedExperiment)
+tse_fung <- TreeSummarizedExperiment(
+    assays = list(
+        counts = as.matrix(table_fung[, metadata_fungi$SAMPLEID])
+    ),
+    rowData = data.frame(
+        taxonomy = table_fung$Taxon, row.names = rownames(table_fung)
+    ),
+    colData = data.frame(metadata_fungi,
+        row.names = metadata_fungi$SAMPLEID, check.names = FALSE
+    )
+)
 ```
+
+Con las tablas simples, se da `table = table_fung` y
+`metadata = metadata_fungi` en su lugar (el resultado es el mismo). El
+árbol y los rasgos se dan con `tree` y `traits`; el árbol también se
+puede guardar en el `rowTree` del TSE, y entonces no hace falta `tree`.
 
 ### El árbol
 
@@ -136,8 +165,7 @@ insumo, y el título del eje y sigue la unidad de cada tipo.
 ``` r
 
 alpha_hill_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     facet_by = "Treatment",
@@ -152,8 +180,7 @@ alpha_hill_plot(
 ``` r
 
 alpha_hill_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     facet_by = "Treatment",
@@ -170,8 +197,7 @@ alpha_hill_plot(
 ``` r
 
 alpha_hill_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     facet_by = "Treatment",
@@ -213,8 +239,7 @@ muestra los índices clásicos, también con `diversity`:
 ``` r
 
 alpha_diversity_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     x_axis_title = "Type of soil",
@@ -230,8 +255,7 @@ alpha_diversity_plot(
 ``` r
 
 alpha_diversity_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     x_axis_title = "Type of soil",
@@ -300,8 +324,7 @@ escala.
 ``` r
 
 beta_ord_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     distance = "U",
     q = 1,
     ordination = "PCoA",
@@ -315,8 +338,7 @@ beta_ord_plot(
 ``` r
 
 beta_ord_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     distance = "U",
     q = 1,
     ordination = "PCoA",
@@ -332,8 +354,7 @@ beta_ord_plot(
 ``` r
 
 beta_ord_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     distance = "U",
     q = 1,
     ordination = "PCoA",
@@ -364,8 +385,7 @@ Taxonómica:
 ``` r
 
 beta_test_table(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     formula_str = "Type_of_soil * Treatment",
     distance = "U",
     q = 1
@@ -384,8 +404,7 @@ Filogenética:
 ``` r
 
 beta_test_table(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     formula_str = "Type_of_soil * Treatment",
     distance = "U",
     q = 1,
@@ -406,8 +425,7 @@ Funcional:
 ``` r
 
 beta_test_table(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     formula_str = "Type_of_soil * Treatment",
     distance = "U",
     q = 1,
@@ -431,8 +449,7 @@ mente.
 ``` r
 
 beta_test_table(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     formula_str = "Type_of_soil",
     distance = "U",
     q = 1,
@@ -553,35 +570,47 @@ sessionInfo()
     ## tzcode source: internal
     ## 
     ## attached base packages:
-    ## [1] stats     graphics  grDevices utils     datasets  methods   base     
+    ## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+    ## [8] base     
     ## 
     ## other attached packages:
-    ## [1] MicroBioMeta_0.99.3 BiocStyle_2.40.0   
+    ##  [1] TreeSummarizedExperiment_2.20.0 Biostrings_2.80.1              
+    ##  [3] XVector_0.52.0                  SingleCellExperiment_1.34.0    
+    ##  [5] SummarizedExperiment_1.42.0     Biobase_2.72.0                 
+    ##  [7] GenomicRanges_1.64.0            Seqinfo_1.2.0                  
+    ##  [9] IRanges_2.46.0                  S4Vectors_0.50.1               
+    ## [11] BiocGenerics_0.58.1             generics_0.1.4                 
+    ## [13] MatrixGenerics_1.24.0           matrixStats_1.5.0              
+    ## [15] MicroBioMeta_0.99.3             BiocStyle_2.40.0               
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gtable_0.3.6        xfun_0.60           bslib_0.11.0       
-    ##  [4] ggplot2_4.0.3       htmlwidgets_1.6.4   ggrepel_0.9.8      
-    ##  [7] rstatix_1.1.0       lattice_0.22-9      vctrs_0.7.3        
-    ## [10] tools_4.6.1         generics_0.1.4      parallel_4.6.1     
-    ## [13] tibble_3.3.1        cluster_2.1.8.2     hilldiv3_3.2.1     
-    ## [16] pkgconfig_2.0.3     Matrix_1.7-5        RColorBrewer_1.1-3 
-    ## [19] S7_0.2.2            desc_1.4.3          lifecycle_1.0.5    
-    ## [22] stringr_1.6.0       compiler_4.6.1      farver_2.1.2       
-    ## [25] textshaping_1.0.5   carData_3.0-6       permute_0.9-10     
-    ## [28] htmltools_0.5.9     sass_0.4.10         yaml_2.3.12        
-    ## [31] Formula_1.2-5       pillar_1.11.1       pkgdown_2.2.1      
-    ## [34] car_3.1-5           hillR_0.5.2         ggpubr_1.0.0       
-    ## [37] jquerylib_0.1.4     tidyr_1.3.2         MASS_7.3-65        
-    ## [40] cachem_1.1.0        vegan_2.7-5         abind_1.4-8        
-    ## [43] nlme_3.1-169        tidyselect_1.2.1    ggh4x_0.3.1        
-    ## [46] digest_0.6.39       stringi_1.8.7       dplyr_1.2.1        
-    ## [49] purrr_1.2.2         bookdown_0.47       splines_4.6.1      
-    ## [52] labeling_0.4.3      fastmap_1.2.0       grid_4.6.1         
-    ## [55] cli_3.6.6           magrittr_2.0.5      patchwork_1.3.2    
-    ## [58] broom_1.0.13        ape_5.8-1           withr_3.0.3        
-    ## [61] scales_1.4.0        backports_1.5.1     rmarkdown_2.31     
-    ## [64] otel_0.2.0          ggsignif_0.6.4      ragg_1.5.2         
-    ## [67] evaluate_1.0.5      knitr_1.51          mgcv_1.9-4         
-    ## [70] rlang_1.3.0         Rcpp_1.1.2          glue_1.8.1         
-    ## [73] BiocManager_1.30.27 rstudioapi_0.19.0   jsonlite_2.0.0     
-    ## [76] R6_2.6.1            systemfonts_1.3.2   fs_2.1.0
+    ##  [1] tidyselect_1.2.1    dplyr_1.2.1         farver_2.1.2       
+    ##  [4] S7_0.2.2            fastmap_1.2.0       lazyeval_0.2.3     
+    ##  [7] digest_0.6.39       lifecycle_1.0.5     cluster_2.1.8.2    
+    ## [10] tidytree_0.4.8      magrittr_2.0.5      hillR_0.5.2        
+    ## [13] compiler_4.6.1      rlang_1.3.0         sass_0.4.10        
+    ## [16] tools_4.6.1         yaml_2.3.12         knitr_1.51         
+    ## [19] ggsignif_0.6.4      labeling_0.4.3      S4Arrays_1.12.0    
+    ## [22] htmlwidgets_1.6.4   DelayedArray_0.38.2 RColorBrewer_1.1-3 
+    ## [25] abind_1.4-8         BiocParallel_1.46.0 withr_3.0.3        
+    ## [28] purrr_1.2.2         desc_1.4.3          grid_4.6.1         
+    ## [31] ggh4x_0.3.1         ggpubr_1.0.0        ggplot2_4.0.3      
+    ## [34] MASS_7.3-65         scales_1.4.0        cli_3.6.6          
+    ## [37] vegan_2.7-5         rmarkdown_2.31      crayon_1.5.3       
+    ## [40] ragg_1.5.2          treeio_1.36.1       otel_0.2.0         
+    ## [43] rstudioapi_0.19.0   ape_5.8-1           cachem_1.1.0       
+    ## [46] stringr_1.6.0       splines_4.6.1       parallel_4.6.1     
+    ## [49] BiocManager_1.30.27 vctrs_0.7.3         yulab.utils_0.2.4  
+    ## [52] Matrix_1.7-5        jsonlite_2.0.0      carData_3.0-6      
+    ## [55] bookdown_0.47       car_3.1-5           patchwork_1.3.2    
+    ## [58] ggrepel_0.9.8       rstatix_1.1.0       Formula_1.2-5      
+    ## [61] systemfonts_1.3.5   tidyr_1.3.2         jquerylib_0.1.4    
+    ## [64] glue_1.8.1          pkgdown_2.2.1       codetools_0.2-20   
+    ## [67] stringi_1.8.7       gtable_0.3.6        tibble_3.3.1       
+    ## [70] pillar_1.11.1       rappdirs_0.3.4      htmltools_0.5.9    
+    ## [73] R6_2.6.1            textshaping_1.1.0   evaluate_1.0.5     
+    ## [76] lattice_0.22-9      hilldiv3_3.2.1      backports_1.5.1    
+    ## [79] broom_1.0.13        bslib_0.11.0        Rcpp_1.1.2         
+    ## [82] permute_0.9-10      SparseArray_1.12.2  nlme_3.1-169       
+    ## [85] mgcv_1.9-4          xfun_0.60           fs_2.1.0           
+    ## [88] pkgconfig_2.0.3

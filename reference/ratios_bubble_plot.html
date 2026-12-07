@@ -26,14 +26,12 @@ for each taxon."><meta name="twitter:card" content="summary_large_image"><meta n
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
-    <li><a class="dropdown-item" href="../articles/tse.html">TreeSummarizedExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
-    <li><a class="dropdown-item" href="../articles/tse_es.html">TreeSummarizedExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -98,8 +96,8 @@ must hold the sample IDs (the column names of <code>table</code>).</p></dd>
 
 <dt id="arg-group-col">group_col<a class="anchor" aria-label="anchor" href="#arg-group-col"></a></dt>
 <dd><p>Character. Name of the column in <code>metadata</code> that
-defines the groups. <code>condition_A</code> and <code>condition_B</code> are two of its
-values.</p></dd>
+defines the groups. <code>condition_A</code> and <code>condition_B</code> are two of
+its values.</p></dd>
 
 
 <dt id="arg-condition-a">condition_A<a class="anchor" aria-label="anchor" href="#arg-condition-a"></a></dt>
@@ -113,7 +111,8 @@ values.</p></dd>
 <dt id="arg-taxonomy-db">taxonomy_db<a class="anchor" aria-label="anchor" href="#arg-taxonomy-db"></a></dt>
 <dd><p>Character. Database the taxonomy strings come from:
 <code>"silva"</code> (default), <code>"gg2"</code> (Greengenes2, also <code>"gg"</code>),
-<code>"unite"</code> or <code>"Kraken2"</code> (also <code>"kraken"</code>). Case-insensitive.</p></dd>
+<code>"unite"</code> or <code>"Kraken2"</code> (also <code>"kraken"</code>).
+Case-insensitive.</p></dd>
 
 
 <dt id="arg-top-n">top_n<a class="anchor" aria-label="anchor" href="#arg-top-n"></a></dt>
@@ -123,8 +122,8 @@ show. Default <code>30</code>.</p></dd>
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
 <dd><p>Character. Taxonomic level: <code>"kingdom"</code>, <code>"phylum"</code>,
-<code>"class"</code>, <code>"order"</code>, <code>"family"</code>, <code>"genus"</code> (default) or
-<code>"species"</code>. Case-insensitive.</p></dd>
+<code>"class"</code>, <code>"order"</code>, <code>"family"</code>, <code>"genus"</code> (default)
+or <code>"species"</code>. Case-insensitive.</p></dd>
 
 
 <dt id="arg-x-axis-title">x_axis_title<a class="anchor" aria-label="anchor" href="#arg-x-axis-title"></a></dt>
@@ -140,12 +139,14 @@ the dominant condition. If <code>NULL</code> (default), the name of
 
 <dt id="arg-group-colors">group_colors<a class="anchor" aria-label="anchor" href="#arg-group-colors"></a></dt>
 <dd><p>Optional character vector of two colors, one per
-condition. If <code>NULL</code> (default), the package's orange/blue pair is used.</p></dd>
+condition. If <code>NULL</code> (default), the package's orange/blue pair is
+used.</p></dd>
 
 
 <dt id="arg-save-table">save_table<a class="anchor" aria-label="anchor" href="#arg-save-table"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, saves the ratio table as a
-tab-delimited file. Default <code>FALSE</code>.</p></dd>
+tab-delimited file. Default <code>FALSE</code>.
+Nothing is written to disk unless <code>save_table = TRUE</code>.</p></dd>
 
 
 <dt id="arg-table-filename">table_filename<a class="anchor" aria-label="anchor" href="#arg-table-filename"></a></dt>
@@ -166,10 +167,12 @@ the input is a <code>(Tree)SummarizedExperiment</code>. Default
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">table_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_table_bacteria.txt"</span>, package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">table_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_table_bacteria.txt"</span>,</span></span>
+<span class="r-in"><span>    package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span><span class="va">table_path</span>, row.names <span class="op">=</span> <span class="fl">1</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">metadata_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_metadata_bacteria.txt"</span>, package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">metadata_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"subset_metadata_bacteria.txt"</span>,</span></span>
+<span class="r-in"><span>    package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span><span class="va">metadata_path</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">ratios_bubble_plot</span><span class="op">(</span></span></span>

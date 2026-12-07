@@ -1,14 +1,24 @@
 # Metagenómica
 
-🍄 Este tutorial muestra cómo usar `MicroBioMeta` con datos de
-**metagenómica shotgun**, como alternativa al flujo de trabajo de
-amplicón (metabarcoding) cubierto en la [viñeta de
+## Introducción
+
+🍄 Esta viñeta muestra cómo usar `MicroBioMeta` con datos de
+**metagenómica shotgun**, como alternativa al flujo de amplicón
+(metabarcoding) cubierto en la [viñeta de
+Amplicón](https://steph0522.github.io/MicroBioMeta/articles/metabarcoding_es.md):
+composición, diversidad alfa y beta, abundancia diferencial y factores
+ambientales de comunidades de hongos en suelos forestales. Las funciones
+y la mayoría de sus parámetros son los mismos en ambos flujos, así que
+no se vuelven a explicar aquí; solo se explica lo que es específico de
+los datos metagenómicos. Las instrucciones de instalación están en la
+[viñeta de
 Amplicón](https://steph0522.github.io/MicroBioMeta/articles/metabarcoding_es.md).
-Las funciones y la mayoría de sus parámetros son exactamente los mismos
-en ambos flujos de trabajo, así que no se vuelven a explicar aquí; solo
-se explica lo que es específico de los datos metagenómicos. Las
-instrucciones de instalación están en la [viñeta de
-Amplicón](https://steph0522.github.io/MicroBioMeta/articles/metabarcoding_es.md).
+
+**Datos de entrada.** Una tabla de abundancias a nivel de especie de
+Kraken2/Bracken, combinada en formato BIOM con `kraken-biom` (una
+columna por muestra, con la cadena taxonómica de cada especie), y la
+metadata de las muestras con variables del suelo y coordenadas. Ambas
+van a un `TreeSummarizedExperiment` que usan todos los ejemplos.
 
 Para este ejemplo, las lecturas fueron clasificadas taxonómicamente con
 [`Kraken2`](https://ccb.jhu.edu/software/kraken2/) ([Wood et al.
@@ -55,10 +65,20 @@ library(ggplot2)
 ```
 
 Cada muestra se procesó por separado, así que los reportes
-`bracken_species` se combinaron de antemano en una sola tabla (una
-columna por muestra, llamada
-`kraken_pluspfp_<id_metagenome>_report_bracken_species`) con una columna
-**`taxonomy`** ya agregada como última columna:
+`bracken_species` se combinaron en una sola tabla BIOM con
+[`kraken-biom`](https://github.com/smdabdoub/kraken-biom), que nombra
+cada muestra según su archivo de reporte
+(`kraken_pluspfp_<id_metagenome>_report_bracken_species`), y luego se
+exportaron a texto con la taxonomía como última columna:
+
+``` bash
+kraken-biom kraken_pluspfp_*_report_bracken_species --fmt json \
+    -o table_kraken.biom
+biom convert -i table_kraken.biom -o table_kraken.txt \
+    --to-tsv --header-key taxonomy
+```
+
+Esa tabla de texto viene con el paquete:
 
 ``` r
 
@@ -97,7 +117,8 @@ Ahora, carguemos los metadatos:
 ``` r
 
 metadata_meta <- read.delim(
-    system.file("extdata", "metadata_metagenomic.txt", package = "MicroBioMeta"),
+    system.file("extdata", "metadata_metagenomic.txt",
+        package = "MicroBioMeta"),
     check.names = FALSE
 )
 
@@ -129,7 +150,8 @@ usamos `metadata_meta$id_metagenome` para renombrar cada columna a su
 
 sample_cols <- setdiff(colnames(table_kraken), "taxonomy")
 
-id_metagenome <- as.integer(gsub("kraken_pluspfp_|_report_bracken_species", "", sample_cols))
+id_metagenome <- as.integer(gsub("kraken_pluspfp_|_report_bracken_species", "",
+    sample_cols))
 
 colnames(table_kraken)[match(sample_cols, colnames(table_kraken))] <-
     metadata_meta$SAMPLEID[match(id_metagenome, metadata_meta$id_metagenome)]
@@ -139,7 +161,8 @@ Renombremos y demos formato a los metadatos:
 
 ``` r
 
-metadata_meta$Polygon <- factor(paste0("Pol", metadata_meta$Poligono), levels = paste0("Pol", 1:6))
+metadata_meta$Polygon <- factor(paste0("Pol", metadata_meta$Poligono),
+    levels = paste0("Pol", 1:6))
 metadata_meta$Site <- as.character(metadata_meta$Sitio)
 ```
 
@@ -155,55 +178,41 @@ Las coordenadas se tomaron y cargaron así:
 coord_meta <- read.csv(
     system.file("extdata", "coord_metagenomic.csv", package = "MicroBioMeta")
 ) %>%
-    dplyr::select(-Site) %>% # descartamos el índice de sitio general propio del CSV (1-12); queremos `Sitio` (1-2) en su lugar
+    # descartamos el índice de sitio general propio del CSV (1-12);
+    # queremos `Sitio` (1-2) en su lugar
+    dplyr::select(-Site) %>%
     dplyr::rename(Polygon_num = pol, Site = Sitio) %>%
     dplyr::select(Polygon_num, Site, Transecto, Latitude, Longitude)
 
 metadata_meta <- metadata_meta %>%
-    dplyr::mutate(Polygon_num = as.integer(gsub("Pol", "", Polygon)), Site = as.integer(Site)) %>%
+    dplyr::mutate(Polygon_num = as.integer(gsub("Pol", "", Polygon)),
+        Site = as.integer(Site)) %>%
     dplyr::left_join(coord_meta, by = c("Polygon_num", "Site", "Transecto")) %>%
     dplyr::mutate(Site = as.character(Site))
 ```
 
-### Empezar desde un objeto phyloseq o TreeSummarizedExperiment
+### Construir un TreeSummarizedExperiment
 
-`MicroBioMeta` trabaja con tablas simples, pero si tus datos ya están en
-un objeto `phyloseq` o en un `TreeSummarizedExperiment` (el contenedor
-de Bioconductor que usa la familia de paquetes
-[`mia`](https://bioconductor.org/packages/mia/)), puedes pasar un
-`TreeSummarizedExperiment` directamente a cualquier función (ver la
-viñeta *Usar MicroBioMeta con TreeSummarizedExperiment*).
-[`from_tse()`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)
-y
-[`from_phyloseq()`](https://steph0522.github.io/MicroBioMeta/reference/from_phyloseq.md)
-convierten estos objetos en la `table` (con la columna `taxonomy` al
-final) y la `metadata` (con `SAMPLEID` primero) que usamos en esta
-viñeta.
-
-Para mostrarlo, guardamos la tabla de Kraken2 en un
-`TreeSummarizedExperiment`, con una columna de taxonomía por rango, como
-lo haría `mia`:
+Como en la viñeta de metabarcoding, los ejemplos usan un
+`TreeSummarizedExperiment` (TSE), con los conteos en un assay, la
+taxonomía en `rowData` y la metadata en `colData`:
 
 ``` r
 
-counts <- as.matrix(table_meta[, metadata_meta$SAMPLEID])
+library(TreeSummarizedExperiment)
 
-ranks <- tidyr::separate(
-    data.frame(taxonomy = gsub("[kpcofgs]__", "", table_meta$taxonomy)),
-    taxonomy, c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species"),
-    sep = "; ", fill = "right"
+tse_meta <- TreeSummarizedExperiment(
+    assays = list(
+        counts = as.matrix(table_meta[, metadata_meta$SAMPLEID])
+    ),
+    rowData = data.frame(
+        taxonomy = table_meta$taxonomy, row.names = rownames(table_meta)
+    ),
+    colData = data.frame(metadata_meta,
+        row.names = metadata_meta$SAMPLEID, check.names = FALSE
+    )
 )
-rownames(ranks) <- rownames(table_meta)
-
-samples <- metadata_meta
-rownames(samples) <- samples$SAMPLEID
-
-tse <- TreeSummarizedExperiment::TreeSummarizedExperiment(
-    assays  = list(counts = counts),
-    rowData = ranks,
-    colData = samples
-)
-tse
+tse_meta
 ```
 
     ## class: TreeSummarizedExperiment 
@@ -211,7 +220,7 @@ tse
     ## metadata(0):
     ## assays(1): counts
     ## rownames(87): 101028 36050 ... 208348 27350
-    ## rowData names(7): Kingdom Phylum ... Genus Species
+    ## rowData names(1): taxonomy
     ## colnames(36): P1S1T1 P1S1T2 ... P6S2T2 P6S2T3
     ## colData names(34): SAMPLEID id_sequence ... Latitude Longitude
     ## reducedDimNames(0):
@@ -222,45 +231,12 @@ tse
     ## colLinks: NULL
     ## colTree: NULL
 
+Con las tablas simples, se da `table = table_meta` y
+`metadata = metadata_meta` en su lugar (el resultado es el mismo).
 [`from_tse()`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)
-regresa una lista con los dos data frames:
-
-``` r
-
-mbm <- from_tse(tse, assay.type = "counts")
-
-mbm$table[1:3, c(1:2, ncol(mbm$table))]
-```
-
-    ##        P1S1T1 P1S1T2
-    ## 101028   1985   4341
-    ## 36050     236    231
-    ## 56646     175    151
-    ##                                                                                                                  taxonomy
-    ## 101028 k__Eukaryota; p__Ascomycota; c__Sordariomycetes; o__Hypocreales; f__Nectriaceae; g__Fusarium; s__pseudograminearum
-    ## 36050               k__Eukaryota; p__Ascomycota; c__Sordariomycetes; o__Hypocreales; f__Nectriaceae; g__Fusarium; s__poae
-    ## 56646          k__Eukaryota; p__Ascomycota; c__Sordariomycetes; o__Hypocreales; f__Nectriaceae; g__Fusarium; s__venenatum
-
-``` r
-
-mbm$metadata[1:3, 1:5]
-```
-
-    ##   SAMPLEID id_sequence id_metagenome Poligono Sitio
-    ## 1   P1S1T1         111           140        1     1
-    ## 2   P1S1T2         112           152        1     1
-    ## 3   P1S1T3         113           164        1     1
-
-y se pueden usar directo en cualquier función, por ejemplo
-`abundance_bar_plot(table = mbm$table, metadata = mbm$metadata, ...)`,
-que da lo mismo que `abundance_bar_plot(tse, ...)`.
-
-Con un objeto `phyloseq` funciona igual:
-
-``` r
-
-mbm <- from_phyloseq(physeq)
-```
+y
+[`from_phyloseq()`](https://steph0522.github.io/MicroBioMeta/reference/from_phyloseq.md)
+convierten un TSE o un objeto `phyloseq` en estas dos tablas.
 
 ## Exploración de la composición
 
@@ -273,8 +249,7 @@ taxonomía que espere cadenas estilo Kraken2/Bracken.
 ``` r
 
 abundance_bar_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     taxonomy_db = "Kraken2",
     level = "genus",
     top_n = 20,
@@ -298,8 +273,7 @@ anotación, aquí el sitio de muestreo dentro de cada polígono.
 ``` r
 
 abundance_heatmap_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     top_n = 20,
     show_column_names = FALSE,
     condition1 = "Polygon",
@@ -313,8 +287,8 @@ abundance_heatmap_plot(
 ## Diversidad alfa
 
 Como en la viñeta de metabarcoding, primero se puede usar
-`alpha_hill_corr_plot(table = table_meta)` para revisar si los números
-de Hill dependen de la profundidad de secuenciación.
+`alpha_hill_corr_plot(table = tse_meta)` para revisar si los números de
+Hill dependen de la profundidad de secuenciación.
 
 ### Visualización de diversidad alfa
 
@@ -324,8 +298,7 @@ las etiquetas del eje x - `show_legend = FALSE` la quita.
 ``` r
 
 alpha_hill_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     x_col = "Polygon",
     fill_col = "Polygon",
     facet_by = "Site",
@@ -350,8 +323,7 @@ por abundancia relativa) sí capturan diferencias entre polígonos.
 ``` r
 
 alpha_decay_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     cont_var = "pH",
     x_axis_title = "Soil pH"
 )
@@ -376,8 +348,7 @@ la misma figura:
 
 set.seed(123)
 beta_ord_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     distance = "bray",
     ordination = "NMDS",
     group_col = "Polygon"
@@ -445,8 +416,7 @@ archivo de texto.
 ``` r
 
 beta_test_table(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     formula_str = "Polygon*Site",
     distance = "bray",
     test = "permanova",
@@ -467,8 +437,7 @@ similares en composición, mediante una prueba de Mantel ([Mantel
 ``` r
 
 beta_decay_plot(
-    table    = table_meta,
-    metadata = metadata_meta,
+    table    = tse_meta,
     lat_col  = "Latitude",
     lon_col  = "Longitude",
     distance = "bray"
@@ -495,17 +464,13 @@ Para las versiones de heatmap (ALDEx2 ([Fernandes et al.
 
 ``` r
 
-metadata_meta_compar <- metadata_meta %>%
-    filter(Polygon == "Pol2" | Polygon == "Pol5")
-
-table_meta_compar <- table_meta[, c(match(metadata_meta_compar$SAMPLEID, colnames(table_meta)), ncol(table_meta))]
+tse_meta_compar <- tse_meta[, tse_meta$Polygon %in% c("Pol2", "Pol5")]
 ```
 
 ``` r
 
 aldex_heatmap_plot(
-    table = table_meta_compar,
-    metadata = metadata_meta_compar,
+    table = tse_meta_compar,
     group_col = "Polygon"
 )
 ```
@@ -515,8 +480,7 @@ aldex_heatmap_plot(
 ``` r
 
 ancombc_plot(
-    table = table_meta_compar,
-    metadata = metadata_meta_compar,
+    table = tse_meta_compar,
     group_col = "Polygon",
     level = "Genus",
     min_prevalence = 0.05,
@@ -535,7 +499,11 @@ mejor predicen el polígono:
 
 ``` r
 
-random_forest_lollipop_plot(table = table_meta, metadata = metadata_meta, top_n = 10, variable_to_predict = "Polygon")
+random_forest_lollipop_plot(
+    table = tse_meta,
+    top_n = 10,
+    variable_to_predict = "Polygon"
+)
 ```
 
 ![](metagenomic_es_files/figure-html/rf-1-1.png)
@@ -543,8 +511,7 @@ random_forest_lollipop_plot(table = table_meta, metadata = metadata_meta, top_n 
 ``` r
 
 ratios_bubble_plot(
-    table = table_meta_compar,
-    metadata = metadata_meta_compar,
+    table = tse_meta_compar,
     group_col = "Polygon",
     top_n = 20,
     condition_A = "Pol2",
@@ -573,8 +540,7 @@ env_vars_meta <- metadata_meta %>%
 ``` r
 
 corr_env_abund_plot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     env_vars = env_vars_meta,
     taxonomy_db = "Kraken2",
     level = "phylum",
@@ -589,8 +555,7 @@ corr_env_abund_plot(
 ``` r
 
 cca_rda_biplot(
-    table = table_meta,
-    metadata = metadata_meta,
+    table = tse_meta,
     env_vars = c("pH", "MO", "N", "P", "K"),
     analysis = "CCA",
     show_all_env_vectors = TRUE,
@@ -661,99 +626,74 @@ sessionInfo()
     ## tzcode source: internal
     ## 
     ## attached base packages:
-    ## [1] stats     graphics  grDevices utils     datasets  methods   base     
+    ## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+    ## [8] base     
     ## 
     ## other attached packages:
-    ## [1] doRNG_1.8.6.3       rngtools_1.5.2      foreach_1.5.2      
-    ## [4] ggplot2_4.0.3       tidyr_1.3.2         dplyr_1.2.1        
-    ## [7] MicroBioMeta_0.99.3 BiocStyle_2.40.0   
+    ##  [1] doRNG_1.8.6.3                   rngtools_1.5.2                 
+    ##  [3] foreach_1.5.2                   TreeSummarizedExperiment_2.20.0
+    ##  [5] Biostrings_2.80.1               XVector_0.52.0                 
+    ##  [7] SingleCellExperiment_1.34.0     SummarizedExperiment_1.42.0    
+    ##  [9] Biobase_2.72.0                  GenomicRanges_1.64.0           
+    ## [11] Seqinfo_1.2.0                   IRanges_2.46.0                 
+    ## [13] S4Vectors_0.50.1                BiocGenerics_0.58.1            
+    ## [15] generics_0.1.4                  MatrixGenerics_1.24.0          
+    ## [17] matrixStats_1.5.0               ggplot2_4.0.3                  
+    ## [19] tidyr_1.3.2                     dplyr_1.2.1                    
+    ## [21] MicroBioMeta_0.99.3             BiocStyle_2.40.0               
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] splines_4.6.1                   tibble_3.3.1                   
-    ##   [3] cellranger_1.1.0                rpart_4.1.27                   
-    ##   [5] lifecycle_1.0.5                 Rdpack_2.6.6                   
-    ##   [7] rstatix_1.1.0                   doParallel_1.0.17              
-    ##   [9] lattice_0.22-9                  MASS_7.3-65                    
-    ##  [11] backports_1.5.1                 hillR_0.5.2                    
-    ##  [13] magrittr_2.0.5                  Hmisc_5.2-6                    
-    ##  [15] sass_0.4.10                     rmarkdown_2.31                 
-    ##  [17] jquerylib_0.1.4                 yaml_2.3.12                    
-    ##  [19] otel_0.2.0                      gld_2.6.8                      
-    ##  [21] minqa_1.2.8                     cowplot_1.2.0                  
-    ##  [23] RColorBrewer_1.1-3              multcomp_1.4-31                
-    ##  [25] abind_1.4-8                     expm_1.0-0                     
-    ##  [27] quadprog_1.5-8                  GenomicRanges_1.64.0           
-    ##  [29] purrr_1.2.2                     BiocGenerics_0.58.1            
-    ##  [31] TH.data_1.1-5                   yulab.utils_0.2.4              
-    ##  [33] nnet_7.3-20                     sandwich_3.1-2                 
-    ##  [35] rappdirs_0.3.4                  circlize_0.4.18                
-    ##  [37] IRanges_2.46.0                  S4Vectors_0.50.1               
-    ##  [39] ggrepel_0.9.8                   tidytree_0.4.8                 
-    ##  [41] vegan_2.7-5                     pkgdown_2.2.1                  
-    ##  [43] permute_0.9-10                  codetools_0.2-20               
-    ##  [45] DelayedArray_0.38.2             energy_1.7-12                  
-    ##  [47] tidyselect_1.2.1                shape_1.4.6.1                  
-    ##  [49] farver_2.1.2                    lme4_2.0-1                     
-    ##  [51] matrixStats_1.5.0               stats4_4.6.1                   
-    ##  [53] base64enc_0.1-6                 Seqinfo_1.2.0                  
-    ##  [55] ALDEx2_1.44.0                   jsonlite_2.0.0                 
-    ##  [57] GetoptLong_1.1.1                multtest_2.68.0                
-    ##  [59] e1071_1.7-17                    Formula_1.2-5                  
-    ##  [61] survival_3.8-9                  iterators_1.0.14               
-    ##  [63] systemfonts_1.3.2               tools_4.6.1                    
-    ##  [65] treeio_1.36.1                   ragg_1.5.2                     
-    ##  [67] DescTools_0.99.60               Rcpp_1.1.2                     
-    ##  [69] glue_1.8.1                      gridExtra_2.3.1                
-    ##  [71] SparseArray_1.12.2              xfun_0.60                      
-    ##  [73] mgcv_1.9-4                      MatrixGenerics_1.24.0          
-    ##  [75] TreeSummarizedExperiment_2.20.0 numDeriv_2016.8-1.1            
-    ##  [77] withr_3.0.3                     BiocManager_1.30.27            
-    ##  [79] fastmap_1.2.0                   ggh4x_0.3.1                    
-    ##  [81] latticeExtra_0.6-31             boot_1.3-32                    
-    ##  [83] digest_0.6.39                   truncnorm_1.0-9                
-    ##  [85] R6_2.6.1                        textshaping_1.0.5              
-    ##  [87] colorspace_2.1-3                Cairo_1.7-0                    
-    ##  [89] gtools_3.9.5                    jpeg_0.1-11                    
-    ##  [91] generics_0.1.4                  data.table_1.18.4              
-    ##  [93] class_7.3-23                    httr_1.4.8                     
-    ##  [95] htmlwidgets_1.6.4               S4Arrays_1.12.0                
-    ##  [97] pkgconfig_2.0.3                 gtable_0.3.6                   
-    ##  [99] Exact_3.3                       zCompositions_1.6.2            
-    ## [101] ComplexHeatmap_2.28.0           S7_0.2.2                       
-    ## [103] SingleCellExperiment_1.34.0     XVector_0.52.0                 
-    ## [105] htmltools_0.5.9                 carData_3.0-6                  
-    ## [107] bookdown_0.47                   zigg_0.0.2                     
-    ## [109] clue_0.3-68                     scales_1.4.0                   
-    ## [111] Biobase_2.72.0                  lmom_3.3                       
-    ## [113] png_0.1-9                       reformulas_0.4.4               
-    ## [115] ANCOMBC_2.14.0                  knitr_1.51                     
-    ## [117] rstudioapi_0.19.0               geosphere_1.6-8                
-    ## [119] tzdb_0.5.0                      rjson_0.2.23                   
-    ## [121] nloptr_2.2.1                    checkmate_2.3.4                
-    ## [123] nlme_3.1-169                    zoo_1.8-15                     
-    ## [125] proxy_0.4-29                    cachem_1.1.0                   
-    ## [127] GlobalOptions_0.1.4             stringr_1.6.0                  
-    ## [129] rootSolve_1.8.2.4               parallel_4.6.1                 
-    ## [131] foreign_0.8-91                  desc_1.4.3                     
-    ## [133] pillar_1.11.1                   grid_4.6.1                     
-    ## [135] vctrs_0.7.3                     randomForest_4.7-1.2           
-    ## [137] ggpubr_1.0.0                    car_3.1-5                      
-    ## [139] cluster_2.1.8.2                 htmlTable_2.5.0                
-    ## [141] evaluate_1.0.5                  readr_2.2.0                    
-    ## [143] magick_2.9.1                    mvtnorm_1.4-2                  
-    ## [145] cli_3.6.6                       compiler_4.6.1                 
-    ## [147] rlang_1.3.0                     crayon_1.5.3                   
-    ## [149] ggsignif_0.6.4                  labeling_0.4.3                 
-    ## [151] interp_1.1-6                    forcats_1.0.1                  
-    ## [153] fs_2.1.0                        stringi_1.8.7                  
-    ## [155] viridisLite_0.4.3               deldir_2.0-4                   
-    ## [157] BiocParallel_1.46.0             lmerTest_3.2-1                 
-    ## [159] gsl_2.1-9                       Biostrings_2.80.1              
-    ## [161] lazyeval_0.2.3                  Matrix_1.7-5                   
-    ## [163] hms_1.1.4                       patchwork_1.3.2                
-    ## [165] NADA_1.6-1.2                    SummarizedExperiment_1.42.0    
-    ## [167] haven_2.5.5                     rbibutils_2.4.1                
-    ## [169] Rfast_2.1.5.2                   broom_1.0.13                   
-    ## [171] RcppParallel_5.1.11-2           bslib_0.11.0                   
-    ## [173] directlabels_2026.4.23          readxl_1.5.0                   
-    ## [175] ape_5.8-1
+    ##   [1] splines_4.6.1          tibble_3.3.1           cellranger_1.1.0      
+    ##   [4] rpart_4.1.27           lifecycle_1.0.5        Rdpack_2.6.6          
+    ##   [7] rstatix_1.1.0          doParallel_1.0.17      lattice_0.22-9        
+    ##  [10] MASS_7.3-65            backports_1.5.1        hillR_0.5.2           
+    ##  [13] magrittr_2.0.5         Hmisc_5.2-6            sass_0.4.10           
+    ##  [16] rmarkdown_2.31         jquerylib_0.1.4        yaml_2.3.12           
+    ##  [19] otel_0.2.0             gld_2.6.8              minqa_1.2.8           
+    ##  [22] cowplot_1.2.0          RColorBrewer_1.1-3     multcomp_1.4-31       
+    ##  [25] abind_1.4-8            expm_1.0-0             quadprog_1.5-8        
+    ##  [28] purrr_1.2.2            TH.data_1.1-5          yulab.utils_0.2.4     
+    ##  [31] nnet_7.3-20            sandwich_3.1-2         rappdirs_0.3.4        
+    ##  [34] circlize_0.4.18        ggrepel_0.9.8          tidytree_0.4.8        
+    ##  [37] vegan_2.7-5            pkgdown_2.2.1          permute_0.9-10        
+    ##  [40] codetools_0.2-20       DelayedArray_0.38.2    energy_1.7-12         
+    ##  [43] tidyselect_1.2.1       shape_1.4.6.1          farver_2.1.2          
+    ##  [46] lme4_2.0-1             base64enc_0.1-6        ALDEx2_1.44.0         
+    ##  [49] jsonlite_2.0.0         GetoptLong_1.1.1       multtest_2.68.0       
+    ##  [52] e1071_1.7-17           Formula_1.2-5          survival_3.8-9        
+    ##  [55] iterators_1.0.14       systemfonts_1.3.5      tools_4.6.1           
+    ##  [58] treeio_1.36.1          ragg_1.5.2             DescTools_0.99.60     
+    ##  [61] Rcpp_1.1.2             glue_1.8.1             gridExtra_2.3.1       
+    ##  [64] SparseArray_1.12.2     xfun_0.60              mgcv_1.9-4            
+    ##  [67] numDeriv_2016.8-1.1    withr_3.0.3            BiocManager_1.30.27   
+    ##  [70] fastmap_1.2.0          ggh4x_0.3.1            latticeExtra_0.6-31   
+    ##  [73] boot_1.3-32            digest_0.6.39          truncnorm_1.0-9       
+    ##  [76] R6_2.6.1               textshaping_1.1.0      colorspace_2.1-3      
+    ##  [79] Cairo_1.7-0            gtools_3.9.5           jpeg_0.1-11           
+    ##  [82] data.table_1.18.4      class_7.3-23           httr_1.4.8            
+    ##  [85] htmlwidgets_1.6.4      S4Arrays_1.12.0        pkgconfig_2.0.3       
+    ##  [88] gtable_0.3.6           Exact_3.3              zCompositions_1.6.2   
+    ##  [91] ComplexHeatmap_2.28.0  S7_0.2.2               htmltools_0.5.9       
+    ##  [94] carData_3.0-6          bookdown_0.47          zigg_0.0.2            
+    ##  [97] clue_0.3-68            scales_1.4.0           lmom_3.3              
+    ## [100] png_0.1-9              reformulas_0.4.4       ANCOMBC_2.14.0        
+    ## [103] knitr_1.51             rstudioapi_0.19.0      geosphere_1.6-8       
+    ## [106] tzdb_0.5.0             rjson_0.2.23           nloptr_2.2.1          
+    ## [109] checkmate_2.3.4        nlme_3.1-169           zoo_1.8-15            
+    ## [112] proxy_0.4-29           cachem_1.1.0           GlobalOptions_0.1.4   
+    ## [115] stringr_1.6.0          rootSolve_1.8.2.4      parallel_4.6.1        
+    ## [118] foreign_0.8-91         desc_1.4.3             pillar_1.11.1         
+    ## [121] grid_4.6.1             vctrs_0.7.3            randomForest_4.7-1.2  
+    ## [124] ggpubr_1.0.0           car_3.1-5              cluster_2.1.8.2       
+    ## [127] htmlTable_2.5.0        evaluate_1.0.5         readr_2.2.0           
+    ## [130] magick_2.9.1           mvtnorm_1.4-2          cli_3.6.6             
+    ## [133] compiler_4.6.1         rlang_1.3.0            crayon_1.5.3          
+    ## [136] ggsignif_0.6.4         labeling_0.4.3         interp_1.1-6          
+    ## [139] forcats_1.0.1          fs_2.1.0               stringi_1.8.7         
+    ## [142] viridisLite_0.4.3      deldir_2.0-4           BiocParallel_1.46.0   
+    ## [145] lmerTest_3.2-1         gsl_2.1-9              lazyeval_0.2.3        
+    ## [148] Matrix_1.7-5           hms_1.1.4              patchwork_1.3.2       
+    ## [151] NADA_1.6-1.2           haven_2.5.5            rbibutils_2.4.1       
+    ## [154] Rfast_2.1.5.2          broom_1.0.13           RcppParallel_5.1.11-2 
+    ## [157] bslib_0.11.0           directlabels_2026.4.23 readxl_1.5.0          
+    ## [160] ape_5.8-1

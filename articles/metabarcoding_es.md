@@ -1,5 +1,7 @@
 # Amplicón
 
+## Introducción
+
 🧬 MicroBioMeta es un paquete de R para explorar, analizar y visualizar
 datos de microbioma. Este tutorial recorre un ejemplo de su uso con
 datos de metabarcoding.
@@ -11,13 +13,25 @@ paquetes de Bioconductor y CRAN cubren el análisis de microbioma:
 `phyloseq` y `microbiome` trabajan con objetos `phyloseq`, `mia` y
 `miaViz` con `TreeSummarizedExperiment`, y `MicrobiotaProcess` con su
 propio contenedor tidy. MicroBioMeta los complementa: trabaja
-directamente con tablas simples y se enfoca en pasar de las tablas a una
-figura lista para publicar, con su estadística, en una sola llamada; usa
-números de Hill (taxonómicos, filogenéticos y funcionales) para la
-diversidad alfa y beta, y es composicional por defecto (CLR/Aitchison).
-La viñeta *MicroBioMeta, phyloseq y microbiome: una comparación breve*
-muestra las mismas figuras hechas con cada paquete, y *Usar MicroBioMeta
-con TreeSummarizedExperiment* muestra cómo usarlo desde un TSE.
+directamente con tablas simples o con un `TreeSummarizedExperiment` y se
+enfoca en pasar de las tablas a una figura lista para publicar, con su
+estadística, en una sola llamada; usa números de Hill (taxonómicos,
+filogenéticos y funcionales) para la diversidad alfa y beta, y es
+composicional por defecto (CLR/Aitchison).
+
+`mia` y `miaViz` trabajan con el mismo `TreeSummarizedExperiment` que
+MicroBioMeta y dan los bloques básicos (transformaciones, índices alfa,
+ordenaciones, PERMANOVA, RDA/CCA), que el usuario combina paso a paso.
+MicroBioMeta agrega, en una sola llamada, figuras con su estadística que
+allí no están disponibles como una sola función: números de Hill
+(taxonómicos, filogenéticos y funcionales) por grupo con pruebas,
+particiones de recambio y anidamiento, decaimiento con la distancia con
+prueba de Mantel, figuras de ALDEx2 y ANCOMBC2, importancia por random
+forest, heatmaps de correlación con variables ambientales, y diagramas
+de Venn y de Sankey. La viñeta *MicroBioMeta, phyloseq y microbiome: una
+comparación breve* muestra las mismas figuras hechas con cada paquete, y
+la sección *Dos formas de dar los datos* más abajo muestra cómo usarlo
+desde tablas o desde un TSE.
 
 ## Instalación
 
@@ -222,6 +236,82 @@ bacterianos con sus nombres válidamente publicados (por ejemplo,
 Taxonomy desde 2021. Un mensaje indica qué nombres se cambiaron (una vez
 por sesión).
 
+## Dos formas de dar los datos: tablas o TreeSummarizedExperiment
+
+Las funciones de `MicroBioMeta` reciben los datos de dos formas:
+
+- **Tablas simples**: la tabla de features con la columna `taxonomy`
+  (`table_bac` arriba) más la metadata como un data frame aparte
+  (`metadata_bacteria`), que se da en cada llamada con `metadata`.
+- **Un `TreeSummarizedExperiment` (TSE)**, el contenedor de Bioconductor
+  que usan `mia`, `miaViz` y paquetes relacionados: los conteos en un
+  assay, la taxonomía en `rowData`, la metadata de las muestras en
+  `colData` y, opcionalmente, un árbol filogenético en `rowTree`. La
+  metadata va dentro del objeto, así que no hace falta `metadata`.
+
+💡 **Si estás empezando con R, te recomendamos las tablas simples**: son
+los archivos que exporta tu pipeline y puedes abrirlos y revisarlos
+directamente. Si ya trabajas con Bioconductor (p. ej. con `mia`), usa el
+TSE.
+
+El resto de esta viñeta usa un TSE, armado con las mismas tablas:
+
+``` r
+
+library(TreeSummarizedExperiment)
+
+tse_bac <- TreeSummarizedExperiment(
+    assays = list(
+        counts = as.matrix(table_bac[, metadata_bacteria$SAMPLEID])
+    ),
+    rowData = data.frame(
+        taxonomy = table_bac$taxonomy, row.names = rownames(table_bac)
+    ),
+    colData = data.frame(metadata_bacteria,
+        row.names = metadata_bacteria$SAMPLEID, check.names = FALSE
+    )
+)
+
+tse_fung <- TreeSummarizedExperiment(
+    assays = list(
+        counts = as.matrix(table_fung[, metadata_fungi$SAMPLEID])
+    ),
+    rowData = data.frame(
+        taxonomy = table_fung$taxonomy, row.names = rownames(table_fung)
+    ),
+    colData = data.frame(metadata_fungi,
+        row.names = metadata_fungi$SAMPLEID, check.names = FALSE
+    )
+)
+tse_bac
+```
+
+    ## class: TreeSummarizedExperiment 
+    ## dim: 6045 79 
+    ## metadata(0):
+    ## assays(1): counts
+    ## rownames(6045): 772b1228e2f6cc1fdcb355cb47b90cd5
+    ##   d6727a85782ffd2a069dccc23adaf521 ... a8692f58acd6b0636d7bfcfaef2fdc68
+    ##   9f4e8f335f935b5389dbe1d7a4fba000
+    ## rowData names(1): taxonomy
+    ## colnames(79): 3.16RI 2.14RO ... 7.1RO 6.13RI
+    ## colData names(29): SAMPLEID BarcodeSequence ... Month Description
+    ## reducedDimNames(0):
+    ## mainExpName: NULL
+    ## altExpNames(0):
+    ## rowLinks: NULL
+    ## rowTree: NULL
+    ## colLinks: NULL
+    ## colTree: NULL
+
+Si usas `mia`, sus funciones de importación (p. ej.
+[`mia::importQIIME2()`](https://microbiome.github.io/mia/reference/importQIIME2.html))
+dan un TSE directamente. Para trabajar con un subconjunto de muestras,
+se subdivide el TSE (p. ej.
+`tse_bac[, tse_bac$Type_of_soil == "Roots"]`), y
+[`from_tse()`](https://steph0522.github.io/MicroBioMeta/reference/from_tse.md)
+devuelve las dos tablas a partir de un TSE.
+
 ## Exploración de la composición
 
 `MicroBioMeta` tiene varias funciones para explorar la composición,
@@ -267,6 +357,30 @@ archivo delimitado por tabuladores (con el nombre de `table_filename`)
 con las abundancias relativas (porcentajes) usadas para generar el
 gráfico.
 
+Las dos formas dan la misma figura. Con el TSE:
+
+``` r
+
+abundance_bar_plot(
+    table = tse_bac,
+    taxonomy_db = "silva",
+    level = "phylum",
+    top_n = 15,
+    x_col = "Type_of_soil",
+    facet_by = "Treatment",
+    add_remained = TRUE,
+    label = "Phylum",
+    x_label_angle = 45,
+    save_table = FALSE
+)
+```
+
+    ## Phylum names were updated to their validly published names (Oren & Garrity 2021, used by NCBI Taxonomy): Actinobacteriota -> Actinomycetota, Campilobacterota -> Campylobacterota, Chloroflexi -> Chloroflexota, Cyanobacteria -> Cyanobacteriota, Firmicutes -> Bacillota, Proteobacteria -> Pseudomonadota (shown once per session).
+
+![](metabarcoding_es_files/figure-html/bar-1-1.png)
+
+Con las tablas simples, `metadata` se da en la llamada:
+
 ``` r
 
 abundance_bar_plot(
@@ -284,15 +398,10 @@ abundance_bar_plot(
 )
 ```
 
-    ## Phylum names were updated to their validly published names (Oren & Garrity 2021, used by NCBI Taxonomy): Actinobacteriota -> Actinomycetota, Campilobacterota -> Campylobacterota, Chloroflexi -> Chloroflexota, Cyanobacteria -> Cyanobacteriota, Firmicutes -> Bacillota, Proteobacteria -> Pseudomonadota (shown once per session).
-
-![](metabarcoding_es_files/figure-html/bar-1-1.png)
-
 ``` r
 
 abundance_bar_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Treatment",
     facet_by = "Type_of_soil",
     add_remained = TRUE,
@@ -317,8 +426,7 @@ taxón entre figuras:
 ``` r
 
 abundance_bar_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Treatment",
     facet_by = "Type_of_soil",
     add_remained = TRUE,
@@ -333,8 +441,7 @@ abundance_bar_plot(
 ``` r
 
 abundance_bar_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Treatment",
     facet_by = "Type_of_soil",
     top_n = 10,
@@ -398,8 +505,7 @@ treatment_colors <- c(TC = "#CC6677", TD = "#332288", TED = "#999933")
 ``` r
 
 abundance_heatmap_plot(
-    table = table_bac,
-    metadata = metadata_bacteria,
+    table = tse_bac,
     top_n = 20,
     show_column_names = FALSE,
     condition1 = "Type_of_soil",
@@ -414,8 +520,7 @@ abundance_heatmap_plot(
 ``` r
 
 abundance_heatmap_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     top_n = 20,
     show_column_names = FALSE,
     condition1 = "Type_of_soil",
@@ -456,7 +561,7 @@ archivo HTML**.
 ``` r
 
 sankey_bacteria <- abundance_sankey_plot(
-    table       = table_bac,
+    table       = tse_bac,
     maxn        = 10,
     width       = 950,
     height      = 650,
@@ -500,7 +605,7 @@ tenerlo en cuenta (o rarefaccionar) antes de comparar grupos.
 
 ``` r
 
-alpha_hill_corr_plot(table = table_bac)
+alpha_hill_corr_plot(table = tse_bac)
 ```
 
 ![](metabarcoding_es_files/figure-html/hill-corr-1.png)
@@ -527,8 +632,7 @@ muestra.
 ``` r
 
 alpha_hill_plot(
-    table = table_bac,
-    metadata = metadata_bacteria,
+    table = tse_bac,
     x_col = "Treatment",
     fill_col = "Treatment",
     group_colors = treatment_colors,
@@ -549,8 +653,7 @@ tratamiento:
 ``` r
 
 alpha_hill_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     facet_by = "Treatment",
@@ -581,8 +684,7 @@ microscópicos de arriba con `"safe"`:
 ``` r
 
 alpha_hill_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     facet_by = "Treatment",
@@ -600,8 +702,7 @@ de diversidad alfa:
 ``` r
 
 alpha_diversity_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Treatment",
     fill_col = "Treatment",
     group_colors = treatment_colors,
@@ -632,8 +733,7 @@ del eje y en vez de una compartida, como abajo:
 ``` r
 
 alpha_diversity_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Treatment",
     fill_col = "Treatment",
     group_colors = treatment_colors,
@@ -655,8 +755,7 @@ filas y los grupos de `facet_by` en columnas:
 ``` r
 
 alpha_hill_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     facet_by = "Treatment",
@@ -687,12 +786,12 @@ y `Rhizosphere` para una comparación más limpia:
 
 ``` r
 
-metadata_bacteria_decay <- metadata_bacteria %>%
-    filter(Type_of_soil %in% c("Bulk soil", "Rhizosphere"))
+tse_bac_decay <- tse_bac[
+    , tse_bac$Type_of_soil %in% c("Bulk soil", "Rhizosphere")
+]
 
 alpha_decay_plot(
-    table = table_bac,
-    metadata = metadata_bacteria_decay,
+    table = tse_bac_decay,
     cont_var = "pH",
     group_col = "Type_of_soil",
     x_axis_title = "Soil pH"
@@ -716,8 +815,7 @@ Generamos un diagrama de Venn agrupando muestras según el tratamiento
 ``` r
 
 venn_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     merge_by = "Treatment",
     min_prevalence = 0
 )
@@ -737,7 +835,9 @@ La función
 realiza esta agregación agrupando los features que están en el mismo
 nivel de taxonomía y sumando sus conteos.
 
-La función retorna una **lista con dos elementos**:
+Con un TSE, la función retorna un TSE con los conteos colapsados (y el
+mismo `colData`), que puede ir directo a cualquier otra función. Con un
+data frame, retorna una **lista con dos elementos**:
 
 - **`collapsed_table`**: una tabla de abundancia en formato ancho, donde
   las filas corresponden a los taxones colapsados en el nivel
@@ -752,14 +852,13 @@ de Venn para visualizar los géneros compartidos.
 
 ``` r
 
-table_genus <- collapse_table(
-    table = table_fung,
+tse_genus <- collapse_table(
+    table = tse_fung,
     level = "genus"
 )
 
 venn_plot(
-    table = table_genus$collapsed_table,
-    metadata = metadata_fungi,
+    table = tse_genus,
     merge_by = "Treatment"
 )
 ```
@@ -787,8 +886,7 @@ es 0 por defecto, lo que significa que no se aplica ningún filtro.
 ``` r
 
 venn_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     merge_by = "Treatment",
     min_prevalence = 0.2
 )
@@ -803,8 +901,7 @@ La función también permite colores personalizados para los grupos.
 ``` r
 
 venn_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     merge_by = "Treatment",
     min_prevalence = 0,
     group_colors = treatment_colors
@@ -821,8 +918,7 @@ generar el diagrama usando **ggVennDiagram**.
 ``` r
 
 venn_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     merge_by = "Treatment",
     method = "ggvenndiagram"
 )
@@ -885,8 +981,7 @@ más.
 
 set.seed(123)
 beta_ord_plot(
-    table = table_bac,
-    metadata = metadata_bacteria,
+    table = tse_bac,
     distance = "compositional",
     mc_samples = 128,
     ordination = "PCA",
@@ -908,8 +1003,7 @@ parte de configuraciones al azar, así que aquí también se usa
 
 set.seed(123)
 beta_ord_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     group_col = "Type_of_soil",
     shape_col = "Treatment",
     distance = "aitchison",
@@ -1002,10 +1096,9 @@ en café y azul verdoso:
 ``` r
 
 set.seed(123)
-two_soils <- metadata_fungi[metadata_fungi$Type_of_soil %in% c("Rhizosphere", "Roots"), ]
+two_soils <- tse_fung[, tse_fung$Type_of_soil %in% c("Rhizosphere", "Roots")]
 beta_ord_plot(
-    table = table_fung,
-    metadata = two_soils,
+    table = two_soils,
     group_col = "Type_of_soil",
     shape_col = "Treatment",
     distance = "aitchison",
@@ -1013,8 +1106,6 @@ beta_ord_plot(
     palette = "earth"
 )
 ```
-
-    ## 24 sample(s) of the table are not in metadata and were left out: 2.15NR, 2.3NR, 3.4NR, 5.8NR, 4.12NR, 6.16NR, ...
 
     ## Run 0 stress 0.1613579 
     ## Run 1 stress 0.167936 
@@ -1121,8 +1212,7 @@ o guardar con
 
 set.seed(123)
 beta_test_table(
-    table = table_bac,
-    metadata = metadata_bacteria,
+    table = tse_bac,
     formula_str = "Type_of_soil*Treatment",
     distance = "compositional",
     mc_samples = 128,
@@ -1152,8 +1242,7 @@ beta_test_table(
 
 set.seed(123)
 beta_test_table(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     formula_str = "Type_of_soil*Treatment",
     distance = "aitchison",
     test = "permanova",
@@ -1181,8 +1270,7 @@ muestras según variables de metadatos.
 ``` r
 
 beta_partition_ord_plot(
-    table = table_bac,
-    metadata = metadata_bacteria,
+    table = tse_bac,
     family = "jaccard",
     group_col = "Type_of_soil",
     shape_col = "Treatment",
@@ -1195,8 +1283,7 @@ beta_partition_ord_plot(
 ``` r
 
 beta_partition_ord_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     family = "jaccard",
     group_col = "Type_of_soil",
     shape_col = "Treatment",
@@ -1237,8 +1324,9 @@ otro compartimento **contra Roots**, descartando las autocomparaciones:
 
 ``` r
 
-groups_bac <- setdiff(unique(as.character(metadata_bacteria$Type_of_soil)), "Roots")
-vs_roots_bac <- paste0(pmin(groups_bac, "Roots"), "_vs_", pmax(groups_bac, "Roots"))
+groups_bac <- setdiff(unique(tse_bac$Type_of_soil), "Roots")
+vs_roots_bac <- paste0(pmin(groups_bac, "Roots"), "_vs_", pmax(groups_bac,
+    "Roots"))
 # each comparison takes the color of the group compared with Roots
 vs_roots_colors <- c(
     "Bulk soil_vs_Roots" = "#E69F00",
@@ -1266,8 +1354,7 @@ el gráfico.
 ``` r
 
 beta_dissimilarity_plot(
-    table = table_bac,
-    metadata = metadata_bacteria,
+    table = tse_bac,
     comparison_condition1 = vs_roots_bac,
     group_colors = vs_roots_colors,
     condition1_col = "Type_of_soil",
@@ -1290,15 +1377,15 @@ subconjunto de los taxones de la otra), aquí con la familia Sørensen:
 
 ``` r
 
-groups_fung <- setdiff(unique(as.character(metadata_fungi$Type_of_soil)), "Roots")
-vs_roots_fung <- paste0(pmin(groups_fung, "Roots"), "_vs_", pmax(groups_fung, "Roots"))
+groups_fung <- setdiff(unique(tse_fung$Type_of_soil), "Roots")
+vs_roots_fung <- paste0(pmin(groups_fung, "Roots"), "_vs_", pmax(groups_fung,
+    "Roots"))
 ```
 
 ``` r
 
 beta_dissimilarity_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     comparison_condition1 = vs_roots_fung,
     group_colors = vs_roots_colors,
     condition1_col = "Type_of_soil",
@@ -1363,9 +1450,9 @@ una comparación estadística entre las cajas de cada faceta, como en
 ``` r
 
 beta_turnover_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
-    comparison_condition1 = c("Rhizosphere_vs_Roots", "Rhizosphere_vs_Rhizosphere"),
+    table = tse_fung,
+    comparison_condition1 = c("Rhizosphere_vs_Roots",
+        "Rhizosphere_vs_Rhizosphere"),
     condition1_col = "Type_of_soil",
     condition2_col = "Treatment",
     facet_colors = "#5D478B",
@@ -1405,19 +1492,17 @@ loc_coords <- data.frame(
     lat = 19.0 + seq(0, 0.8, length.out = 9),
     lon = -99.0 + seq(0, 0.8, length.out = 9)
 )
-metadata_bacteria$lat <- loc_coords$lat[match(metadata_bacteria$Loc, loc_coords$Loc)]
-metadata_bacteria$lon <- loc_coords$lon[match(metadata_bacteria$Loc, loc_coords$Loc)]
+tse_bac$lat <- loc_coords$lat[match(tse_bac$Loc, loc_coords$Loc)]
+tse_bac$lon <- loc_coords$lon[match(tse_bac$Loc, loc_coords$Loc)]
 
 # filtrando uncultivated
-metadata_bacteria_decay <- metadata_bacteria %>%
-    filter(Type_of_soil != "Uncultivated")
+tse_bac_decay <- tse_bac[, tse_bac$Type_of_soil != "Uncultivated"]
 ```
 
 ``` r
 
 beta_decay_plot(
-    table     = table_bac,
-    metadata  = metadata_bacteria_decay,
+    table     = tse_bac_decay,
     lat_col   = "lat",
     lon_col   = "lon",
     distance  = "jaccard",
@@ -1479,12 +1564,7 @@ Primero, conservamos solo dos compartimentos de suelo, **Bulk soil** y
 
 ``` r
 
-metadata_bacteria_compar <- metadata_bacteria %>%
-    filter(Type_of_soil == "Roots" | Type_of_soil == "Bulk soil")
-
-table_bacteria_compar <- table_bacteria[match(metadata_bacteria_compar$SAMPLEID, colnames(table_bacteria))]
-
-table_bac_compar <- merge_feature_taxonomy(table_bacteria_compar, taxonomy_bacteria)
+tse_bac_compar <- tse_bac[, tse_bac$Type_of_soil %in% c("Bulk soil", "Roots")]
 ```
 
 Podemos visualizar la abundancia diferencial usando un **volcano plot**.
@@ -1502,8 +1582,7 @@ siendo significativos después de la corrección (puntos de color); con
 
 set.seed(123)
 aldex_volcano_plot(
-    table = table_bac_compar,
-    metadata = metadata_bacteria_compar,
+    table = tse_bac_compar,
     group_col = "Type_of_soil",
     type = "volcano",
     label_size = 3,
@@ -1547,8 +1626,7 @@ dispersos antes de la prueba y evita el error.
 ``` r
 
 ancombc_plot(
-    table = table_bac_compar,
-    metadata = metadata_bacteria_compar,
+    table = tse_bac_compar,
     group_col = "Type_of_soil",
     level = "Phylum",
     min_prevalence = 0.5,
@@ -1569,14 +1647,10 @@ que el heatmap sea legible:
 
 ``` r
 
-metadata_bacteria_3 <- metadata_bacteria %>%
-    filter(Type_of_soil != "Uncultivated")
-
-table_bac_3 <- table_bac[, c(match(metadata_bacteria_3$SAMPLEID, colnames(table_bac)), ncol(table_bac))]
+tse_bac_3 <- tse_bac[, tse_bac$Type_of_soil != "Uncultivated"]
 
 ancombc_plot(
-    table           = table_bac_3,
-    metadata        = metadata_bacteria_3,
+    table           = tse_bac_3,
     group_col       = "Type_of_soil",
     level           = "Phylum",
     min_prevalence  = 0.3,
@@ -1608,16 +1682,9 @@ pero visualizamos los resultados con un **heatmap**. Esta función usa
 
 ``` r
 
-metadata_fungi_compar <- metadata_fungi %>%
-    filter(Type_of_soil == "Bulk soil" | Type_of_soil == "Roots")
-
-table_fungi_compar <- table_fung[match(metadata_fungi_compar$SAMPLEID, colnames(table_fung))]
-
-table_fung_compar <- merge_feature_taxonomy(table_fungi_compar, taxonomy_fungi)
+tse_fung_compar <- tse_fung[, tse_fung$Type_of_soil %in% c("Bulk soil",
+    "Roots")]
 ```
-
-    ## Warning in merge_feature_taxonomy(table_fungi_compar, taxonomy_fungi): 17
-    ## taxonomy IDs are not present in the table and will be excluded from the result.
 
 Como en el volcano plot, por defecto el heatmap conserva los taxones con
 un valor p ajustado por Benjamini-Hochberg menor a 0.05
@@ -1630,8 +1697,7 @@ del efecto, la clase de valor p y la diferencia entre grupos:
 
 set.seed(123)
 aldex_heatmap_plot(
-    table = table_fung_compar,
-    metadata = metadata_fungi_compar,
+    table = tse_fung_compar,
     group_col = "Type_of_soil"
 )
 ```
@@ -1653,8 +1719,7 @@ los taxones que mejor predicen el compartimento de suelo:
 ``` r
 
 random_forest_lollipop_plot(
-    table = table_bac,
-    metadata = metadata_bacteria,
+    table = tse_bac,
     top_n = 10,
     variable_to_predict = "Type_of_soil"
 )
@@ -1668,8 +1733,7 @@ entre dos condiciones pueden visualizarse con:
 ``` r
 
 ratios_bubble_plot(
-    table = table_fung_compar,
-    metadata = metadata_fungi_compar,
+    table = tse_fung_compar,
     group_col = "Type_of_soil",
     top_n = 20,
     condition_A = "Roots",
@@ -1720,8 +1784,7 @@ Ejemplo usando **abundancias a nivel de phylum**:
 ``` r
 
 corr_env_abund_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     env_vars = env_vars_fung,
     level = "phylum",
     save_table = FALSE
@@ -1738,8 +1801,7 @@ en vez de celdas:
 ``` r
 
 corr_env_abund_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     env_vars = env_vars_fung,
     level = "phylum",
     save_table = FALSE,
@@ -1763,8 +1825,7 @@ vectores ambientales:
 ``` r
 
 cca_rda_biplot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     env_vars = c("pH", "TN", "WHC", "EC", "Clay"),
     analysis = "RDA",
     show_all_env_vectors = TRUE,
@@ -1876,102 +1937,79 @@ sessionInfo()
     ## tzcode source: internal
     ## 
     ## attached base packages:
-    ## [1] stats     graphics  grDevices utils     datasets  methods   base     
+    ## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+    ## [8] base     
     ## 
     ## other attached packages:
-    ## [1] doRNG_1.8.6.3       rngtools_1.5.2      foreach_1.5.2      
-    ## [4] ggplot2_4.0.3       tibble_3.3.1        dplyr_1.2.1        
-    ## [7] MicroBioMeta_0.99.3 BiocStyle_2.40.0   
+    ##  [1] doRNG_1.8.6.3                   rngtools_1.5.2                 
+    ##  [3] foreach_1.5.2                   TreeSummarizedExperiment_2.20.0
+    ##  [5] Biostrings_2.80.1               XVector_0.52.0                 
+    ##  [7] SingleCellExperiment_1.34.0     SummarizedExperiment_1.42.0    
+    ##  [9] Biobase_2.72.0                  GenomicRanges_1.64.0           
+    ## [11] Seqinfo_1.2.0                   IRanges_2.46.0                 
+    ## [13] S4Vectors_0.50.1                BiocGenerics_0.58.1            
+    ## [15] generics_0.1.4                  MatrixGenerics_1.24.0          
+    ## [17] matrixStats_1.5.0               ggplot2_4.0.3                  
+    ## [19] tibble_3.3.1                    dplyr_1.2.1                    
+    ## [21] MicroBioMeta_0.99.3             BiocStyle_2.40.0               
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] fs_2.1.0                    matrixStats_1.5.0          
-    ##   [3] httr_1.4.8                  betapart_1.6.1             
-    ##   [5] RColorBrewer_1.1-3          doParallel_1.0.17          
-    ##   [7] numDeriv_2016.8-1.1         tools_4.6.1                
-    ##   [9] backports_1.5.1             R6_2.6.1                   
-    ##  [11] vegan_2.7-5                 mgcv_1.9-4                 
-    ##  [13] GetoptLong_1.1.1            permute_0.9-10             
-    ##  [15] withr_3.0.3                 gridExtra_2.3.1            
-    ##  [17] cli_3.6.6                   Biobase_2.72.0             
-    ##  [19] textshaping_1.0.5           Cairo_1.7-0                
-    ##  [21] sandwich_3.1-2              labeling_0.4.3             
-    ##  [23] sass_0.4.10                 mvtnorm_1.4-2              
-    ##  [25] S7_0.2.2                    randomForest_4.7-1.2       
-    ##  [27] readr_2.2.0                 proxy_0.4-29               
-    ##  [29] pkgdown_2.2.1               systemfonts_1.3.2          
-    ##  [31] foreign_0.8-91              itertools_0.1-3            
-    ##  [33] readxl_1.5.0                rstudioapi_0.19.0          
-    ##  [35] generics_0.1.4              ggVennDiagram_1.5.7        
-    ##  [37] shape_1.4.6.1               gtools_3.9.5               
-    ##  [39] car_3.1-5                   Matrix_1.7-5               
-    ##  [41] interp_1.1-6                DescTools_0.99.60          
-    ##  [43] S4Vectors_0.50.1            abind_1.4-8                
-    ##  [45] lifecycle_1.0.5             multcomp_1.4-31            
-    ##  [47] yaml_2.3.12                 carData_3.0-6              
-    ##  [49] SummarizedExperiment_1.42.0 SparseArray_1.12.2         
-    ##  [51] grid_4.6.1                  crayon_1.5.3               
-    ##  [53] lattice_0.22-9              haven_2.5.5                
-    ##  [55] cowplot_1.2.0               magick_2.9.1               
-    ##  [57] pillar_1.11.1               knitr_1.51                 
-    ##  [59] ComplexHeatmap_2.28.0       rcdd_1.6-1                 
-    ##  [61] GenomicRanges_1.64.0        rjson_0.2.23               
-    ##  [63] boot_1.3-32                 gld_2.6.8                  
-    ##  [65] codetools_0.2-20            fastmatch_1.1-8            
-    ##  [67] picante_1.8.2               glue_1.8.1                 
-    ##  [69] ggvenn_0.1.19               data.table_1.18.4          
-    ##  [71] vctrs_0.7.3                 png_0.1-9                  
-    ##  [73] Rdpack_2.6.6                cellranger_1.1.0           
-    ##  [75] gtable_0.3.6                cachem_1.1.0               
-    ##  [77] zigg_0.0.2                  xfun_0.60                  
-    ##  [79] rbibutils_2.4.1             S4Arrays_1.12.0            
-    ##  [81] Rfast_2.1.5.2               Seqinfo_1.2.0              
-    ##  [83] reformulas_0.4.4            survival_3.8-9             
-    ##  [85] hillR_0.5.2                 geometry_0.5.2             
-    ##  [87] iterators_1.0.14            TH.data_1.1-5              
-    ##  [89] directlabels_2026.4.23      nlme_3.1-169               
-    ##  [91] ANCOMBC_2.14.0              data.tree_1.2.0            
-    ##  [93] bslib_0.11.0                otel_0.2.0                 
-    ##  [95] rpart_4.1.27                colorspace_2.1-3           
-    ##  [97] BiocGenerics_0.58.1         Hmisc_5.2-6                
-    ##  [99] nnet_7.3-20                 NADA_1.6-1.2               
-    ## [101] Exact_3.3                   tidyselect_1.2.1           
-    ## [103] compiler_4.6.1              htmlTable_2.5.0            
-    ## [105] expm_1.0-0                  desc_1.4.3                 
-    ## [107] DelayedArray_0.38.2         bookdown_0.47              
-    ## [109] checkmate_2.3.4             scales_1.4.0               
-    ## [111] quadprog_1.5-8              stringr_1.6.0              
-    ## [113] digest_0.6.39               minqa_1.2.8                
-    ## [115] rmarkdown_2.31              XVector_0.52.0             
-    ## [117] htmltools_0.5.9             pkgconfig_2.0.3            
-    ## [119] jpeg_0.1-11                 base64enc_0.1-6            
-    ## [121] lme4_2.0-1                  MatrixGenerics_1.24.0      
-    ## [123] fastmap_1.2.0               rlang_1.3.0                
-    ## [125] GlobalOptions_0.1.4         htmlwidgets_1.6.4          
-    ## [127] zCompositions_1.6.2         ggh4x_0.3.1                
-    ## [129] farver_2.1.2                jquerylib_0.1.4            
-    ## [131] zoo_1.8-15                  jsonlite_2.0.0             
-    ## [133] energy_1.7-12               BiocParallel_1.46.0        
-    ## [135] magrittr_2.0.5              Formula_1.2-5              
-    ## [137] patchwork_1.3.2             geosphere_1.6-8            
-    ## [139] Rcpp_1.1.2                  ape_5.8-1                  
-    ## [141] stringi_1.8.7               rootSolve_1.8.2.4          
-    ## [143] MASS_7.3-65                 parallel_4.6.1             
-    ## [145] ggrepel_0.9.8               forcats_1.0.1              
-    ## [147] doSNOW_1.0.20               lmom_3.3                   
-    ## [149] deldir_2.0-4                splines_4.6.1              
-    ## [151] multtest_2.68.0             hms_1.1.4                  
-    ## [153] circlize_0.4.18             ALDEx2_1.44.0              
-    ## [155] igraph_2.3.3                ggpubr_1.0.0               
-    ## [157] ggsignif_0.6.4              stats4_4.6.1               
-    ## [159] magic_1.6-1                 evaluate_1.0.5             
-    ## [161] latticeExtra_0.6-31         RcppParallel_5.1.11-2      
-    ## [163] BiocManager_1.30.27         nloptr_2.2.1               
-    ## [165] tzdb_0.5.0                  networkD3_0.4.1            
-    ## [167] tidyr_1.3.2                 purrr_1.2.2                
-    ## [169] clue_0.3-68                 broom_1.0.13               
-    ## [171] e1071_1.7-17                rstatix_1.1.0              
-    ## [173] viridisLite_0.4.3           class_7.3-23               
-    ## [175] ragg_1.5.2                  gsl_2.1-9                  
-    ## [177] truncnorm_1.0-9             snow_0.4-4                 
-    ## [179] minpack.lm_1.2-4            lmerTest_3.2-1             
-    ## [181] IRanges_2.46.0              cluster_2.1.8.2
+    ##   [1] fs_2.1.0               httr_1.4.8             betapart_1.6.1        
+    ##   [4] RColorBrewer_1.1-3     doParallel_1.0.17      numDeriv_2016.8-1.1   
+    ##   [7] tools_4.6.1            backports_1.5.1        R6_2.6.1              
+    ##  [10] vegan_2.7-5            lazyeval_0.2.3         mgcv_1.9-4            
+    ##  [13] GetoptLong_1.1.1       permute_0.9-10         withr_3.0.3           
+    ##  [16] gridExtra_2.3.1        cli_3.6.6              textshaping_1.1.0     
+    ##  [19] Cairo_1.7-0            sandwich_3.1-2         labeling_0.4.3        
+    ##  [22] sass_0.4.10            mvtnorm_1.4-2          S7_0.2.2              
+    ##  [25] randomForest_4.7-1.2   readr_2.2.0            proxy_0.4-29          
+    ##  [28] pkgdown_2.2.1          systemfonts_1.3.5      yulab.utils_0.2.4     
+    ##  [31] foreign_0.8-91         itertools_0.1-3        readxl_1.5.0          
+    ##  [34] rstudioapi_0.19.0      ggVennDiagram_1.5.7    shape_1.4.6.1         
+    ##  [37] gtools_3.9.5           car_3.1-5              Matrix_1.7-5          
+    ##  [40] interp_1.1-6           DescTools_0.99.60      abind_1.4-8           
+    ##  [43] lifecycle_1.0.5        multcomp_1.4-31        yaml_2.3.12           
+    ##  [46] carData_3.0-6          SparseArray_1.12.2     grid_4.6.1            
+    ##  [49] crayon_1.5.3           lattice_0.22-9         haven_2.5.5           
+    ##  [52] cowplot_1.2.0          magick_2.9.1           pillar_1.11.1         
+    ##  [55] knitr_1.51             ComplexHeatmap_2.28.0  rcdd_1.6-1            
+    ##  [58] rjson_0.2.23           boot_1.3-32            gld_2.6.8             
+    ##  [61] codetools_0.2-20       fastmatch_1.1-8        picante_1.8.2         
+    ##  [64] glue_1.8.1             ggvenn_0.1.19          data.table_1.18.4     
+    ##  [67] vctrs_0.7.3            png_0.1-9              treeio_1.36.1         
+    ##  [70] Rdpack_2.6.6           cellranger_1.1.0       gtable_0.3.6          
+    ##  [73] cachem_1.1.0           zigg_0.0.2             xfun_0.60             
+    ##  [76] rbibutils_2.4.1        S4Arrays_1.12.0        Rfast_2.1.5.2         
+    ##  [79] reformulas_0.4.4       survival_3.8-9         hillR_0.5.2           
+    ##  [82] geometry_0.5.2         iterators_1.0.14       TH.data_1.1-5         
+    ##  [85] directlabels_2026.4.23 nlme_3.1-169           ANCOMBC_2.14.0        
+    ##  [88] data.tree_1.2.0        bslib_0.11.0           otel_0.2.0            
+    ##  [91] rpart_4.1.27           colorspace_2.1-3       Hmisc_5.2-6           
+    ##  [94] nnet_7.3-20            NADA_1.6-1.2           Exact_3.3             
+    ##  [97] tidyselect_1.2.1       compiler_4.6.1         htmlTable_2.5.0       
+    ## [100] expm_1.0-0             desc_1.4.3             DelayedArray_0.38.2   
+    ## [103] bookdown_0.47          checkmate_2.3.4        scales_1.4.0          
+    ## [106] quadprog_1.5-8         rappdirs_0.3.4         stringr_1.6.0         
+    ## [109] digest_0.6.39          minqa_1.2.8            rmarkdown_2.31        
+    ## [112] htmltools_0.5.9        pkgconfig_2.0.3        jpeg_0.1-11           
+    ## [115] base64enc_0.1-6        lme4_2.0-1             fastmap_1.2.0         
+    ## [118] rlang_1.3.0            GlobalOptions_0.1.4    htmlwidgets_1.6.4     
+    ## [121] zCompositions_1.6.2    ggh4x_0.3.1            farver_2.1.2          
+    ## [124] jquerylib_0.1.4        zoo_1.8-15             jsonlite_2.0.0        
+    ## [127] energy_1.7-12          BiocParallel_1.46.0    magrittr_2.0.5        
+    ## [130] Formula_1.2-5          patchwork_1.3.2        geosphere_1.6-8       
+    ## [133] Rcpp_1.1.2             ape_5.8-1              stringi_1.8.7         
+    ## [136] rootSolve_1.8.2.4      MASS_7.3-65            parallel_4.6.1        
+    ## [139] ggrepel_0.9.8          forcats_1.0.1          doSNOW_1.0.20         
+    ## [142] lmom_3.3               deldir_2.0-4           splines_4.6.1         
+    ## [145] multtest_2.68.0        hms_1.1.4              circlize_0.4.18       
+    ## [148] ALDEx2_1.44.0          igraph_2.3.3           ggpubr_1.0.0          
+    ## [151] ggsignif_0.6.4         magic_1.6-1            evaluate_1.0.5        
+    ## [154] latticeExtra_0.6-31    RcppParallel_5.1.11-2  BiocManager_1.30.27   
+    ## [157] nloptr_2.2.1           tzdb_0.5.0             networkD3_0.4.1       
+    ## [160] tidyr_1.3.2            purrr_1.2.2            clue_0.3-68           
+    ## [163] broom_1.0.13           e1071_1.7-17           tidytree_0.4.8        
+    ## [166] rstatix_1.1.0          viridisLite_0.4.3      class_7.3-23          
+    ## [169] ragg_1.5.2             gsl_2.1-9              truncnorm_1.0-9       
+    ## [172] snow_0.4-4             minpack.lm_1.2-4       lmerTest_3.2-1        
+    ## [175] cluster_2.1.8.2

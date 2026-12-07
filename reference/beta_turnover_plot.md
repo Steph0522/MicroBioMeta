@@ -146,7 +146,8 @@ beta_turnover_plot(
 - save_table:
 
   Logical. If `TRUE`, saves the turnover table as a tab-delimited file.
-  Default `FALSE`.
+  Default `FALSE`. Nothing is written to disk unless
+  `save_table = TRUE`.
 
 - table_filename:
 
@@ -175,10 +176,12 @@ treatment) and facets by it, so the comparison is not confounded by it.
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 colnames(metadata)[1] <- "OTUID"
 
@@ -188,8 +191,10 @@ colnames(metadata)[1] <- "OTUID"
 beta_turnover_plot(
     table = table,
     metadata = metadata,
-    comparison_condition1 = c("Rhizosphere_vs_Roots", "Rhizosphere_vs_Rhizosphere"),
-    comparison_condition2 = c("Control_vs_Control", "Moderate_drought_vs_Moderate_drought"),
+    comparison_condition1 = c("Rhizosphere_vs_Roots",
+        "Rhizosphere_vs_Rhizosphere"),
+    comparison_condition2 = c("Control_vs_Control",
+        "Moderate_drought_vs_Moderate_drought"),
     condition1_col = "Location",
     condition2_col = "Treatment",
     facet_colors = c("#5D478B", "#8B668B"),

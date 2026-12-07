@@ -15,7 +15,3 @@
 - [Amplicón](https://steph0522.github.io/MicroBioMeta/articles/metabarcoding_es.md):
 - [Metagenomic](https://steph0522.github.io/MicroBioMeta/articles/metagenomic.md):
 - [Metagenómica](https://steph0522.github.io/MicroBioMeta/articles/metagenomic_es.md):
-- [Using MicroBioMeta with
-  TreeSummarizedExperiment](https://steph0522.github.io/MicroBioMeta/articles/tse.md):
-- [Usar MicroBioMeta con
-  TreeSummarizedExperiment](https://steph0522.github.io/MicroBioMeta/articles/tse_es.md):

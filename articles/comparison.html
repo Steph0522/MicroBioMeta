@@ -37,14 +37,12 @@
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
-    <li><a class="dropdown-item" href="../articles/tse.html">TreeSummarizedExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
-    <li><a class="dropdown-item" href="../articles/tse_es.html">TreeSummarizedExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
   </ul>
 </li>
@@ -79,6 +77,9 @@
 
     
     
+<div class="section level2">
+<h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
+</h2>
 <p>This vignette makes the same two figures, a composition bar plot and
 an alpha diversity plot, with MicroBioMeta, <code>phyloseq</code> and
 <code>microbiome</code>. It is not a benchmark: it shows how the
@@ -86,6 +87,17 @@ workflow differs. <code>phyloseq</code> and <code>microbiome</code> are
 built around a <code>phyloseq</code> object that the user assembles and
 transforms step by step; MicroBioMeta focuses on getting a finished
 figure, with its statistics, in one call.</p>
+<p><code>mia</code> and <code>miaViz</code> work on the same
+<code>TreeSummarizedExperiment</code> as MicroBioMeta and provide the
+building blocks (transformations, alpha indices, ordinations, PERMANOVA,
+RDA/CCA), which the user combines step by step. MicroBioMeta adds, in
+one call, figures with their statistics that are not available there as
+a single function: Hill numbers (taxonomic, phylogenetic and functional)
+by group with tests, turnover/nestedness partitions, distance-decay with
+a Mantel test, ALDEx2 and ANCOMBC2 figures, random forest importance,
+correlation heatmaps with environmental variables, and Venn and Sankey
+diagrams.</p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -118,11 +130,13 @@ fungi).</p>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"metadata_fungi.txt"</span>, package <span class="op">=</span> <span class="st">"MicroBioMeta"</span><span class="op">)</span>,</span>
 <span>    check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">metadata_fungi</span> <span class="op">&lt;-</span> <span class="va">metadata_fungi</span><span class="op">[</span><span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">metadata_fungi</span> <span class="op">&lt;-</span> <span class="va">metadata_fungi</span><span class="op">[</span><span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">table_fungi</span> <span class="op">&lt;-</span> <span class="va">table_fungi</span><span class="op">[</span>, <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">]</span></span></code></pre></div>
 <p>MicroBioMeta only needs the taxonomy added to the table:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">table_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">table_fungi</span>, taxonomy <span class="op">=</span> <span class="va">taxonomy_fungi</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">table_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">table_fungi</span>,</span>
+<span>    taxonomy <span class="op">=</span> <span class="va">taxonomy_fungi</span><span class="op">)</span></span></code></pre></div>
 <p><code>phyloseq</code> and <code>microbiome</code> need a
 <code>phyloseq</code> object, with the taxonomy split into one column
 per rank:</p>
@@ -171,7 +185,8 @@ sample; grouping and averaging need extra steps.</p>
 <p><strong>microbiome</strong>: aggregate the rare phyla and average by
 group.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ps_rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/aggregate_rare.html" class="external-link">aggregate_rare</a></span><span class="op">(</span><span class="va">ps</span>, level <span class="op">=</span> <span class="st">"Phylum"</span>, detection <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">100</span>, prevalence <span class="op">=</span> <span class="fl">10</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ps_rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/aggregate_rare.html" class="external-link">aggregate_rare</a></span><span class="op">(</span><span class="va">ps</span>, level <span class="op">=</span> <span class="st">"Phylum"</span>, detection <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">100</span>,</span>
+<span>    prevalence <span class="op">=</span> <span class="fl">10</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">ps_rel</span> <span class="op">&lt;-</span> <span class="fu">microbiome</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">ps_rel</span>, <span class="st">"compositional"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/plot_composition.html" class="external-link">plot_composition</a></span><span class="op">(</span><span class="va">ps_rel</span>, average_by <span class="op">=</span> <span class="st">"Type_of_soil"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_files/figure-html/bar-microbiome-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
@@ -222,8 +237,8 @@ metadata and plot yourself.</p>
 <li>
 <strong>Plain tables in.</strong> It starts from the tables that
 QIIME 2 or Kraken2 export; no object has to be built first (a
-<code>TreeSummarizedExperiment</code> is also accepted, see the TSE
-vignette).</li>
+<code>TreeSummarizedExperiment</code> is also accepted, see the
+Metabarcoding vignette).</li>
 <li>
 <strong>One call per figure.</strong> Grouping, averaging, faceting,
 colours and the statistical test are arguments of the same
@@ -272,7 +287,7 @@ function.</p>
 <span><span class="co">##   [3] magrittr_2.0.5              ade4_1.7-24                </span></span>
 <span><span class="co">##   [5] otel_0.2.0                  matrixStats_1.5.0          </span></span>
 <span><span class="co">##   [7] compiler_4.6.1              mgcv_1.9-4                 </span></span>
-<span><span class="co">##   [9] hillR_0.5.2                 systemfonts_1.3.2          </span></span>
+<span><span class="co">##   [9] hillR_0.5.2                 systemfonts_1.3.5          </span></span>
 <span><span class="co">##  [11] vctrs_0.7.3                 reshape2_1.4.5             </span></span>
 <span><span class="co">##  [13] stringr_1.6.0               pkgconfig_2.0.3            </span></span>
 <span><span class="co">##  [15] crayon_1.5.3                fastmap_1.2.0              </span></span>
@@ -311,7 +326,7 @@ function.</p>
 <span><span class="co">##  [81] tidyr_1.3.2                 ape_5.8-1                  </span></span>
 <span><span class="co">##  [83] patchwork_1.3.2             nlme_3.1-169               </span></span>
 <span><span class="co">##  [85] Formula_1.2-5               cli_3.6.6                  </span></span>
-<span><span class="co">##  [87] textshaping_1.0.5           S4Arrays_1.12.0            </span></span>
+<span><span class="co">##  [87] textshaping_1.1.0           S4Arrays_1.12.0            </span></span>
 <span><span class="co">##  [89] dplyr_1.2.1                 gtable_0.3.6               </span></span>
 <span><span class="co">##  [91] ggh4x_0.3.1                 rstatix_1.1.0              </span></span>
 <span><span class="co">##  [93] sass_0.4.10                 digest_0.6.39              </span></span>

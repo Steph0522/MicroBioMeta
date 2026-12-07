@@ -94,7 +94,8 @@ beta_test_table(
 - save_table:
 
   Logical. If `TRUE`, saves the results table as a tab-delimited file.
-  Default `FALSE`.
+  Default `FALSE`. Nothing is written to disk unless
+  `save_table = TRUE`.
 
 - table_filename:
 
@@ -161,10 +162,12 @@ to make the result reproducible.
 ## Examples
 
 ``` r
-table_path <- system.file("extdata", "subset_table_bacteria.txt", package = "MicroBioMeta")
+table_path <- system.file("extdata", "subset_table_bacteria.txt",
+    package = "MicroBioMeta")
 table <- read.delim(table_path, row.names = 1, check.names = FALSE)
 
-metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt", package = "MicroBioMeta")
+metadata_path <- system.file("extdata", "subset_metadata_bacteria.txt",
+    package = "MicroBioMeta")
 metadata <- read.delim(metadata_path, check.names = FALSE)
 
 # Example using a data frame: the results as a data frame...
@@ -179,7 +182,7 @@ beta_test_table(
 )
 #>                 Term Df SumOfSqs    R2     F Pr(>F)
 #> 1           Location  1    1.051 0.074 3.564  0.001
-#> 2          Treatment  2    0.618 0.043 1.048  0.346
+#> 2          Treatment  2    0.618 0.043 1.048  0.347
 #> 3 Location:Treatment  2    0.787 0.055 1.334  0.055
 #> 4           Residual 40   11.794 0.828    NA     NA
 #> 5              Total 45   14.249 1.000    NA     NA

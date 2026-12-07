@@ -37,14 +37,12 @@
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
-    <li><a class="dropdown-item" href="../articles/tse.html">TreeSummarizedExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
-    <li><a class="dropdown-item" href="../articles/tse_es.html">TreeSummarizedExperiment</a></li>
     <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
   </ul>
 </li>
@@ -78,6 +76,9 @@
 
     
     
+<div class="section level2">
+<h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
+</h2>
 <p>🧬 MicroBioMeta is an R package to explore, analyze and visualize
 microbiome data. This tutorial walks through an example of its use with
 metabarcoding data.</p>
@@ -89,14 +90,25 @@ Bioconductor and CRAN packages cover microbiome analysis:
 <code>phyloseq</code> objects, <code>mia</code> and <code>miaViz</code>
 on <code>TreeSummarizedExperiment</code>, and
 <code>MicrobiotaProcess</code> on its own tidy container. MicroBioMeta
-is complementary to them: it works directly on plain tables and is
-focused on getting from the tables to a publication-ready figure with
-its statistics in one call, uses Hill numbers (taxonomic, phylogenetic
-and functional) for alpha and beta diversity, and is compositional by
-default (CLR/Aitchison). The vignette <em>MicroBioMeta, phyloseq and
-microbiome: a short comparison</em> shows the same figures made with
-each package, and <em>Using MicroBioMeta with
-TreeSummarizedExperiment</em> shows how to use it from a TSE.</p>
+is complementary to them: it works directly on plain tables or on a
+<code>TreeSummarizedExperiment</code> and is focused on getting from the
+data to a publication-ready figure with its statistics in one call, uses
+Hill numbers (taxonomic, phylogenetic and functional) for alpha and beta
+diversity, and is compositional by default (CLR/Aitchison).</p>
+<p><code>mia</code> and <code>miaViz</code> work on the same
+<code>TreeSummarizedExperiment</code> as MicroBioMeta and provide the
+building blocks (transformations, alpha indices, ordinations, PERMANOVA,
+RDA/CCA), which the user combines step by step. MicroBioMeta adds, in
+one call, figures with their statistics that are not available there as
+a single function: Hill numbers (taxonomic, phylogenetic and functional)
+by group with tests, turnover/nestedness partitions, distance-decay with
+a Mantel test, ALDEx2 and ANCOMBC2 figures, random forest importance,
+correlation heatmaps with environmental variables, and Venn and Sankey
+diagrams. The vignette <em>MicroBioMeta, phyloseq and microbiome: a
+short comparison</em> shows the same figures made with each package, and
+the section <em>Two ways to give the data</em> below shows how to use it
+from tables or from a TSE.</p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -258,6 +270,79 @@ NCBI Taxonomy since 2021. A message lists the names that were changed
 (once per session).</p>
 </div>
 <div class="section level2">
+<h2 id="two-ways-to-give-the-data-tables-or-treesummarizedexperiment">Two ways to give the data: tables or TreeSummarizedExperiment<a class="anchor" aria-label="anchor" href="#two-ways-to-give-the-data-tables-or-treesummarizedexperiment"></a>
+</h2>
+<p><code>MicroBioMeta</code> functions take the data in two ways:</p>
+<ul>
+<li>
+<strong>Plain tables</strong>: the feature table with the
+<code>taxonomy</code> column (<code>table_bac</code> above) plus the
+metadata as a separate data frame (<code>metadata_bacteria</code>),
+given in each call with <code>metadata</code>.</li>
+<li>
+<strong>A <code>TreeSummarizedExperiment</code> (TSE)</strong>, the
+Bioconductor container used by <code>mia</code>, <code>miaViz</code> and
+related packages: counts in an assay, taxonomy in <code>rowData</code>,
+sample metadata in <code>colData</code> and, optionally, a phylogenetic
+tree in <code>rowTree</code>. The metadata travels inside the object, so
+<code>metadata</code> is not needed.</li>
+</ul>
+<p>💡 <strong>If you are new to R, we recommend the plain
+tables</strong>: they are the files your pipeline exports, and you can
+open and check them directly. If you already work with Bioconductor
+(e.g. with <code>mia</code>), use the TSE.</p>
+<p>The rest of this vignette uses a TSE, built from the same tables:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">TreeSummarizedExperiment</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tse_bac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/TreeSummarizedExperiment/man/TreeSummarizedExperiment-constructor.html" class="external-link">TreeSummarizedExperiment</a></span><span class="op">(</span></span>
+<span>    assays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>        counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_bac</span><span class="op">[</span>, <span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    rowData <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        taxonomy <span class="op">=</span> <span class="va">table_bac</span><span class="op">$</span><span class="va">taxonomy</span>, row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_bac</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    colData <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">metadata_bacteria</span>,</span>
+<span>        row.names <span class="op">=</span> <span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">SAMPLEID</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tse_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/TreeSummarizedExperiment/man/TreeSummarizedExperiment-constructor.html" class="external-link">TreeSummarizedExperiment</a></span><span class="op">(</span></span>
+<span>    assays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>        counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_fung</span><span class="op">[</span>, <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    rowData <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>        taxonomy <span class="op">=</span> <span class="va">table_fung</span><span class="op">$</span><span class="va">taxonomy</span>, row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_fung</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    colData <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">metadata_fungi</span>,</span>
+<span>        row.names <span class="op">=</span> <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tse_bac</span></span></code></pre></div>
+<pre><code><span><span class="co">## class: TreeSummarizedExperiment </span></span>
+<span><span class="co">## dim: 6045 79 </span></span>
+<span><span class="co">## metadata(0):</span></span>
+<span><span class="co">## assays(1): counts</span></span>
+<span><span class="co">## rownames(6045): 772b1228e2f6cc1fdcb355cb47b90cd5</span></span>
+<span><span class="co">##   d6727a85782ffd2a069dccc23adaf521 ... a8692f58acd6b0636d7bfcfaef2fdc68</span></span>
+<span><span class="co">##   9f4e8f335f935b5389dbe1d7a4fba000</span></span>
+<span><span class="co">## rowData names(1): taxonomy</span></span>
+<span><span class="co">## colnames(79): 3.16RI 2.14RO ... 7.1RO 6.13RI</span></span>
+<span><span class="co">## colData names(29): SAMPLEID BarcodeSequence ... Month Description</span></span>
+<span><span class="co">## reducedDimNames(0):</span></span>
+<span><span class="co">## mainExpName: NULL</span></span>
+<span><span class="co">## altExpNames(0):</span></span>
+<span><span class="co">## rowLinks: NULL</span></span>
+<span><span class="co">## rowTree: NULL</span></span>
+<span><span class="co">## colLinks: NULL</span></span>
+<span><span class="co">## colTree: NULL</span></span></code></pre>
+<p>If you use <code>mia</code>, its import functions
+(e.g. <code><a href="https://microbiome.github.io/mia/reference/importQIIME2.html" class="external-link">mia::importQIIME2()</a></code>) give a TSE directly. To work
+with a subset of samples, subset the TSE (e.g.
+<code>tse_bac[, tse_bac$Type_of_soil == "Roots"]</code>), and
+<code><a href="../reference/from_tse.html">from_tse()</a></code> gives back the two tables from a TSE.</p>
+</div>
+<div class="section level2">
 <h2 id="composition-exploration">Composition exploration<a class="anchor" aria-label="anchor" href="#composition-exploration"></a>
 </h2>
 <p><code>MicroBioMeta</code> has several functions to explore
@@ -297,7 +382,25 @@ across figures.</p>
 <p>Finally, when <code>save_table = TRUE</code>, the function also saves
 a tab-delimited file (named with <code>table_filename</code>) with the
 relative abundances (percentages) used to generate the plot.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>Both ways give the same figure. With the TSE:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac</span>,</span>
+<span>    taxonomy_db <span class="op">=</span> <span class="st">"silva"</span>,</span>
+<span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
+<span>    top_n <span class="op">=</span> <span class="fl">15</span>,</span>
+<span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
+<span>    facet_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
+<span>    add_remained <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    label <span class="op">=</span> <span class="st">"Phylum"</span>,</span>
+<span>    x_label_angle <span class="op">=</span> <span class="fl">45</span>,</span>
+<span>    save_table <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Phylum names were updated to their validly published names (Oren &amp; Garrity 2021, used by NCBI Taxonomy): Actinobacteriota -&gt; Actinomycetota, Campilobacterota -&gt; Campylobacterota, Chloroflexi -&gt; Chloroflexota, Cyanobacteria -&gt; Cyanobacteriota, Firmicutes -&gt; Bacillota, Proteobacteria -&gt; Pseudomonadota (shown once per session).</span></span></code></pre>
+<p><img src="metabarcoding_files/figure-html/bar-1-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p>With the plain tables, <code>metadata</code> is given in the
+call:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
 <span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
 <span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria</span>,</span>
@@ -311,12 +414,9 @@ relative abundances (percentages) used to generate the plot.</p>
 <span>    x_label_angle <span class="op">=</span> <span class="fl">45</span>,</span>
 <span>    save_table <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Phylum names were updated to their validly published names (Oren &amp; Garrity 2021, used by NCBI Taxonomy): Actinobacteriota -&gt; Actinomycetota, Campilobacterota -&gt; Campylobacterota, Chloroflexi -&gt; Chloroflexota, Cyanobacteria -&gt; Cyanobacteriota, Firmicutes -&gt; Bacillota, Proteobacteria -&gt; Pseudomonadota (shown once per session).</span></span></code></pre>
-<p><img src="metabarcoding_files/figure-html/bar-1-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    add_remained <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -335,10 +435,9 @@ interpolated). The most abundant taxon gets the first color.
 <code>taxa_colors</code> fixes the color of specific taxa (a named
 vector, e.g. <code>c(Fusarium = "#E31A1C")</code>), which keeps the same
 color for a taxon across figures:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    add_remained <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -347,10 +446,9 @@ color for a taxon across figures:</p>
 <span>    palette <span class="op">=</span> <span class="st">"brewer"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="metabarcoding_files/figure-html/bar-3-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">10</span>,</span>
@@ -401,12 +499,11 @@ Okabe-Ito colors (Bulk soil orange, Rhizosphere blue, Roots green,
 Uncultivated yellow). For the treatments we use colors from the
 colorblind-friendly “Safe” palette, so the two variables don’t share
 colors:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">treatment_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>TC <span class="op">=</span> <span class="st">"#CC6677"</span>, TD <span class="op">=</span> <span class="st">"#332288"</span>, TED <span class="op">=</span> <span class="st">"#999933"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_heatmap_plot.html">abundance_heatmap_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>    show_column_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    condition1 <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
@@ -415,10 +512,9 @@ colors:</p>
 <span>    feature_prefix <span class="op">=</span> <span class="st">"ASV"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="metabarcoding_files/figure-html/heat-1-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_heatmap_plot.html">abundance_heatmap_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>    show_column_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    condition1 <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
@@ -441,7 +537,7 @@ as nodes, <code>maxn</code> caps the number of taxa kept per rank and
 formatted (e.g. <code>"silva"</code>, <code>"gg"</code>,
 <code>"kraken2"</code>). This function depends on <a href="https://CRAN.R-project.org/package=networkD3" class="external-link"><code>networkD3</code></a>,
 available on CRAN:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"networkD3"</span><span class="op">)</span></span></code></pre></div>
 <p>⚠️ Unlike the other functions, this one doesn’t return a
 <code>ggplot</code> object but an interactive <code>sankeyNetwork</code>
@@ -449,9 +545,9 @@ available on CRAN:</p>
 <code>output_file</code>
 (e.g. <code>output_file = "sankey_bacteria.html"</code>) to <strong>save
 the diagram as an HTML file</strong>.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sankey_bacteria</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/abundance_sankey_plot.html">abundance_sankey_plot</a></span><span class="op">(</span></span>
-<span>    table       <span class="op">=</span> <span class="va">table_bac</span>,</span>
+<span>    table       <span class="op">=</span> <span class="va">tse_bac</span>,</span>
 <span>    maxn        <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>    width       <span class="op">=</span> <span class="fl">950</span>,</span>
 <span>    height      <span class="op">=</span> <span class="fl">650</span>,</span>
@@ -490,8 +586,8 @@ there is a strong correlation with sequencing depth. When this happens,
 differences in diversity between samples may partly reflect differences
 in sequencing effort, so it is worth keeping in mind (or rarefying)
 before comparing groups.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_corr_plot.html">alpha_hill_corr_plot</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">table_bac</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_corr_plot.html">alpha_hill_corr_plot</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">tse_bac</span><span class="op">)</span></span></code></pre></div>
 <p><img src="metabarcoding_files/figure-html/hill-corr-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
@@ -509,10 +605,9 @@ controls whether facets are arranged horizontally or vertically.</p>
 <p>If <code>save_table = TRUE</code>, the function also saves a
 tab-delimited file with the alpha diversity values calculated for each
 sample.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_plot.html">alpha_hill_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    fill_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    group_colors <span class="op">=</span> <span class="va">treatment_colors</span>,</span>
@@ -525,10 +620,9 @@ sample.</p>
 microbial eukaryotes we put the soil compartment on the x-axis and split
 the panels by treatment, which highlights how diversity changes from
 bulk soil to roots within each treatment:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_plot.html">alpha_hill_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    fill_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
@@ -550,10 +644,9 @@ two groups or ordered groups, since the middle colors are pale),
 <code>group_colors</code> overrides <code>palette</code> with your own
 colors. Here the microbial eukaryote example above with
 <code>"safe"</code>:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_plot.html">alpha_hill_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    fill_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
@@ -564,10 +657,9 @@ colors. Here the microbial eukaryote example above with
 <p><img src="metabarcoding_files/figure-html/alpha-pal-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p>Also, we can visualize other metrics considering classic alpha
 diversity indexes:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_diversity_plot.html">alpha_diversity_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    fill_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    group_colors <span class="op">=</span> <span class="va">treatment_colors</span>,</span>
@@ -593,10 +685,9 @@ switches between upper and lowercase labels,
 labels(e.g. <code>c("(a)", "(b)", "(c)")</code>) instead of the
 auto-generated ones. <code>free_y</code> lets each panel use its own
 y-axis scale instead of a shared one, as below:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_diversity_plot.html">alpha_diversity_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    fill_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    group_colors <span class="op">=</span> <span class="va">treatment_colors</span>,</span>
@@ -612,10 +703,9 @@ y-axis scale instead of a shared one, as below:</p>
 <p>With <code>facet_orientation = "vertical"</code> the Hill orders
 (<em>q</em>) go in rows and the <code>facet_by</code> groups in
 columns:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_plot.html">alpha_hill_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    fill_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
@@ -641,13 +731,13 @@ one.</p>
 <p>Here we use soil <code>pH</code> as the gradient, restricted to
 <code>Bulk soil</code> and <code>Rhizosphere</code> for a cleaner
 comparison:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">metadata_bacteria_decay</span> <span class="op">&lt;-</span> <span class="va">metadata_bacteria</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Type_of_soil</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bulk soil"</span>, <span class="st">"Rhizosphere"</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_bac_decay</span> <span class="op">&lt;-</span> <span class="va">tse_bac</span><span class="op">[</span></span>
+<span>    , <span class="va">tse_bac</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bulk soil"</span>, <span class="st">"Rhizosphere"</span><span class="op">)</span></span>
+<span><span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/alpha_decay_plot.html">alpha_decay_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria_decay</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac_decay</span>,</span>
 <span>    cont_var <span class="op">=</span> <span class="st">"pH"</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    x_axis_title <span class="op">=</span> <span class="st">"Soil pH"</span></span>
@@ -664,10 +754,9 @@ diagrams that summarize the overlap of taxa between groups defined in
 the metadata.</p>
 <p>We generate a Venn diagram grouping samples according to the
 treatment (TC, TD and TED).</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/venn_plot.html">venn_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    merge_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    min_prevalence <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -683,7 +772,10 @@ genus.</p>
 <p>The function <code><a href="../reference/collapse_table.html">collapse_table()</a></code> performs this aggregation
 by grouping features that are at the same taxonomy level and summing
 their counts.</p>
-<p>The function returns a <strong>list with two elements</strong>:</p>
+<p>With a TSE, the function returns a TSE with the collapsed counts (and
+the same <code>colData</code>), which can go straight into any other
+function. With a data frame, it returns a <strong>list with two
+elements</strong>:</p>
 <ul>
 <li><p><strong><code>collapsed_table</code></strong>: a wide-format
 abundance table where rows correspond to taxa collapsed at the selected
@@ -695,15 +787,14 @@ analyses.</p></li>
 <p>For example, the following code collapses the microbial eukaryote
 abundance table to the <strong>genus level</strong>, and then we make a
 Venn diagram to visualize the shared genera.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">table_genus</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collapse_table.html">collapse_table</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_genus</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collapse_table.html">collapse_table</a></span><span class="op">(</span></span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"genus"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/venn_plot.html">venn_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_genus</span><span class="op">$</span><span class="va">collapsed_table</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_genus</span>,</span>
 <span>    merge_by <span class="op">=</span> <span class="st">"Treatment"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="metabarcoding_files/figure-html/collapse-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
@@ -724,10 +815,9 @@ within each group. This can be done using the
 <p>For example, the following diagram includes only taxa present in
 <strong>at least 20% of the samples within each group</strong>. The
 default is 0, which means that no filtering is applied.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/venn_plot.html">venn_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    merge_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    min_prevalence <span class="op">=</span> <span class="fl">0.2</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -737,10 +827,9 @@ default is 0, which means that no filtering is applied.</p>
 <h4 id="customizing-group-colors">Customizing group colors<a class="anchor" aria-label="anchor" href="#customizing-group-colors"></a>
 </h4>
 <p>The function also allows custom colors for the groups.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/venn_plot.html">venn_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    merge_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    min_prevalence <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    group_colors <span class="op">=</span> <span class="va">treatment_colors</span></span>
@@ -753,10 +842,9 @@ default is 0, which means that no filtering is applied.</p>
 <p>By default the function uses the package <strong>ggvenn</strong>, but
 it can also generate the diagram using
 <strong>ggVennDiagram</strong>.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/venn_plot.html">venn_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    merge_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    method <span class="op">=</span> <span class="st">"ggvenndiagram"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -810,11 +898,10 @@ is fast; for final analyses we suggest <code>mc_samples = 128</code>
 (ALDEx2’s default), which averages the clr values over 128 instances and
 gives almost the same result in every run, at the cost of a longer
 computation.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/beta_ord_plot.html">beta_ord_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac</span>,</span>
 <span>    distance <span class="op">=</span> <span class="st">"compositional"</span>,</span>
 <span>    mc_samples <span class="op">=</span> <span class="fl">128</span>,</span>
 <span>    ordination <span class="op">=</span> <span class="st">"PCA"</span>,</span>
@@ -828,11 +915,10 @@ clr-transformed abundances, with a pseudocount of 0.5 for the zeros),
 which respects the compositional nature of the data, with an
 <strong>NMDS</strong> ordination. NMDS starts from random
 configurations, so <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> is used here too:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/beta_ord_plot.html">beta_ord_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    shape_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    distance <span class="op">=</span> <span class="st">"aitchison"</span>,</span>
@@ -916,19 +1002,17 @@ configurations, so <code><a href="https://rdrr.io/r/base/Random.html" class="ext
 <p>The same <code>palette</code> options apply to the ordination. With
 <code>"earth"</code> and two groups (here only rhizosphere and roots)
 the samples are brown and teal:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
-<span><span class="va">two_soils</span> <span class="op">&lt;-</span> <span class="va">metadata_fungi</span><span class="op">[</span><span class="va">metadata_fungi</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rhizosphere"</span>, <span class="st">"Roots"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">two_soils</span> <span class="op">&lt;-</span> <span class="va">tse_fung</span><span class="op">[</span>, <span class="va">tse_fung</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rhizosphere"</span>, <span class="st">"Roots"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/beta_ord_plot.html">beta_ord_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">two_soils</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">two_soils</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    shape_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    distance <span class="op">=</span> <span class="st">"aitchison"</span>,</span>
 <span>    ordination <span class="op">=</span> <span class="st">"NMDS"</span>,</span>
 <span>    palette <span class="op">=</span> <span class="st">"earth"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## 24 sample(s) of the table are not in metadata and were left out: 2.15NR, 2.3NR, 3.4NR, 5.8NR, 4.12NR, 6.16NR, ...</span></span></code></pre>
 <pre><code><span><span class="co">## Run 0 stress 0.1613579 </span></span>
 <span><span class="co">## Run 1 stress 0.167936 </span></span>
 <span><span class="co">## Run 2 stress 0.1741998 </span></span>
@@ -1018,13 +1102,12 @@ notion of dissimilarity shown in the plot.</p>
 <p>By default the result is a data frame with the numbers of the test
 (first example). With <code>output = "plot"</code> (second example) the
 same results come as a table figure (a ggplot), ready to combine with
-other plots (e.g. <code><a href="https://wilkelab.org/cowplot/reference/plot_grid.html" class="external-link">cowplot::plot_grid()</a></code>) or to save with
+other plots (e.g. <code><a href="https://wilkelab.org/cowplot/reference/plot_grid.html" class="external-link">cowplot::plot_grid()</a></code>) or to save with
 <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code>.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/beta_test_table.html">beta_test_table</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac</span>,</span>
 <span>    formula_str <span class="op">=</span> <span class="st">"Type_of_soil*Treatment"</span>,</span>
 <span>    distance <span class="op">=</span> <span class="st">"compositional"</span>,</span>
 <span>    mc_samples <span class="op">=</span> <span class="fl">128</span>,</span>
@@ -1042,11 +1125,10 @@ other plots (e.g. <code><a href="https://wilkelab.org/cowplot/reference/plot_gr
 <span><span class="co">## 3 Type_of_soil:Treatment  6  49766.79 0.069 1.046  0.324</span></span>
 <span><span class="co">## 4               Residual 67 531182.14 0.738    NA     NA</span></span>
 <span><span class="co">## 5                  Total 78 719788.13 1.000    NA     NA</span></span></code></pre>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/beta_test_table.html">beta_test_table</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    formula_str <span class="op">=</span> <span class="st">"Type_of_soil*Treatment"</span>,</span>
 <span>    distance <span class="op">=</span> <span class="st">"aitchison"</span>,</span>
 <span>    test <span class="op">=</span> <span class="st">"permanova"</span>,</span>
@@ -1066,20 +1148,18 @@ dissimilarity indices <span class="citation">(<a href="#ref-baselga2012betapart"
 used for the partition (e.g., Jaccard or Sørensen). The
 <code>group_col</code> and <code>shape_col</code> parameters define how
 samples are visualized according to metadata variables.</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/beta_partition_ord_plot.html">beta_partition_ord_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac</span>,</span>
 <span>    family <span class="op">=</span> <span class="st">"jaccard"</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    shape_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    save_table <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="metabarcoding_files/figure-html/partition-1-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/beta_partition_ord_plot.html">beta_partition_ord_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    family <span class="op">=</span> <span class="st">"jaccard"</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    shape_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
@@ -1106,16 +1186,17 @@ or <code>"nestedness"</code>), while <code>family</code> defines the
 dissimilarity index used.</p>
 <p>By default <code><a href="../reference/beta_dissimilarity_plot.html">beta_dissimilarity_plot()</a></code> keeps every
 pairwise combination possible of <code>condition1_col</code>, including
-a group compared against itself (e.g. <code>"Roots_vs_Roots"</code>).
+a group compared against itself (e.g. <code>"Roots_vs_Roots"</code>).
 The <code>comparison_condition1</code> argument restricts the plot to
 specific <code>"value1_vs_value2"</code> labels (the two values sorted
 alphabetically and joined with <code>"_vs_"</code>). Here we build that
 list programmatically to keep only the comparisons of every other
 compartment <strong>against Roots</strong>, dropping
 self-comparisons:</p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">groups_bac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">Type_of_soil</span><span class="op">)</span><span class="op">)</span>, <span class="st">"Roots"</span><span class="op">)</span></span>
-<span><span class="va">vs_roots_bac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">groups_bac</span>, <span class="st">"Roots"</span><span class="op">)</span>, <span class="st">"_vs_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">groups_bac</span>, <span class="st">"Roots"</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">groups_bac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">tse_bac</span><span class="op">$</span><span class="va">Type_of_soil</span><span class="op">)</span>, <span class="st">"Roots"</span><span class="op">)</span></span>
+<span><span class="va">vs_roots_bac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">groups_bac</span>, <span class="st">"Roots"</span><span class="op">)</span>, <span class="st">"_vs_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">groups_bac</span>,</span>
+<span>    <span class="st">"Roots"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># each comparison takes the color of the group compared with Roots</span></span>
 <span><span class="va">vs_roots_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Bulk soil_vs_Roots"</span> <span class="op">=</span> <span class="st">"#E69F00"</span>,</span>
@@ -1136,10 +1217,9 @@ of each facet, with the same pairwise or global behavior and
 <p>If <code>save_table = TRUE</code>, the function also saves a
 tab-delimited file with the beta diversity values used to generate the
 plot.</p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/beta_dissimilarity_plot.html">beta_dissimilarity_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac</span>,</span>
 <span>    comparison_condition1 <span class="op">=</span> <span class="va">vs_roots_bac</span>,</span>
 <span>    group_colors <span class="op">=</span> <span class="va">vs_roots_colors</span>,</span>
 <span>    condition1_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
@@ -1156,13 +1236,13 @@ plot.</p>
 <code>partition = "turnover"</code> keeps only the replacement of taxa
 between samples (not the differences due to one sample holding a subset
 of the other), here with the Sørensen family:</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">groups_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">metadata_fungi</span><span class="op">$</span><span class="va">Type_of_soil</span><span class="op">)</span><span class="op">)</span>, <span class="st">"Roots"</span><span class="op">)</span></span>
-<span><span class="va">vs_roots_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">groups_fung</span>, <span class="st">"Roots"</span><span class="op">)</span>, <span class="st">"_vs_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">groups_fung</span>, <span class="st">"Roots"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">groups_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/setops.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">tse_fung</span><span class="op">$</span><span class="va">Type_of_soil</span><span class="op">)</span>, <span class="st">"Roots"</span><span class="op">)</span></span>
+<span><span class="va">vs_roots_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">groups_fung</span>, <span class="st">"Roots"</span><span class="op">)</span>, <span class="st">"_vs_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">groups_fung</span>,</span>
+<span>    <span class="st">"Roots"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/beta_dissimilarity_plot.html">beta_dissimilarity_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    comparison_condition1 <span class="op">=</span> <span class="va">vs_roots_fung</span>,</span>
 <span>    group_colors <span class="op">=</span> <span class="va">vs_roots_colors</span>,</span>
 <span>    condition1_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
@@ -1215,11 +1295,11 @@ labels are hidden by default since the groups are already identified in
 the legend. Set <code>show_x_labels = TRUE</code> to bring them back.
 <code>stat</code> adds a statistical comparison between the boxes of
 each facet, as in <code><a href="../reference/beta_dissimilarity_plot.html">beta_dissimilarity_plot()</a></code>.</p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/beta_turnover_plot.html">beta_turnover_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
-<span>    comparison_condition1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rhizosphere_vs_Roots"</span>, <span class="st">"Rhizosphere_vs_Rhizosphere"</span><span class="op">)</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
+<span>    comparison_condition1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rhizosphere_vs_Roots"</span>,</span>
+<span>        <span class="st">"Rhizosphere_vs_Rhizosphere"</span><span class="op">)</span>,</span>
 <span>    condition1_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    condition2_col <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    facet_colors <span class="op">=</span> <span class="st">"#5D478B"</span>,</span>
@@ -1247,22 +1327,20 @@ columns in <code>metadata</code> (decimal degrees), and the optional
 <code>group_col</code> runs a separate Mantel test and regression line
 per group instead of one global test.</p>
 <p>We construct example data for this part:</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">loc_coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    Loc <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">8</span>,</span>
 <span>    lat <span class="op">=</span> <span class="fl">19.0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.8</span>, length.out <span class="op">=</span> <span class="fl">9</span><span class="op">)</span>,</span>
 <span>    lon <span class="op">=</span> <span class="op">-</span><span class="fl">99.0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.8</span>, length.out <span class="op">=</span> <span class="fl">9</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">lat</span> <span class="op">&lt;-</span> <span class="va">loc_coords</span><span class="op">$</span><span class="va">lat</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">Loc</span>, <span class="va">loc_coords</span><span class="op">$</span><span class="va">Loc</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">lon</span> <span class="op">&lt;-</span> <span class="va">loc_coords</span><span class="op">$</span><span class="va">lon</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">metadata_bacteria</span><span class="op">$</span><span class="va">Loc</span>, <span class="va">loc_coords</span><span class="op">$</span><span class="va">Loc</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">tse_bac</span><span class="op">$</span><span class="va">lat</span> <span class="op">&lt;-</span> <span class="va">loc_coords</span><span class="op">$</span><span class="va">lat</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">tse_bac</span><span class="op">$</span><span class="va">Loc</span>, <span class="va">loc_coords</span><span class="op">$</span><span class="va">Loc</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">tse_bac</span><span class="op">$</span><span class="va">lon</span> <span class="op">&lt;-</span> <span class="va">loc_coords</span><span class="op">$</span><span class="va">lon</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">tse_bac</span><span class="op">$</span><span class="va">Loc</span>, <span class="va">loc_coords</span><span class="op">$</span><span class="va">Loc</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
 <span><span class="co"># filtering uncultivated</span></span>
-<span><span class="va">metadata_bacteria_decay</span> <span class="op">&lt;-</span> <span class="va">metadata_bacteria</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Type_of_soil</span> <span class="op">!=</span> <span class="st">"Uncultivated"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<span><span class="va">tse_bac_decay</span> <span class="op">&lt;-</span> <span class="va">tse_bac</span><span class="op">[</span>, <span class="va">tse_bac</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op">!=</span> <span class="st">"Uncultivated"</span><span class="op">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/beta_decay_plot.html">beta_decay_plot</a></span><span class="op">(</span></span>
-<span>    table     <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata  <span class="op">=</span> <span class="va">metadata_bacteria_decay</span>,</span>
+<span>    table     <span class="op">=</span> <span class="va">tse_bac_decay</span>,</span>
 <span>    lat_col   <span class="op">=</span> <span class="st">"lat"</span>,</span>
 <span>    lon_col   <span class="op">=</span> <span class="st">"lon"</span>,</span>
 <span>    distance  <span class="op">=</span> <span class="st">"jaccard"</span>,</span>
@@ -1312,13 +1390,8 @@ a <strong>lollipop plot of feature importance</strong>.</p></li>
 <p>First, we keep only two soil compartments, <strong>Bulk soil</strong>
 and <strong>Roots</strong>, since the ALDEx2 functions compare two
 groups.</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">metadata_bacteria_compar</span> <span class="op">&lt;-</span> <span class="va">metadata_bacteria</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Type_of_soil</span> <span class="op">==</span> <span class="st">"Roots"</span> <span class="op">|</span> <span class="va">Type_of_soil</span> <span class="op">==</span> <span class="st">"Bulk soil"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">table_bacteria_compar</span> <span class="op">&lt;-</span> <span class="va">table_bacteria</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">metadata_bacteria_compar</span><span class="op">$</span><span class="va">SAMPLEID</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">table_bacteria</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
-<span></span>
-<span><span class="va">table_bac_compar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span><span class="va">table_bacteria_compar</span>, <span class="va">taxonomy_bacteria</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_bac_compar</span> <span class="op">&lt;-</span> <span class="va">tse_bac</span><span class="op">[</span>, <span class="va">tse_bac</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bulk soil"</span>, <span class="st">"Roots"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <p>We can visualize differential abundance using a <strong>volcano
 plot</strong>. Significant taxa are labeled with their name;
 <code>label_size</code> controls the font size of these labels, and
@@ -1330,11 +1403,10 @@ are tested at once. Between bulk soil and roots many taxa remain
 significant after the correction (colored points);
 <code>p_adjust_method = "none"</code> would use the raw p-values
 instead.</p>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/aldex_volcano_plot.html">aldex_volcano_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac_compar</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria_compar</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac_compar</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    type <span class="op">=</span> <span class="st">"volcano"</span>,</span>
 <span>    label_size <span class="op">=</span> <span class="fl">3</span>,</span>
@@ -1348,7 +1420,7 @@ instead.</p>
 <p><code><a href="../reference/ancombc_plot.html">ancombc_plot()</a></code> provides an alternative to the
 ALDEx2-based functions above. This function depends on the Bioconductor
 package <code>ANCOMBC</code>:</p>
-<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("BiocManager")</span></span>
 <span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="st">"ANCOMBC"</span><span class="op">)</span></span></code></pre></div>
 <p><code>level</code> groups the table to a taxonomic rank before
@@ -1369,10 +1441,9 @@ ANCOMBC2’s internal bias-correction step on some runs (it doesn’t always
 happen, it depends on which taxa the bootstrap iteration happens to
 keep). Raising <code>min_prevalence</code> filters those sparse taxa out
 before testing and avoids it.</p>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ancombc_plot.html">ancombc_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac_compar</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria_compar</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac_compar</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"Phylum"</span>,</span>
 <span>    min_prevalence <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -1387,15 +1458,11 @@ compared against the reference level (the first factor level, here
 least one comparison. Here we keep the three compartments (dropping
 <strong>Uncultivated</strong>) and group to <code>"Phylum"</code> so the
 heatmap stays readable:</p>
-<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">metadata_bacteria_3</span> <span class="op">&lt;-</span> <span class="va">metadata_bacteria</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Type_of_soil</span> <span class="op">!=</span> <span class="st">"Uncultivated"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">table_bac_3</span> <span class="op">&lt;-</span> <span class="va">table_bac</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">metadata_bacteria_3</span><span class="op">$</span><span class="va">SAMPLEID</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">table_bac</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">table_bac</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_bac_3</span> <span class="op">&lt;-</span> <span class="va">tse_bac</span><span class="op">[</span>, <span class="va">tse_bac</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op">!=</span> <span class="st">"Uncultivated"</span><span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ancombc_plot.html">ancombc_plot</a></span><span class="op">(</span></span>
-<span>    table           <span class="op">=</span> <span class="va">table_bac_3</span>,</span>
-<span>    metadata        <span class="op">=</span> <span class="va">metadata_bacteria_3</span>,</span>
+<span>    table           <span class="op">=</span> <span class="va">tse_bac_3</span>,</span>
 <span>    group_col       <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    level           <span class="op">=</span> <span class="st">"Phylum"</span>,</span>
 <span>    min_prevalence  <span class="op">=</span> <span class="fl">0.3</span>,</span>
@@ -1425,15 +1492,9 @@ and <strong>Roots</strong>, but visualize the results with a
 <strong>heatmap</strong>. This function uses <code>ComplexHeatmap</code>
 <span class="citation">(<a href="#ref-gu2016complexheatmap">Gu et al.
 2016</a>)</span>.</p>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">metadata_fungi_compar</span> <span class="op">&lt;-</span> <span class="va">metadata_fungi</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Type_of_soil</span> <span class="op">==</span> <span class="st">"Bulk soil"</span> <span class="op">|</span> <span class="va">Type_of_soil</span> <span class="op">==</span> <span class="st">"Roots"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">table_fungi_compar</span> <span class="op">&lt;-</span> <span class="va">table_fung</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">metadata_fungi_compar</span><span class="op">$</span><span class="va">SAMPLEID</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">table_fung</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
-<span></span>
-<span><span class="va">table_fung_compar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span><span class="va">table_fungi_compar</span>, <span class="va">taxonomy_fungi</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning in merge_feature_taxonomy(table_fungi_compar, taxonomy_fungi): 17</span></span>
-<span><span class="co">## taxonomy IDs are not present in the table and will be excluded from the result.</span></span></code></pre>
+<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_fung_compar</span> <span class="op">&lt;-</span> <span class="va">tse_fung</span><span class="op">[</span>, <span class="va">tse_fung</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Bulk soil"</span>,</span>
+<span>    <span class="st">"Roots"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <p>As in the volcano plot, by default the heatmap keeps the taxa with a
 Benjamini-Hochberg adjusted p-value below 0.05
 (<code>pval_threshold = 0.05</code>,
@@ -1441,11 +1502,10 @@ Benjamini-Hochberg adjusted p-value below 0.05
 additionally filter by effect size. Each row shows the median clr values
 per group, with side annotations for the effect size, the p-value class
 and the difference between groups:</p>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/aldex_heatmap_plot.html">aldex_heatmap_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung_compar</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi_compar</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung_compar</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="metabarcoding_files/figure-html/aldex-heat-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
@@ -1459,20 +1519,18 @@ that contribute most strongly to the observed differences between
 conditions.</p>
 <p>For example, a <strong>Random Forest model</strong> can be used to
 identify the taxa that best predict the soil compartment:</p>
-<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/random_forest_lollipop_plot.html">random_forest_lollipop_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_bac</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_bacteria</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_bac</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>    variable_to_predict <span class="op">=</span> <span class="st">"Type_of_soil"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="metabarcoding_files/figure-html/rf-1-1.png" class="r-plt" alt="" width="60%" style="display: block; margin: auto;"></p>
 <p>Alternatively, taxa with the strongest <strong>log-ratio differences
 between two conditions</strong> can be visualized using:</p>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ratios_bubble_plot.html">ratios_bubble_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung_compar</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi_compar</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung_compar</span>,</span>
 <span>    group_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>    condition_A <span class="op">=</span> <span class="st">"Roots"</span>,</span>
@@ -1503,7 +1561,7 @@ table is needed: just pass the names of the columns to use in
 <code>env_vars</code>. If your variables are in a different table, give
 it in <code>env_data</code> (rows = samples, as row names). Here we use
 the soil physicochemical variables:</p>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">env_vars_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pH"</span>, <span class="st">"Silt"</span>, <span class="st">"WHC"</span>, <span class="st">"TN"</span>, <span class="st">"EC"</span>, <span class="st">"Sand"</span>, <span class="st">"Clay"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -1516,10 +1574,9 @@ correlations between <strong>environmental variables</strong> and
 level and returns a <strong>correlation heatmap</strong> showing how
 environmental variables relate to taxonomic abundances.</p>
 <p>Example using <strong>phylum-level abundances</strong>:</p>
-<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/corr_env_abund_plot.html">corr_env_abund_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    env_vars <span class="op">=</span> <span class="va">env_vars_fung</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
 <span>    save_table <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -1530,10 +1587,9 @@ environmental variables relate to taxonomic abundances.</p>
 </h4>
 <p>Correlations can also be displayed using circle markers instead of
 tiles:</p>
-<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/corr_env_abund_plot.html">corr_env_abund_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    env_vars <span class="op">=</span> <span class="va">env_vars_fung</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
 <span>    save_table <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -1550,10 +1606,9 @@ ordination analysis to evaluate how environmental variables explain
 variation in microbial community composition.</p>
 <p><code>scale_arrows</code> is a parameter that helps you to visualize
 better the environmental vectors:</p>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cca_rda_biplot.html">cca_rda_biplot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    env_vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pH"</span>, <span class="st">"TN"</span>, <span class="st">"WHC"</span>, <span class="st">"EC"</span>, <span class="st">"Clay"</span><span class="op">)</span>,</span>
 <span>    analysis <span class="op">=</span> <span class="st">"RDA"</span>,</span>
 <span>    show_all_env_vectors <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -1658,7 +1713,7 @@ Blanchet, et al.</span> 2024. <em>Vegan: Community Ecology Package</em>.
 <div class="section level2">
 <h2 id="session-info">Session info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.1 (2026-06-24 ucrt)</span></span>
 <span><span class="co">## Platform: x86_64-w64-mingw32/x64</span></span>
@@ -1676,105 +1731,82 @@ Blanchet, et al.</span> 2024. <em>Vegan: Community Ecology Package</em>.
 <span><span class="co">## tzcode source: internal</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## attached base packages:</span></span>
-<span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span><span class="co">## [1] stats4    stats     graphics  grDevices utils     datasets  methods  </span></span>
+<span><span class="co">## [8] base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] doRNG_1.8.6.3       rngtools_1.5.2      foreach_1.5.2      </span></span>
-<span><span class="co">## [4] ggplot2_4.0.3       tibble_3.3.1        dplyr_1.2.1        </span></span>
-<span><span class="co">## [7] MicroBioMeta_0.99.3 BiocStyle_2.40.0   </span></span>
+<span><span class="co">##  [1] doRNG_1.8.6.3                   rngtools_1.5.2                 </span></span>
+<span><span class="co">##  [3] foreach_1.5.2                   TreeSummarizedExperiment_2.20.0</span></span>
+<span><span class="co">##  [5] Biostrings_2.80.1               XVector_0.52.0                 </span></span>
+<span><span class="co">##  [7] SingleCellExperiment_1.34.0     SummarizedExperiment_1.42.0    </span></span>
+<span><span class="co">##  [9] Biobase_2.72.0                  GenomicRanges_1.64.0           </span></span>
+<span><span class="co">## [11] Seqinfo_1.2.0                   IRanges_2.46.0                 </span></span>
+<span><span class="co">## [13] S4Vectors_0.50.1                BiocGenerics_0.58.1            </span></span>
+<span><span class="co">## [15] generics_0.1.4                  MatrixGenerics_1.24.0          </span></span>
+<span><span class="co">## [17] matrixStats_1.5.0               ggplot2_4.0.3                  </span></span>
+<span><span class="co">## [19] tibble_3.3.1                    dplyr_1.2.1                    </span></span>
+<span><span class="co">## [21] MicroBioMeta_0.99.3             BiocStyle_2.40.0               </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
-<span><span class="co">##   [1] fs_2.1.0                    matrixStats_1.5.0          </span></span>
-<span><span class="co">##   [3] httr_1.4.8                  betapart_1.6.1             </span></span>
-<span><span class="co">##   [5] RColorBrewer_1.1-3          doParallel_1.0.17          </span></span>
-<span><span class="co">##   [7] numDeriv_2016.8-1.1         tools_4.6.1                </span></span>
-<span><span class="co">##   [9] backports_1.5.1             R6_2.6.1                   </span></span>
-<span><span class="co">##  [11] vegan_2.7-5                 mgcv_1.9-4                 </span></span>
-<span><span class="co">##  [13] GetoptLong_1.1.1            permute_0.9-10             </span></span>
-<span><span class="co">##  [15] withr_3.0.3                 gridExtra_2.3.1            </span></span>
-<span><span class="co">##  [17] cli_3.6.6                   Biobase_2.72.0             </span></span>
-<span><span class="co">##  [19] textshaping_1.0.5           Cairo_1.7-0                </span></span>
-<span><span class="co">##  [21] sandwich_3.1-2              labeling_0.4.3             </span></span>
-<span><span class="co">##  [23] sass_0.4.10                 mvtnorm_1.4-2              </span></span>
-<span><span class="co">##  [25] S7_0.2.2                    randomForest_4.7-1.2       </span></span>
-<span><span class="co">##  [27] readr_2.2.0                 proxy_0.4-29               </span></span>
-<span><span class="co">##  [29] pkgdown_2.2.1               systemfonts_1.3.2          </span></span>
-<span><span class="co">##  [31] foreign_0.8-91              itertools_0.1-3            </span></span>
-<span><span class="co">##  [33] readxl_1.5.0                rstudioapi_0.19.0          </span></span>
-<span><span class="co">##  [35] generics_0.1.4              ggVennDiagram_1.5.7        </span></span>
-<span><span class="co">##  [37] shape_1.4.6.1               gtools_3.9.5               </span></span>
-<span><span class="co">##  [39] car_3.1-5                   Matrix_1.7-5               </span></span>
-<span><span class="co">##  [41] interp_1.1-6                DescTools_0.99.60          </span></span>
-<span><span class="co">##  [43] S4Vectors_0.50.1            abind_1.4-8                </span></span>
-<span><span class="co">##  [45] lifecycle_1.0.5             multcomp_1.4-31            </span></span>
-<span><span class="co">##  [47] yaml_2.3.12                 carData_3.0-6              </span></span>
-<span><span class="co">##  [49] SummarizedExperiment_1.42.0 SparseArray_1.12.2         </span></span>
-<span><span class="co">##  [51] grid_4.6.1                  crayon_1.5.3               </span></span>
-<span><span class="co">##  [53] lattice_0.22-9              haven_2.5.5                </span></span>
-<span><span class="co">##  [55] cowplot_1.2.0               magick_2.9.1               </span></span>
-<span><span class="co">##  [57] pillar_1.11.1               knitr_1.51                 </span></span>
-<span><span class="co">##  [59] ComplexHeatmap_2.28.0       rcdd_1.6-1                 </span></span>
-<span><span class="co">##  [61] GenomicRanges_1.64.0        rjson_0.2.23               </span></span>
-<span><span class="co">##  [63] boot_1.3-32                 gld_2.6.8                  </span></span>
-<span><span class="co">##  [65] codetools_0.2-20            fastmatch_1.1-8            </span></span>
-<span><span class="co">##  [67] picante_1.8.2               glue_1.8.1                 </span></span>
-<span><span class="co">##  [69] ggvenn_0.1.19               data.table_1.18.4          </span></span>
-<span><span class="co">##  [71] vctrs_0.7.3                 png_0.1-9                  </span></span>
-<span><span class="co">##  [73] Rdpack_2.6.6                cellranger_1.1.0           </span></span>
-<span><span class="co">##  [75] gtable_0.3.6                cachem_1.1.0               </span></span>
-<span><span class="co">##  [77] zigg_0.0.2                  xfun_0.60                  </span></span>
-<span><span class="co">##  [79] rbibutils_2.4.1             S4Arrays_1.12.0            </span></span>
-<span><span class="co">##  [81] Rfast_2.1.5.2               Seqinfo_1.2.0              </span></span>
-<span><span class="co">##  [83] reformulas_0.4.4            survival_3.8-9             </span></span>
-<span><span class="co">##  [85] hillR_0.5.2                 geometry_0.5.2             </span></span>
-<span><span class="co">##  [87] iterators_1.0.14            TH.data_1.1-5              </span></span>
-<span><span class="co">##  [89] directlabels_2026.4.23      nlme_3.1-169               </span></span>
-<span><span class="co">##  [91] ANCOMBC_2.14.0              data.tree_1.2.0            </span></span>
-<span><span class="co">##  [93] bslib_0.11.0                otel_0.2.0                 </span></span>
-<span><span class="co">##  [95] rpart_4.1.27                colorspace_2.1-3           </span></span>
-<span><span class="co">##  [97] BiocGenerics_0.58.1         Hmisc_5.2-6                </span></span>
-<span><span class="co">##  [99] nnet_7.3-20                 NADA_1.6-1.2               </span></span>
-<span><span class="co">## [101] Exact_3.3                   tidyselect_1.2.1           </span></span>
-<span><span class="co">## [103] compiler_4.6.1              htmlTable_2.5.0            </span></span>
-<span><span class="co">## [105] expm_1.0-0                  desc_1.4.3                 </span></span>
-<span><span class="co">## [107] DelayedArray_0.38.2         bookdown_0.47              </span></span>
-<span><span class="co">## [109] checkmate_2.3.4             scales_1.4.0               </span></span>
-<span><span class="co">## [111] quadprog_1.5-8              stringr_1.6.0              </span></span>
-<span><span class="co">## [113] digest_0.6.39               minqa_1.2.8                </span></span>
-<span><span class="co">## [115] rmarkdown_2.31              XVector_0.52.0             </span></span>
-<span><span class="co">## [117] htmltools_0.5.9             pkgconfig_2.0.3            </span></span>
-<span><span class="co">## [119] jpeg_0.1-11                 base64enc_0.1-6            </span></span>
-<span><span class="co">## [121] lme4_2.0-1                  MatrixGenerics_1.24.0      </span></span>
-<span><span class="co">## [123] fastmap_1.2.0               rlang_1.3.0                </span></span>
-<span><span class="co">## [125] GlobalOptions_0.1.4         htmlwidgets_1.6.4          </span></span>
-<span><span class="co">## [127] zCompositions_1.6.2         ggh4x_0.3.1                </span></span>
-<span><span class="co">## [129] farver_2.1.2                jquerylib_0.1.4            </span></span>
-<span><span class="co">## [131] zoo_1.8-15                  jsonlite_2.0.0             </span></span>
-<span><span class="co">## [133] energy_1.7-12               BiocParallel_1.46.0        </span></span>
-<span><span class="co">## [135] magrittr_2.0.5              Formula_1.2-5              </span></span>
-<span><span class="co">## [137] patchwork_1.3.2             geosphere_1.6-8            </span></span>
-<span><span class="co">## [139] Rcpp_1.1.2                  ape_5.8-1                  </span></span>
-<span><span class="co">## [141] stringi_1.8.7               rootSolve_1.8.2.4          </span></span>
-<span><span class="co">## [143] MASS_7.3-65                 parallel_4.6.1             </span></span>
-<span><span class="co">## [145] ggrepel_0.9.8               forcats_1.0.1              </span></span>
-<span><span class="co">## [147] doSNOW_1.0.20               lmom_3.3                   </span></span>
-<span><span class="co">## [149] deldir_2.0-4                splines_4.6.1              </span></span>
-<span><span class="co">## [151] multtest_2.68.0             hms_1.1.4                  </span></span>
-<span><span class="co">## [153] circlize_0.4.18             ALDEx2_1.44.0              </span></span>
-<span><span class="co">## [155] igraph_2.3.3                ggpubr_1.0.0               </span></span>
-<span><span class="co">## [157] ggsignif_0.6.4              stats4_4.6.1               </span></span>
-<span><span class="co">## [159] magic_1.6-1                 evaluate_1.0.5             </span></span>
-<span><span class="co">## [161] latticeExtra_0.6-31         RcppParallel_5.1.11-2      </span></span>
-<span><span class="co">## [163] BiocManager_1.30.27         nloptr_2.2.1               </span></span>
-<span><span class="co">## [165] tzdb_0.5.0                  networkD3_0.4.1            </span></span>
-<span><span class="co">## [167] tidyr_1.3.2                 purrr_1.2.2                </span></span>
-<span><span class="co">## [169] clue_0.3-68                 broom_1.0.13               </span></span>
-<span><span class="co">## [171] e1071_1.7-17                rstatix_1.1.0              </span></span>
-<span><span class="co">## [173] viridisLite_0.4.3           class_7.3-23               </span></span>
-<span><span class="co">## [175] ragg_1.5.2                  gsl_2.1-9                  </span></span>
-<span><span class="co">## [177] truncnorm_1.0-9             snow_0.4-4                 </span></span>
-<span><span class="co">## [179] minpack.lm_1.2-4            lmerTest_3.2-1             </span></span>
-<span><span class="co">## [181] IRanges_2.46.0              cluster_2.1.8.2</span></span></code></pre>
+<span><span class="co">##   [1] fs_2.1.0               httr_1.4.8             betapart_1.6.1        </span></span>
+<span><span class="co">##   [4] RColorBrewer_1.1-3     doParallel_1.0.17      numDeriv_2016.8-1.1   </span></span>
+<span><span class="co">##   [7] tools_4.6.1            backports_1.5.1        R6_2.6.1              </span></span>
+<span><span class="co">##  [10] vegan_2.7-5            lazyeval_0.2.3         mgcv_1.9-4            </span></span>
+<span><span class="co">##  [13] GetoptLong_1.1.1       permute_0.9-10         withr_3.0.3           </span></span>
+<span><span class="co">##  [16] gridExtra_2.3.1        cli_3.6.6              textshaping_1.1.0     </span></span>
+<span><span class="co">##  [19] Cairo_1.7-0            sandwich_3.1-2         labeling_0.4.3        </span></span>
+<span><span class="co">##  [22] sass_0.4.10            mvtnorm_1.4-2          S7_0.2.2              </span></span>
+<span><span class="co">##  [25] randomForest_4.7-1.2   readr_2.2.0            proxy_0.4-29          </span></span>
+<span><span class="co">##  [28] pkgdown_2.2.1          systemfonts_1.3.5      yulab.utils_0.2.4     </span></span>
+<span><span class="co">##  [31] foreign_0.8-91         itertools_0.1-3        readxl_1.5.0          </span></span>
+<span><span class="co">##  [34] rstudioapi_0.19.0      ggVennDiagram_1.5.7    shape_1.4.6.1         </span></span>
+<span><span class="co">##  [37] gtools_3.9.5           car_3.1-5              Matrix_1.7-5          </span></span>
+<span><span class="co">##  [40] interp_1.1-6           DescTools_0.99.60      abind_1.4-8           </span></span>
+<span><span class="co">##  [43] lifecycle_1.0.5        multcomp_1.4-31        yaml_2.3.12           </span></span>
+<span><span class="co">##  [46] carData_3.0-6          SparseArray_1.12.2     grid_4.6.1            </span></span>
+<span><span class="co">##  [49] crayon_1.5.3           lattice_0.22-9         haven_2.5.5           </span></span>
+<span><span class="co">##  [52] cowplot_1.2.0          magick_2.9.1           pillar_1.11.1         </span></span>
+<span><span class="co">##  [55] knitr_1.51             ComplexHeatmap_2.28.0  rcdd_1.6-1            </span></span>
+<span><span class="co">##  [58] rjson_0.2.23           boot_1.3-32            gld_2.6.8             </span></span>
+<span><span class="co">##  [61] codetools_0.2-20       fastmatch_1.1-8        picante_1.8.2         </span></span>
+<span><span class="co">##  [64] glue_1.8.1             ggvenn_0.1.19          data.table_1.18.4     </span></span>
+<span><span class="co">##  [67] vctrs_0.7.3            png_0.1-9              treeio_1.36.1         </span></span>
+<span><span class="co">##  [70] Rdpack_2.6.6           cellranger_1.1.0       gtable_0.3.6          </span></span>
+<span><span class="co">##  [73] cachem_1.1.0           zigg_0.0.2             xfun_0.60             </span></span>
+<span><span class="co">##  [76] rbibutils_2.4.1        S4Arrays_1.12.0        Rfast_2.1.5.2         </span></span>
+<span><span class="co">##  [79] reformulas_0.4.4       survival_3.8-9         hillR_0.5.2           </span></span>
+<span><span class="co">##  [82] geometry_0.5.2         iterators_1.0.14       TH.data_1.1-5         </span></span>
+<span><span class="co">##  [85] directlabels_2026.4.23 nlme_3.1-169           ANCOMBC_2.14.0        </span></span>
+<span><span class="co">##  [88] data.tree_1.2.0        bslib_0.11.0           otel_0.2.0            </span></span>
+<span><span class="co">##  [91] rpart_4.1.27           colorspace_2.1-3       Hmisc_5.2-6           </span></span>
+<span><span class="co">##  [94] nnet_7.3-20            NADA_1.6-1.2           Exact_3.3             </span></span>
+<span><span class="co">##  [97] tidyselect_1.2.1       compiler_4.6.1         htmlTable_2.5.0       </span></span>
+<span><span class="co">## [100] expm_1.0-0             desc_1.4.3             DelayedArray_0.38.2   </span></span>
+<span><span class="co">## [103] bookdown_0.47          checkmate_2.3.4        scales_1.4.0          </span></span>
+<span><span class="co">## [106] quadprog_1.5-8         rappdirs_0.3.4         stringr_1.6.0         </span></span>
+<span><span class="co">## [109] digest_0.6.39          minqa_1.2.8            rmarkdown_2.31        </span></span>
+<span><span class="co">## [112] htmltools_0.5.9        pkgconfig_2.0.3        jpeg_0.1-11           </span></span>
+<span><span class="co">## [115] base64enc_0.1-6        lme4_2.0-1             fastmap_1.2.0         </span></span>
+<span><span class="co">## [118] rlang_1.3.0            GlobalOptions_0.1.4    htmlwidgets_1.6.4     </span></span>
+<span><span class="co">## [121] zCompositions_1.6.2    ggh4x_0.3.1            farver_2.1.2          </span></span>
+<span><span class="co">## [124] jquerylib_0.1.4        zoo_1.8-15             jsonlite_2.0.0        </span></span>
+<span><span class="co">## [127] energy_1.7-12          BiocParallel_1.46.0    magrittr_2.0.5        </span></span>
+<span><span class="co">## [130] Formula_1.2-5          patchwork_1.3.2        geosphere_1.6-8       </span></span>
+<span><span class="co">## [133] Rcpp_1.1.2             ape_5.8-1              stringi_1.8.7         </span></span>
+<span><span class="co">## [136] rootSolve_1.8.2.4      MASS_7.3-65            parallel_4.6.1        </span></span>
+<span><span class="co">## [139] ggrepel_0.9.8          forcats_1.0.1          doSNOW_1.0.20         </span></span>
+<span><span class="co">## [142] lmom_3.3               deldir_2.0-4           splines_4.6.1         </span></span>
+<span><span class="co">## [145] multtest_2.68.0        hms_1.1.4              circlize_0.4.18       </span></span>
+<span><span class="co">## [148] ALDEx2_1.44.0          igraph_2.3.3           ggpubr_1.0.0          </span></span>
+<span><span class="co">## [151] ggsignif_0.6.4         magic_1.6-1            evaluate_1.0.5        </span></span>
+<span><span class="co">## [154] latticeExtra_0.6-31    RcppParallel_5.1.11-2  BiocManager_1.30.27   </span></span>
+<span><span class="co">## [157] nloptr_2.2.1           tzdb_0.5.0             networkD3_0.4.1       </span></span>
+<span><span class="co">## [160] tidyr_1.3.2            purrr_1.2.2            clue_0.3-68           </span></span>
+<span><span class="co">## [163] broom_1.0.13           e1071_1.7-17           tidytree_0.4.8        </span></span>
+<span><span class="co">## [166] rstatix_1.1.0          viridisLite_0.4.3      class_7.3-23          </span></span>
+<span><span class="co">## [169] ragg_1.5.2             gsl_2.1-9              truncnorm_1.0-9       </span></span>
+<span><span class="co">## [172] snow_0.4-4             minpack.lm_1.2-4       lmerTest_3.2-1        </span></span>
+<span><span class="co">## [175] cluster_2.1.8.2</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

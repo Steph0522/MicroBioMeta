@@ -52,12 +52,10 @@ together with sample metadata.
 
 - [`vignette("hill_diversity", package = "MicroBioMeta")`](https://steph0522.github.io/MicroBioMeta/articles/hill_diversity.md)
 
-- [`vignette("tse", package = "MicroBioMeta")`](https://steph0522.github.io/MicroBioMeta/articles/tse.md)
-
 - [`vignette("comparison", package = "MicroBioMeta")`](https://steph0522.github.io/MicroBioMeta/articles/comparison.md)
 
 Spanish versions: `metabarcoding_es`, `metagenomic_es`,
-`hill_diversity_es`, `tse_es`, `comparison_es`.
+`hill_diversity_es`, `comparison_es`.
 
 ## See also
 
