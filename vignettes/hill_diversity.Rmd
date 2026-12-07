@@ -310,7 +310,7 @@ beta_ord_plot(
 )
 ```
 
-```{r ord-phylo, fig.height=5}
+```{r ord-phylo, fig.width=6.5, fig.height=7, out.width="60%"}
 beta_ord_plot(
     table = tse_fung,
     distance = "U",

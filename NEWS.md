@@ -25,9 +25,11 @@ DOCUMENTATION
 * Vignettes use `BiocStyle::html_document`, install with `BiocManager` only,
   open with an Introduction (purpose and input data) and build a
   `TreeSummarizedExperiment` near the top.
-* The comparison vignette now includes `mia`/`miaViz` (bar plot and alpha
-  diversity) next to `phyloseq` and `microbiome`, and explains
-  `collapse_table()` versus `mia::agglomerateByRank()`.
+* The comparison vignette, renamed *MicroBioMeta and other microbiome
+  packages*, now includes `mia`/`miaViz` (bar plot and alpha diversity) next
+  to `phyloseq` and `microbiome`, explains `collapse_table()` versus
+  `mia::agglomerateByRank()`, uses colorblind-friendly palettes and shows how
+  to edit a figure with `ggplot2::theme()`.
 * Package-level help page (`?MicroBioMeta`); `\donttest` removed from
   examples.
 * Provenance of the taxonomy parser (adapted from `qiime2R`) and of the

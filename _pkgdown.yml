@@ -25,7 +25,7 @@ navbar:
         href: articles/metagenomic.html
       - text: Hill numbers
         href: articles/hill_diversity.html
-      - text: Comparison with phyloseq and microbiome
+      - text: MicroBioMeta and other microbiome packages
         href: articles/comparison.html
       - text: -------
       - text: Español
@@ -35,7 +35,7 @@ navbar:
         href: articles/metagenomic_es.html
       - text: Números de Hill
         href: articles/hill_diversity_es.html
-      - text: Comparación con phyloseq y microbiome
+      - text: MicroBioMeta y otros paquetes de microbioma
         href: articles/comparison_es.html
     installation:
       text: Installation
