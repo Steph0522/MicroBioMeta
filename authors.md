@@ -25,13 +25,13 @@ Hereira Pacheco S, Montoya Ciriaco N, Zarco Gonzalez K (2026).
 Composition, and Differential Abundance*.
 [doi:10.18129/B9.bioc.MicroBioMeta](https://doi.org/10.18129/B9.bioc.MicroBioMeta).
 https://github.com/Steph0522/MicroBioMeta/MicroBioMeta - R package
-version 0.99.3, <http://www.bioconductor.org/packages/MicroBioMeta>.
+version 0.99.4, <http://www.bioconductor.org/packages/MicroBioMeta>.
 
     @Manual{,
       title = {MicroBioMeta: Analysis and Visualization of Microbiome Diversity, Composition, and Differential Abundance},
       author = {Stephanie {Hereira Pacheco} and Nina {Montoya Ciriaco} and Karla {Zarco Gonzalez}},
       year = {2026},
       url = {http://www.bioconductor.org/packages/MicroBioMeta},
-      note = {https://github.com/Steph0522/MicroBioMeta/MicroBioMeta - R package version 0.99.3},
+      note = {https://github.com/Steph0522/MicroBioMeta/MicroBioMeta - R package version 0.99.4},
       doi = {10.18129/B9.bioc.MicroBioMeta},
     }

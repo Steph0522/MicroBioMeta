@@ -143,9 +143,6 @@ if (requireNamespace("ANCOMBC", quietly = TRUE)) {
         p_adjust_method = "BH"
     )
 }
-#> Registered S3 method overwritten by 'lme4':
-#>   method           from
-#>   na.action.merMod car 
 #> Checking the input data type ...
 #> The input data is of type: matrix
 #> The imported data is in a generic 'matrix'/'data.frame' format.
@@ -162,8 +159,6 @@ if (requireNamespace("ANCOMBC", quietly = TRUE)) {
 #> PASS
 #> Obtaining initial estimates ...
 #> Estimating sample-specific biases ...
-#> Loading required package: foreach
-#> Loading required package: rngtools
 #> ANCOM-BC2 primary results ...
 #> Sensitivity analysis is currently turned off.
 #> Since sensitivity analysis is essential for reducing false positives,

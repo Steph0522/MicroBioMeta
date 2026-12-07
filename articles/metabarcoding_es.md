@@ -1951,7 +1951,7 @@ sessionInfo()
     ## [15] generics_0.1.4                  MatrixGenerics_1.24.0          
     ## [17] matrixStats_1.5.0               ggplot2_4.0.3                  
     ## [19] tibble_3.3.1                    dplyr_1.2.1                    
-    ## [21] MicroBioMeta_0.99.3             BiocStyle_2.40.0               
+    ## [21] MicroBioMeta_0.99.4             BiocStyle_2.40.0               
     ## 
     ## loaded via a namespace (and not attached):
     ##   [1] fs_2.1.0               httr_1.4.8             betapart_1.6.1        

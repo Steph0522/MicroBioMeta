@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>MicroBioMeta, phyloseq y microbiome: una comparación breve • MicroBioMeta</title>
+<title>MicroBioMeta, phyloseq, microbiome y mia: una comparación breve • MicroBioMeta</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="MicroBioMeta, phyloseq y microbiome: una comparación breve">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="MicroBioMeta, phyloseq, microbiome y mia: una comparación breve">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MicroBioMeta</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>MicroBioMeta, phyloseq y microbiome: una comparación breve</h1>
+      <h1>MicroBioMeta, phyloseq, microbiome y mia: una comparación breve</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/Steph0522/MicroBioMeta/blob/HEAD/vignettes/comparison_es.Rmd" class="external-link"><code>vignettes/comparison_es.Rmd</code></a></small>
@@ -82,23 +82,24 @@
 </h2>
 <p>Esta viñeta hace las mismas dos figuras, una gráfica de barras de
 composición y una de diversidad alfa, con MicroBioMeta,
-<code>phyloseq</code> y <code>microbiome</code>. No es un benchmark:
-muestra en qué cambia el flujo de trabajo. <code>phyloseq</code> y
+<code>phyloseq</code>, <code>microbiome</code> y
+<code>mia</code>/<code>miaViz</code>. No es un benchmark: muestra en qué
+cambia el flujo de trabajo. <code>phyloseq</code> y
 <code>microbiome</code> se basan en un objeto <code>phyloseq</code> que
 el usuario arma y transforma paso a paso; MicroBioMeta se enfoca en
 obtener una figura terminada, con su estadística, en una sola
 llamada.</p>
 <p><code>mia</code> y <code>miaViz</code> trabajan con el mismo
-<code>TreeSummarizedExperiment</code> que MicroBioMeta y dan los bloques
-básicos (transformaciones, índices alfa, ordenaciones, PERMANOVA,
-RDA/CCA), que el usuario combina paso a paso. MicroBioMeta agrega, en
-una sola llamada, figuras con su estadística que allí no están
-disponibles como una sola función: números de Hill (taxonómicos,
-filogenéticos y funcionales) por grupo con pruebas, particiones de
-recambio y anidamiento, decaimiento con la distancia con prueba de
-Mantel, figuras de ALDEx2 y ANCOMBC2, importancia por random forest,
-heatmaps de correlación con variables ambientales, y diagramas de Venn y
-de Sankey.</p>
+<code>TreeSummarizedExperiment</code> que MicroBioMeta (abajo se usa el
+mismo objeto para ambos) y dan los bloques básicos (transformaciones,
+índices alfa, ordenaciones, PERMANOVA, RDA/CCA), que el usuario combina
+paso a paso. MicroBioMeta agrega, en una sola llamada, figuras con su
+estadística que allí no están disponibles como una sola función: números
+de Hill (taxonómicos, filogenéticos y funcionales) por grupo con
+pruebas, particiones de recambio y anidamiento, decaimiento con la
+distancia con prueba de Mantel, figuras de ALDEx2 y ANCOMBC2,
+importancia por random forest, heatmaps de correlación con variables
+ambientales, y diagramas de Venn y de Sankey.</p>
 </div>
 <div class="section level2">
 <h2 id="instalación">Instalación<a class="anchor" aria-label="anchor" href="#instalaci%C3%B3n"></a>
@@ -107,7 +108,8 @@ de Sankey.</p>
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"BiocManager"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"BiocManager"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MicroBioMeta"</span>, <span class="st">"phyloseq"</span>, <span class="st">"microbiome"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MicroBioMeta"</span>, <span class="st">"phyloseq"</span>, <span class="st">"microbiome"</span>, <span class="st">"mia"</span>,</span>
+<span>    <span class="st">"miaViz"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="datos">Datos<a class="anchor" aria-label="anchor" href="#datos"></a>
@@ -118,6 +120,8 @@ todo hongos).</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Steph0522/MicroBioMeta" class="external-link">MicroBioMeta</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://dx.plos.org/10.1371/journal.pone.0061217" class="external-link">phyloseq</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://microbiome.github.io/microbiome" class="external-link">microbiome</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://microbiome.github.io/mia/" class="external-link">mia</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/microbiome/miaViz" class="external-link">miaViz</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">table_fungi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span></span>
@@ -156,13 +160,24 @@ rango:</p>
 <span>    <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/tax_table-methods.html" class="external-link">tax_table</a></span><span class="op">(</span><span class="va">tax</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/sample_data-methods.html" class="external-link">sample_data</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">metadata_fungi</span>, row.names <span class="op">=</span> <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<p><code>mia</code> y <code>miaViz</code> trabajan con un
+<code>TreeSummarizedExperiment</code> con los mismos rangos en
+<code>rowData</code>. MicroBioMeta también acepta este objeto, así que
+se usa para ambos:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/TreeSummarizedExperiment/man/TreeSummarizedExperiment-constructor.html" class="external-link">TreeSummarizedExperiment</a></span><span class="op">(</span></span>
+<span>    assays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    rowData <span class="op">=</span> <span class="fu">S4Vectors</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/S4Vectors/man/DataFrame-class.html" class="external-link">DataFrame</a></span><span class="op">(</span><span class="va">tax</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>    colData <span class="op">=</span> <span class="fu">S4Vectors</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/S4Vectors/man/DataFrame-class.html" class="external-link">DataFrame</a></span><span class="op">(</span><span class="va">metadata_fungi</span>,</span>
+<span>        row.names <span class="op">=</span> <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="gráfica-de-barras-de-composición">Gráfica de barras de composición<a class="anchor" aria-label="anchor" href="#gr%C3%A1fica-de-barras-de-composici%C3%B3n"></a>
 </h2>
 <p><strong>MicroBioMeta</strong>: abundancia relativa por filo,
 promediada por tipo de suelo y separada por tratamiento.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
 <span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
 <span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
@@ -177,7 +192,7 @@ promediada por tipo de suelo y separada por tratamiento.</p>
 <p><img src="comparison_es_files/figure-html/bar-mbm-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p><strong>phyloseq</strong>: aglomerar, transformar y graficar cada
 muestra; agrupar y promediar requiere pasos extra.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ps_phylum</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/tax_glom.html" class="external-link">tax_glom</a></span><span class="op">(</span><span class="va">ps</span>, <span class="st">"Phylum"</span><span class="op">)</span></span>
 <span><span class="va">ps_phylum</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/transformcounts.html" class="external-link">transform_sample_counts</a></span><span class="op">(</span><span class="va">ps_phylum</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">x</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/plot_bar.html" class="external-link">plot_bar</a></span><span class="op">(</span><span class="va">ps_phylum</span>, fill <span class="op">=</span> <span class="st">"Phylum"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -186,12 +201,44 @@ muestra; agrupar y promediar requiere pasos extra.</p>
 <p><img src="comparison_es_files/figure-html/bar-ps-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p><strong>microbiome</strong>: agrupar los filos raros y promediar por
 grupo.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ps_rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/aggregate_rare.html" class="external-link">aggregate_rare</a></span><span class="op">(</span><span class="va">ps</span>, level <span class="op">=</span> <span class="st">"Phylum"</span>, detection <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">100</span>,</span>
 <span>    prevalence <span class="op">=</span> <span class="fl">10</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">ps_rel</span> <span class="op">&lt;-</span> <span class="fu">microbiome</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">ps_rel</span>, <span class="st">"compositional"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/plot_composition.html" class="external-link">plot_composition</a></span><span class="op">(</span><span class="va">ps_rel</span>, average_by <span class="op">=</span> <span class="st">"Type_of_soil"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_es_files/figure-html/bar-microbiome-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p><strong>mia/miaViz</strong>: aglomerar a filo, transformar a
+abundancia relativa, quedarse con los filos más abundantes y graficar
+cada muestra, separada por tipo de suelo.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_phylum</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">agglomerateByRank</a></span><span class="op">(</span><span class="va">tse_fung</span>, rank <span class="op">=</span> <span class="st">"Phylum"</span><span class="op">)</span></span>
+<span><span class="va">tse_phylum</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://microbiome.github.io/mia/reference/transformAssay.html" class="external-link">transformAssay</a></span><span class="op">(</span><span class="va">tse_phylum</span>, method <span class="op">=</span> <span class="st">"relabundance"</span><span class="op">)</span></span>
+<span><span class="va">top_phyla</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://microbiome.github.io/mia/reference/summary.html" class="external-link">getTop</a></span><span class="op">(</span><span class="va">tse_phylum</span>, top <span class="op">=</span> <span class="fl">10</span>, assay.type <span class="op">=</span> <span class="st">"relabundance"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/miaViz/man/plotAbundance.html" class="external-link">plotAbundance</a></span><span class="op">(</span><span class="va">tse_phylum</span><span class="op">[</span><span class="va">top_phyla</span>, <span class="op">]</span>, assay.type <span class="op">=</span> <span class="st">"relabundance"</span>,</span>
+<span>    col.var <span class="op">=</span> <span class="st">"Type_of_soil"</span>, facet.cols <span class="op">=</span> <span class="cn">TRUE</span>, scales <span class="op">=</span> <span class="st">"free_x"</span>,</span>
+<span>    ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<p><img src="comparison_es_files/figure-html/bar-mia-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p>La misma gráfica de barras en MicroBioMeta puede empezar de este TSE,
+y la aglomeración la puede hacer cualquiera de los dos paquetes.
+<code><a href="../reference/collapse_table.html">collapse_table()</a></code> y <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">mia::agglomerateByRank()</a></code>
+hacen un trabajo parecido; <code><a href="../reference/collapse_table.html">collapse_table()</a></code> conserva los
+features que no llegan al rango pedido en su rango asignado más
+profundo, y usa el mismo parseo de taxonomía que el resto de
+MicroBioMeta. Quien trabaje con <code>mia</code> puede aglomerar con
+<code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">agglomerateByRank()</a></code> y pasar el resultado a cualquier
+función de MicroBioMeta:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
+<span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
+<span>    top_n <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
+<span>    facet_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
+<span>    add_remained <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    label <span class="op">=</span> <span class="st">"Phylum"</span>,</span>
+<span>    x_label_angle <span class="op">=</span> <span class="fl">45</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="comparison_es_files/figure-html/bar-mbm-tse-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="diversidad-alfa">Diversidad alfa<a class="anchor" aria-label="anchor" href="#diversidad-alfa"></a>
@@ -199,7 +246,7 @@ grupo.</p>
 <p><strong>MicroBioMeta</strong>: números de Hill de orden 0, 1 y 2 por
 tipo de suelo, separados por tratamiento, con una prueba de
 Kruskal-Wallis en cada panel.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_plot.html">alpha_hill_plot</a></span><span class="op">(</span></span>
 <span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
 <span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
@@ -212,24 +259,38 @@ Kruskal-Wallis en cada panel.</p>
 <p><img src="comparison_es_files/figure-html/alpha-mbm-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p><strong>phyloseq</strong>: índices clásicos por grupo; las pruebas se
 hacen aparte.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/plot_richness.html" class="external-link">plot_richness</a></span><span class="op">(</span><span class="va">ps</span>, x <span class="op">=</span> <span class="st">"Type_of_soil"</span>, measures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Observed"</span>, <span class="st">"Shannon"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html" class="external-link">geom_boxplot</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_es_files/figure-html/alpha-ps-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <p><strong>microbiome</strong>: una tabla de índices que hay que unir a
 la metadata y graficar por separado.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">div</span> <span class="op">&lt;-</span> <span class="fu">microbiome</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/alpha.html" class="external-link">alpha</a></span><span class="op">(</span><span class="va">ps</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"diversity_shannon"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">div</span><span class="op">$</span><span class="va">Type_of_soil</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/microbiome/man/meta.html" class="external-link">meta</a></span><span class="op">(</span><span class="va">ps</span><span class="op">)</span><span class="op">$</span><span class="va">Type_of_soil</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">div</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">Type_of_soil</span>, <span class="va">diversity_shannon</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html" class="external-link">geom_boxplot</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_es_files/figure-html/alpha-microbiome-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/kruskal.test.html" class="external-link">kruskal.test</a></span><span class="op">(</span><span class="va">diversity_shannon</span> <span class="op">~</span> <span class="va">Type_of_soil</span>, data <span class="op">=</span> <span class="va">div</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">##  Kruskal-Wallis rank sum test</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## data:  diversity_shannon by Type_of_soil</span></span>
+<span><span class="co">## Kruskal-Wallis chi-squared = 20.321, df = 2, p-value = 3.866e-05</span></span></code></pre>
+<p><strong>mia/miaViz</strong>: agregar los índices a
+<code>colData</code>, graficarlos y hacer la prueba aparte.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://microbiome.github.io/mia/reference/addAlpha.html" class="external-link">addAlpha</a></span><span class="op">(</span><span class="va">tse_fung</span>, index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"observed"</span>, <span class="st">"shannon_diversity"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/miaViz/man/plotBoxplot.html" class="external-link">plotBoxplot</a></span><span class="op">(</span><span class="va">tse_fung</span>, col.var <span class="op">=</span> <span class="st">"shannon_diversity"</span>, x <span class="op">=</span> <span class="st">"Type_of_soil"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="comparison_es_files/figure-html/alpha-mia-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/kruskal.test.html" class="external-link">kruskal.test</a></span><span class="op">(</span><span class="va">shannon_diversity</span> <span class="op">~</span> <span class="va">Type_of_soil</span>,</span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">colData</a></span><span class="op">(</span><span class="va">tse_fung</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## </span></span>
+<span><span class="co">##  Kruskal-Wallis rank sum test</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## data:  shannon_diversity by Type_of_soil</span></span>
 <span><span class="co">## Kruskal-Wallis chi-squared = 20.321, df = 2, p-value = 3.866e-05</span></span></code></pre>
 </div>
 <div class="section level2">
@@ -262,7 +323,7 @@ MicroBioMeta.</p>
 <div class="section level2">
 <h2 id="información-de-la-sesión">Información de la sesión<a class="anchor" aria-label="anchor" href="#informaci%C3%B3n-de-la-sesi%C3%B3n"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.1 (2026-06-24 ucrt)</span></span>
 <span><span class="co">## Platform: x86_64-w64-mingw32/x64</span></span>
@@ -280,65 +341,94 @@ MicroBioMeta.</p>
 <span><span class="co">## tzcode source: internal</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## attached base packages:</span></span>
-<span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
+<span><span class="co">## [1] stats4    stats     graphics  grDevices utils     datasets  methods  </span></span>
+<span><span class="co">## [8] base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] microbiome_1.34.0   ggplot2_4.0.3       phyloseq_1.56.0    </span></span>
-<span><span class="co">## [4] MicroBioMeta_0.99.3 BiocStyle_2.40.0   </span></span>
+<span><span class="co">##  [1] miaViz_1.20.0                   ggraph_2.2.2                   </span></span>
+<span><span class="co">##  [3] mia_1.20.0                      TreeSummarizedExperiment_2.20.0</span></span>
+<span><span class="co">##  [5] Biostrings_2.80.1               XVector_0.52.0                 </span></span>
+<span><span class="co">##  [7] SingleCellExperiment_1.34.0     MultiAssayExperiment_1.38.0    </span></span>
+<span><span class="co">##  [9] SummarizedExperiment_1.42.0     Biobase_2.72.0                 </span></span>
+<span><span class="co">## [11] GenomicRanges_1.64.0            Seqinfo_1.2.0                  </span></span>
+<span><span class="co">## [13] IRanges_2.46.0                  S4Vectors_0.50.1               </span></span>
+<span><span class="co">## [15] BiocGenerics_0.58.1             generics_0.1.4                 </span></span>
+<span><span class="co">## [17] MatrixGenerics_1.24.0           matrixStats_1.5.0              </span></span>
+<span><span class="co">## [19] microbiome_1.34.0               ggplot2_4.0.3                  </span></span>
+<span><span class="co">## [21] phyloseq_1.56.0                 MicroBioMeta_0.99.4            </span></span>
+<span><span class="co">## [23] BiocStyle_2.40.0               </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
-<span><span class="co">##   [1] permute_0.9-10              rlang_1.3.0                </span></span>
-<span><span class="co">##   [3] magrittr_2.0.5              ade4_1.7-24                </span></span>
-<span><span class="co">##   [5] otel_0.2.0                  matrixStats_1.5.0          </span></span>
-<span><span class="co">##   [7] compiler_4.6.1              mgcv_1.9-4                 </span></span>
-<span><span class="co">##   [9] hillR_0.5.2                 systemfonts_1.3.5          </span></span>
-<span><span class="co">##  [11] vctrs_0.7.3                 reshape2_1.4.5             </span></span>
-<span><span class="co">##  [13] stringr_1.6.0               pkgconfig_2.0.3            </span></span>
-<span><span class="co">##  [15] crayon_1.5.3                fastmap_1.2.0              </span></span>
-<span><span class="co">##  [17] backports_1.5.1             XVector_0.52.0             </span></span>
-<span><span class="co">##  [19] labeling_0.4.3              rmarkdown_2.31             </span></span>
-<span><span class="co">##  [21] ragg_1.5.2                  purrr_1.2.2                </span></span>
-<span><span class="co">##  [23] xfun_0.60                   cachem_1.1.0               </span></span>
-<span><span class="co">##  [25] jsonlite_2.0.0              biomformat_1.40.0          </span></span>
-<span><span class="co">##  [27] DelayedArray_0.38.2         broom_1.0.13               </span></span>
-<span><span class="co">##  [29] parallel_4.6.1              cluster_2.1.8.2            </span></span>
-<span><span class="co">##  [31] R6_2.6.1                    bslib_0.11.0               </span></span>
-<span><span class="co">##  [33] stringi_1.8.7               RColorBrewer_1.1-3         </span></span>
-<span><span class="co">##  [35] car_3.1-5                   GenomicRanges_1.64.0       </span></span>
-<span><span class="co">##  [37] jquerylib_0.1.4             Rcpp_1.1.2                 </span></span>
-<span><span class="co">##  [39] Seqinfo_1.2.0               bookdown_0.47              </span></span>
-<span><span class="co">##  [41] SummarizedExperiment_1.42.0 iterators_1.0.14           </span></span>
-<span><span class="co">##  [43] knitr_1.51                  IRanges_2.46.0             </span></span>
-<span><span class="co">##  [45] Matrix_1.7-5                splines_4.6.1              </span></span>
-<span><span class="co">##  [47] igraph_2.3.3                tidyselect_1.2.1           </span></span>
-<span><span class="co">##  [49] rstudioapi_0.19.0           abind_1.4-8                </span></span>
-<span><span class="co">##  [51] yaml_2.3.12                 vegan_2.7-5                </span></span>
-<span><span class="co">##  [53] codetools_0.2-20            lattice_0.22-9             </span></span>
-<span><span class="co">##  [55] tibble_3.3.1                plyr_1.8.9                 </span></span>
-<span><span class="co">##  [57] Biobase_2.72.0              withr_3.0.3                </span></span>
-<span><span class="co">##  [59] S7_0.2.2                    evaluate_1.0.5             </span></span>
-<span><span class="co">##  [61] Rtsne_0.17                  desc_1.4.3                 </span></span>
-<span><span class="co">##  [63] survival_3.8-9              Biostrings_2.80.1          </span></span>
-<span><span class="co">##  [65] pillar_1.11.1               BiocManager_1.30.27        </span></span>
-<span><span class="co">##  [67] ggpubr_1.0.0                MatrixGenerics_1.24.0      </span></span>
-<span><span class="co">##  [69] carData_3.0-6               foreach_1.5.2              </span></span>
-<span><span class="co">##  [71] stats4_4.6.1                generics_0.1.4             </span></span>
-<span><span class="co">##  [73] S4Vectors_0.50.1            scales_1.4.0               </span></span>
-<span><span class="co">##  [75] glue_1.8.1                  tools_4.6.1                </span></span>
-<span><span class="co">##  [77] data.table_1.18.4           ggsignif_0.6.4             </span></span>
-<span><span class="co">##  [79] fs_2.1.0                    grid_4.6.1                 </span></span>
-<span><span class="co">##  [81] tidyr_1.3.2                 ape_5.8-1                  </span></span>
-<span><span class="co">##  [83] patchwork_1.3.2             nlme_3.1-169               </span></span>
-<span><span class="co">##  [85] Formula_1.2-5               cli_3.6.6                  </span></span>
-<span><span class="co">##  [87] textshaping_1.1.0           S4Arrays_1.12.0            </span></span>
-<span><span class="co">##  [89] dplyr_1.2.1                 gtable_0.3.6               </span></span>
-<span><span class="co">##  [91] ggh4x_0.3.1                 rstatix_1.1.0              </span></span>
-<span><span class="co">##  [93] sass_0.4.10                 digest_0.6.39              </span></span>
-<span><span class="co">##  [95] BiocGenerics_0.58.1         SparseArray_1.12.2         </span></span>
-<span><span class="co">##  [97] htmlwidgets_1.6.4           farver_2.1.2               </span></span>
-<span><span class="co">##  [99] htmltools_0.5.9             pkgdown_2.2.1              </span></span>
-<span><span class="co">## [101] multtest_2.68.0             lifecycle_1.0.5            </span></span>
-<span><span class="co">## [103] MASS_7.3-65</span></span></code></pre>
+<span><span class="co">##   [1] splines_4.6.1               ggplotify_0.1.3            </span></span>
+<span><span class="co">##   [3] tibble_3.3.1                polyclip_1.10-7            </span></span>
+<span><span class="co">##   [5] DirichletMultinomial_1.54.1 lifecycle_1.0.5            </span></span>
+<span><span class="co">##   [7] rstatix_1.1.0               lattice_0.22-9             </span></span>
+<span><span class="co">##   [9] MASS_7.3-65                 backports_1.5.1            </span></span>
+<span><span class="co">##  [11] SnowballC_0.7.1             hillR_0.5.2                </span></span>
+<span><span class="co">##  [13] magrittr_2.0.5              sass_0.4.10                </span></span>
+<span><span class="co">##  [15] rmarkdown_2.31              jquerylib_0.1.4            </span></span>
+<span><span class="co">##  [17] yaml_2.3.12                 otel_0.2.0                 </span></span>
+<span><span class="co">##  [19] DBI_1.3.0                   RColorBrewer_1.1-3         </span></span>
+<span><span class="co">##  [21] ade4_1.7-24                 abind_1.4-8                </span></span>
+<span><span class="co">##  [23] Rtsne_0.17                  purrr_1.2.2                </span></span>
+<span><span class="co">##  [25] yulab.utils_0.2.4           tweenr_2.0.3               </span></span>
+<span><span class="co">##  [27] rappdirs_0.3.4              gdtools_0.5.1              </span></span>
+<span><span class="co">##  [29] ggrepel_0.9.8               irlba_2.3.7                </span></span>
+<span><span class="co">##  [31] tokenizers_0.3.0            tidytree_0.4.8             </span></span>
+<span><span class="co">##  [33] vegan_2.7-5                 pkgdown_2.2.1              </span></span>
+<span><span class="co">##  [35] permute_0.9-10              DelayedMatrixStats_1.34.0  </span></span>
+<span><span class="co">##  [37] codetools_0.2-20            DelayedArray_0.38.2        </span></span>
+<span><span class="co">##  [39] scuttle_1.22.0              ggforce_0.6.0              </span></span>
+<span><span class="co">##  [41] tidyselect_1.2.1            aplot_0.3.1                </span></span>
+<span><span class="co">##  [43] farver_2.1.2                ScaledMatrix_1.20.0        </span></span>
+<span><span class="co">##  [45] viridis_0.6.5               jsonlite_2.0.0             </span></span>
+<span><span class="co">##  [47] BiocNeighbors_2.6.0         multtest_2.68.0            </span></span>
+<span><span class="co">##  [49] Formula_1.2-5               decontam_1.32.0            </span></span>
+<span><span class="co">##  [51] tidygraph_1.3.1             survival_3.8-9             </span></span>
+<span><span class="co">##  [53] scater_1.40.2               iterators_1.0.14           </span></span>
+<span><span class="co">##  [55] systemfonts_1.3.5           foreach_1.5.2              </span></span>
+<span><span class="co">##  [57] tools_4.6.1                 ggnewscale_0.5.2           </span></span>
+<span><span class="co">##  [59] treeio_1.36.1               ragg_1.5.2                 </span></span>
+<span><span class="co">##  [61] Rcpp_1.1.2                  glue_1.8.1                 </span></span>
+<span><span class="co">##  [63] gridExtra_2.3.1             SparseArray_1.12.2         </span></span>
+<span><span class="co">##  [65] xfun_0.60                   mgcv_1.9-4                 </span></span>
+<span><span class="co">##  [67] dplyr_1.2.1                 withr_3.0.3                </span></span>
+<span><span class="co">##  [69] BiocManager_1.30.27         fastmap_1.2.0              </span></span>
+<span><span class="co">##  [71] ggh4x_0.3.1                 bluster_1.22.0             </span></span>
+<span><span class="co">##  [73] digest_0.6.39               rsvd_1.0.5                 </span></span>
+<span><span class="co">##  [75] R6_2.6.1                    gridGraphics_0.5-1         </span></span>
+<span><span class="co">##  [77] textshaping_1.1.0           ecodive_2.3.1              </span></span>
+<span><span class="co">##  [79] tidyr_1.3.2                 fontLiberation_0.1.0       </span></span>
+<span><span class="co">##  [81] data.table_1.18.4           DECIPHER_3.8.1             </span></span>
+<span><span class="co">##  [83] graphlayouts_1.3.0          htmlwidgets_1.6.4          </span></span>
+<span><span class="co">##  [85] S4Arrays_1.12.0             pkgconfig_2.0.3            </span></span>
+<span><span class="co">##  [87] gtable_0.3.6                S7_0.2.2                   </span></span>
+<span><span class="co">##  [89] janeaustenr_1.0.0           htmltools_0.5.9            </span></span>
+<span><span class="co">##  [91] carData_3.0-6               fontBitstreamVera_0.1.1    </span></span>
+<span><span class="co">##  [93] bookdown_0.47               biomformat_1.40.0          </span></span>
+<span><span class="co">##  [95] scales_1.4.0                ggfun_0.2.1                </span></span>
+<span><span class="co">##  [97] knitr_1.51                  rstudioapi_0.19.0          </span></span>
+<span><span class="co">##  [99] reshape2_1.4.5              nlme_3.1-169               </span></span>
+<span><span class="co">## [101] cachem_1.1.0                stringr_1.6.0              </span></span>
+<span><span class="co">## [103] parallel_4.6.1              vipor_0.4.7                </span></span>
+<span><span class="co">## [105] desc_1.4.3                  pillar_1.11.1              </span></span>
+<span><span class="co">## [107] grid_4.6.1                  vctrs_0.7.3                </span></span>
+<span><span class="co">## [109] ggpubr_1.0.0                car_3.1-5                  </span></span>
+<span><span class="co">## [111] BiocSingular_1.28.1         beachmat_2.28.0            </span></span>
+<span><span class="co">## [113] cluster_2.1.8.2             beeswarm_0.4.0             </span></span>
+<span><span class="co">## [115] evaluate_1.0.5              cli_3.6.6                  </span></span>
+<span><span class="co">## [117] compiler_4.6.1              rlang_1.3.0                </span></span>
+<span><span class="co">## [119] crayon_1.5.3                tidytext_0.4.3             </span></span>
+<span><span class="co">## [121] ggsignif_0.6.4              labeling_0.4.3             </span></span>
+<span><span class="co">## [123] plyr_1.8.9                  fs_2.1.0                   </span></span>
+<span><span class="co">## [125] ggbeeswarm_0.7.3            ggiraph_0.9.8              </span></span>
+<span><span class="co">## [127] stringi_1.8.7               viridisLite_0.4.3          </span></span>
+<span><span class="co">## [129] BiocParallel_1.46.0         lazyeval_0.2.3             </span></span>
+<span><span class="co">## [131] fontquiver_0.2.1            Matrix_1.7-5               </span></span>
+<span><span class="co">## [133] patchwork_1.3.2             sparseMatrixStats_1.24.0   </span></span>
+<span><span class="co">## [135] igraph_2.3.3                broom_1.0.13               </span></span>
+<span><span class="co">## [137] memoise_2.0.1               bslib_0.11.0               </span></span>
+<span><span class="co">## [139] ggtree_4.2.1                ape_5.8-1</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

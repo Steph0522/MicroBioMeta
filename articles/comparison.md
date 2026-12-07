@@ -1,23 +1,24 @@
-# MicroBioMeta, phyloseq and microbiome: a short comparison
+# MicroBioMeta, phyloseq, microbiome and mia: a short comparison
 
 ## Introduction
 
 This vignette makes the same two figures, a composition bar plot and an
-alpha diversity plot, with MicroBioMeta, `phyloseq` and `microbiome`. It
-is not a benchmark: it shows how the workflow differs. `phyloseq` and
-`microbiome` are built around a `phyloseq` object that the user
-assembles and transforms step by step; MicroBioMeta focuses on getting a
-finished figure, with its statistics, in one call.
+alpha diversity plot, with MicroBioMeta, `phyloseq`, `microbiome` and
+`mia`/`miaViz`. It is not a benchmark: it shows how the workflow
+differs. `phyloseq` and `microbiome` are built around a `phyloseq`
+object that the user assembles and transforms step by step; MicroBioMeta
+focuses on getting a finished figure, with its statistics, in one call.
 
 `mia` and `miaViz` work on the same `TreeSummarizedExperiment` as
-MicroBioMeta and provide the building blocks (transformations, alpha
-indices, ordinations, PERMANOVA, RDA/CCA), which the user combines step
-by step. MicroBioMeta adds, in one call, figures with their statistics
-that are not available there as a single function: Hill numbers
-(taxonomic, phylogenetic and functional) by group with tests,
-turnover/nestedness partitions, distance-decay with a Mantel test,
-ALDEx2 and ANCOMBC2 figures, random forest importance, correlation
-heatmaps with environmental variables, and Venn and Sankey diagrams.
+MicroBioMeta (the same object is used below for both) and provide the
+building blocks (transformations, alpha indices, ordinations, PERMANOVA,
+RDA/CCA), which the user combines step by step. MicroBioMeta adds, in
+one call, figures with their statistics that are not available there as
+a single function: Hill numbers (taxonomic, phylogenetic and functional)
+by group with tests, turnover/nestedness partitions, distance-decay with
+a Mantel test, ALDEx2 and ANCOMBC2 figures, random forest importance,
+correlation heatmaps with environmental variables, and Venn and Sankey
+diagrams.
 
 ## Installation
 
@@ -26,7 +27,8 @@ heatmaps with environmental variables, and Venn and Sankey diagrams.
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
-BiocManager::install(c("MicroBioMeta", "phyloseq", "microbiome"))
+BiocManager::install(c("MicroBioMeta", "phyloseq", "microbiome", "mia",
+    "miaViz"))
 ```
 
 ## Data
@@ -39,6 +41,8 @@ fungi).
 library(MicroBioMeta)
 library(phyloseq)
 library(microbiome)
+library(mia)
+library(miaViz)
 library(ggplot2)
 
 table_fungi <- read.delim(
@@ -83,6 +87,20 @@ ps <- phyloseq(
     otu_table(as.matrix(table_fungi), taxa_are_rows = TRUE),
     tax_table(tax),
     sample_data(data.frame(metadata_fungi, row.names = metadata_fungi$SAMPLEID))
+)
+```
+
+`mia` and `miaViz` work on a `TreeSummarizedExperiment` with the same
+ranks in `rowData`. MicroBioMeta accepts this object too, so it is used
+for both:
+
+``` r
+
+tse_fung <- TreeSummarizedExperiment(
+    assays = list(counts = as.matrix(table_fungi)),
+    rowData = S4Vectors::DataFrame(tax[rownames(table_fungi), ]),
+    colData = S4Vectors::DataFrame(metadata_fungi,
+        row.names = metadata_fungi$SAMPLEID)
 )
 ```
 
@@ -133,6 +151,50 @@ plot_composition(ps_rel, average_by = "Type_of_soil")
 ```
 
 ![](comparison_files/figure-html/bar-microbiome-1.png)
+
+**mia/miaViz**: agglomerate to phylum, transform to relative abundance,
+keep the most abundant phyla and plot each sample, faceted by soil type.
+
+``` r
+
+tse_phylum <- agglomerateByRank(tse_fung, rank = "Phylum")
+tse_phylum <- transformAssay(tse_phylum, method = "relabundance")
+top_phyla <- getTop(tse_phylum, top = 10, assay.type = "relabundance")
+plotAbundance(tse_phylum[top_phyla, ], assay.type = "relabundance",
+    col.var = "Type_of_soil", facet.cols = TRUE, scales = "free_x",
+    ncol = 3)
+```
+
+![](comparison_files/figure-html/bar-mia-1.png)
+
+The same bar plot in MicroBioMeta can start from this TSE, and the
+agglomeration can be done by either package.
+[`collapse_table()`](https://steph0522.github.io/MicroBioMeta/reference/collapse_table.md)
+and
+[`mia::agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
+do a similar job;
+[`collapse_table()`](https://steph0522.github.io/MicroBioMeta/reference/collapse_table.md)
+keeps the features that are not resolved to the requested rank at their
+deepest assigned rank, and it uses the same taxonomy parsing as the rest
+of MicroBioMeta. Users working in `mia` can agglomerate with
+[`agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
+and pass the result to any MicroBioMeta function:
+
+``` r
+
+abundance_bar_plot(
+    table = tse_fung,
+    level = "phylum",
+    top_n = 10,
+    x_col = "Type_of_soil",
+    facet_by = "Treatment",
+    add_remained = TRUE,
+    label = "Phylum",
+    x_label_angle = 45
+)
+```
+
+![](comparison_files/figure-html/bar-mbm-tse-1.png)
 
 ## Alpha diversity
 
@@ -188,6 +250,29 @@ kruskal.test(diversity_shannon ~ Type_of_soil, data = div)
     ## data:  diversity_shannon by Type_of_soil
     ## Kruskal-Wallis chi-squared = 20.321, df = 2, p-value = 3.866e-05
 
+**mia/miaViz**: add the indices to `colData`, plot them and run the test
+apart.
+
+``` r
+
+tse_fung <- addAlpha(tse_fung, index = c("observed", "shannon_diversity"))
+plotBoxplot(tse_fung, col.var = "shannon_diversity", x = "Type_of_soil")
+```
+
+![](comparison_files/figure-html/alpha-mia-1.png)
+
+``` r
+
+kruskal.test(shannon_diversity ~ Type_of_soil,
+    data = as.data.frame(colData(tse_fung)))
+```
+
+    ## 
+    ##  Kruskal-Wallis rank sum test
+    ## 
+    ## data:  shannon_diversity by Type_of_soil
+    ## Kruskal-Wallis chi-squared = 20.321, df = 2, p-value = 3.866e-05
+
 ## What MicroBioMeta adds
 
 - **Plain tables in.** It starts from the tables that QIIME 2 or Kraken2
@@ -228,62 +313,91 @@ sessionInfo()
     ## tzcode source: internal
     ## 
     ## attached base packages:
-    ## [1] stats     graphics  grDevices utils     datasets  methods   base     
+    ## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+    ## [8] base     
     ## 
     ## other attached packages:
-    ## [1] microbiome_1.34.0   ggplot2_4.0.3       phyloseq_1.56.0    
-    ## [4] MicroBioMeta_0.99.3 BiocStyle_2.40.0   
+    ##  [1] miaViz_1.20.0                   ggraph_2.2.2                   
+    ##  [3] mia_1.20.0                      TreeSummarizedExperiment_2.20.0
+    ##  [5] Biostrings_2.80.1               XVector_0.52.0                 
+    ##  [7] SingleCellExperiment_1.34.0     MultiAssayExperiment_1.38.0    
+    ##  [9] SummarizedExperiment_1.42.0     Biobase_2.72.0                 
+    ## [11] GenomicRanges_1.64.0            Seqinfo_1.2.0                  
+    ## [13] IRanges_2.46.0                  S4Vectors_0.50.1               
+    ## [15] BiocGenerics_0.58.1             generics_0.1.4                 
+    ## [17] MatrixGenerics_1.24.0           matrixStats_1.5.0              
+    ## [19] microbiome_1.34.0               ggplot2_4.0.3                  
+    ## [21] phyloseq_1.56.0                 MicroBioMeta_0.99.4            
+    ## [23] BiocStyle_2.40.0               
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] permute_0.9-10              rlang_1.3.0                
-    ##   [3] magrittr_2.0.5              ade4_1.7-24                
-    ##   [5] otel_0.2.0                  matrixStats_1.5.0          
-    ##   [7] compiler_4.6.1              mgcv_1.9-4                 
-    ##   [9] hillR_0.5.2                 systemfonts_1.3.5          
-    ##  [11] vctrs_0.7.3                 reshape2_1.4.5             
-    ##  [13] stringr_1.6.0               pkgconfig_2.0.3            
-    ##  [15] crayon_1.5.3                fastmap_1.2.0              
-    ##  [17] backports_1.5.1             XVector_0.52.0             
-    ##  [19] labeling_0.4.3              rmarkdown_2.31             
-    ##  [21] ragg_1.5.2                  purrr_1.2.2                
-    ##  [23] xfun_0.60                   cachem_1.1.0               
-    ##  [25] jsonlite_2.0.0              biomformat_1.40.0          
-    ##  [27] DelayedArray_0.38.2         broom_1.0.13               
-    ##  [29] parallel_4.6.1              cluster_2.1.8.2            
-    ##  [31] R6_2.6.1                    bslib_0.11.0               
-    ##  [33] stringi_1.8.7               RColorBrewer_1.1-3         
-    ##  [35] car_3.1-5                   GenomicRanges_1.64.0       
-    ##  [37] jquerylib_0.1.4             Rcpp_1.1.2                 
-    ##  [39] Seqinfo_1.2.0               bookdown_0.47              
-    ##  [41] SummarizedExperiment_1.42.0 iterators_1.0.14           
-    ##  [43] knitr_1.51                  IRanges_2.46.0             
-    ##  [45] Matrix_1.7-5                splines_4.6.1              
-    ##  [47] igraph_2.3.3                tidyselect_1.2.1           
-    ##  [49] rstudioapi_0.19.0           abind_1.4-8                
-    ##  [51] yaml_2.3.12                 vegan_2.7-5                
-    ##  [53] codetools_0.2-20            lattice_0.22-9             
-    ##  [55] tibble_3.3.1                plyr_1.8.9                 
-    ##  [57] Biobase_2.72.0              withr_3.0.3                
-    ##  [59] S7_0.2.2                    evaluate_1.0.5             
-    ##  [61] Rtsne_0.17                  desc_1.4.3                 
-    ##  [63] survival_3.8-9              Biostrings_2.80.1          
-    ##  [65] pillar_1.11.1               BiocManager_1.30.27        
-    ##  [67] ggpubr_1.0.0                MatrixGenerics_1.24.0      
-    ##  [69] carData_3.0-6               foreach_1.5.2              
-    ##  [71] stats4_4.6.1                generics_0.1.4             
-    ##  [73] S4Vectors_0.50.1            scales_1.4.0               
-    ##  [75] glue_1.8.1                  tools_4.6.1                
-    ##  [77] data.table_1.18.4           ggsignif_0.6.4             
-    ##  [79] fs_2.1.0                    grid_4.6.1                 
-    ##  [81] tidyr_1.3.2                 ape_5.8-1                  
-    ##  [83] patchwork_1.3.2             nlme_3.1-169               
-    ##  [85] Formula_1.2-5               cli_3.6.6                  
-    ##  [87] textshaping_1.1.0           S4Arrays_1.12.0            
-    ##  [89] dplyr_1.2.1                 gtable_0.3.6               
-    ##  [91] ggh4x_0.3.1                 rstatix_1.1.0              
-    ##  [93] sass_0.4.10                 digest_0.6.39              
-    ##  [95] BiocGenerics_0.58.1         SparseArray_1.12.2         
-    ##  [97] htmlwidgets_1.6.4           farver_2.1.2               
-    ##  [99] htmltools_0.5.9             pkgdown_2.2.1              
-    ## [101] multtest_2.68.0             lifecycle_1.0.5            
-    ## [103] MASS_7.3-65
+    ##   [1] splines_4.6.1               ggplotify_0.1.3            
+    ##   [3] tibble_3.3.1                polyclip_1.10-7            
+    ##   [5] DirichletMultinomial_1.54.1 lifecycle_1.0.5            
+    ##   [7] rstatix_1.1.0               lattice_0.22-9             
+    ##   [9] MASS_7.3-65                 backports_1.5.1            
+    ##  [11] SnowballC_0.7.1             hillR_0.5.2                
+    ##  [13] magrittr_2.0.5              sass_0.4.10                
+    ##  [15] rmarkdown_2.31              jquerylib_0.1.4            
+    ##  [17] yaml_2.3.12                 otel_0.2.0                 
+    ##  [19] DBI_1.3.0                   RColorBrewer_1.1-3         
+    ##  [21] ade4_1.7-24                 abind_1.4-8                
+    ##  [23] Rtsne_0.17                  purrr_1.2.2                
+    ##  [25] yulab.utils_0.2.4           tweenr_2.0.3               
+    ##  [27] rappdirs_0.3.4              gdtools_0.5.1              
+    ##  [29] ggrepel_0.9.8               irlba_2.3.7                
+    ##  [31] tokenizers_0.3.0            tidytree_0.4.8             
+    ##  [33] vegan_2.7-5                 pkgdown_2.2.1              
+    ##  [35] permute_0.9-10              DelayedMatrixStats_1.34.0  
+    ##  [37] codetools_0.2-20            DelayedArray_0.38.2        
+    ##  [39] scuttle_1.22.0              ggforce_0.6.0              
+    ##  [41] tidyselect_1.2.1            aplot_0.3.1                
+    ##  [43] farver_2.1.2                ScaledMatrix_1.20.0        
+    ##  [45] viridis_0.6.5               jsonlite_2.0.0             
+    ##  [47] BiocNeighbors_2.6.0         multtest_2.68.0            
+    ##  [49] Formula_1.2-5               decontam_1.32.0            
+    ##  [51] tidygraph_1.3.1             survival_3.8-9             
+    ##  [53] scater_1.40.2               iterators_1.0.14           
+    ##  [55] systemfonts_1.3.5           foreach_1.5.2              
+    ##  [57] tools_4.6.1                 ggnewscale_0.5.2           
+    ##  [59] treeio_1.36.1               ragg_1.5.2                 
+    ##  [61] Rcpp_1.1.2                  glue_1.8.1                 
+    ##  [63] gridExtra_2.3.1             SparseArray_1.12.2         
+    ##  [65] xfun_0.60                   mgcv_1.9-4                 
+    ##  [67] dplyr_1.2.1                 withr_3.0.3                
+    ##  [69] BiocManager_1.30.27         fastmap_1.2.0              
+    ##  [71] ggh4x_0.3.1                 bluster_1.22.0             
+    ##  [73] digest_0.6.39               rsvd_1.0.5                 
+    ##  [75] R6_2.6.1                    gridGraphics_0.5-1         
+    ##  [77] textshaping_1.1.0           ecodive_2.3.1              
+    ##  [79] tidyr_1.3.2                 fontLiberation_0.1.0       
+    ##  [81] data.table_1.18.4           DECIPHER_3.8.1             
+    ##  [83] graphlayouts_1.3.0          htmlwidgets_1.6.4          
+    ##  [85] S4Arrays_1.12.0             pkgconfig_2.0.3            
+    ##  [87] gtable_0.3.6                S7_0.2.2                   
+    ##  [89] janeaustenr_1.0.0           htmltools_0.5.9            
+    ##  [91] carData_3.0-6               fontBitstreamVera_0.1.1    
+    ##  [93] bookdown_0.47               biomformat_1.40.0          
+    ##  [95] scales_1.4.0                ggfun_0.2.1                
+    ##  [97] knitr_1.51                  rstudioapi_0.19.0          
+    ##  [99] reshape2_1.4.5              nlme_3.1-169               
+    ## [101] cachem_1.1.0                stringr_1.6.0              
+    ## [103] parallel_4.6.1              vipor_0.4.7                
+    ## [105] desc_1.4.3                  pillar_1.11.1              
+    ## [107] grid_4.6.1                  vctrs_0.7.3                
+    ## [109] ggpubr_1.0.0                car_3.1-5                  
+    ## [111] BiocSingular_1.28.1         beachmat_2.28.0            
+    ## [113] cluster_2.1.8.2             beeswarm_0.4.0             
+    ## [115] evaluate_1.0.5              cli_3.6.6                  
+    ## [117] compiler_4.6.1              rlang_1.3.0                
+    ## [119] crayon_1.5.3                tidytext_0.4.3             
+    ## [121] ggsignif_0.6.4              labeling_0.4.3             
+    ## [123] plyr_1.8.9                  fs_2.1.0                   
+    ## [125] ggbeeswarm_0.7.3            ggiraph_0.9.8              
+    ## [127] stringi_1.8.7               viridisLite_0.4.3          
+    ## [129] BiocParallel_1.46.0         lazyeval_0.2.3             
+    ## [131] fontquiver_0.2.1            Matrix_1.7-5               
+    ## [133] patchwork_1.3.2             sparseMatrixStats_1.24.0   
+    ## [135] igraph_2.3.3                broom_1.0.13               
+    ## [137] memoise_2.0.1               bslib_0.11.0               
+    ## [139] ggtree_4.2.1                ape_5.8-1

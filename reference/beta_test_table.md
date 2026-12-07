@@ -182,7 +182,7 @@ beta_test_table(
 )
 #>                 Term Df SumOfSqs    R2     F Pr(>F)
 #> 1           Location  1    1.051 0.074 3.564  0.001
-#> 2          Treatment  2    0.618 0.043 1.048  0.347
+#> 2          Treatment  2    0.618 0.043 1.048  0.346
 #> 3 Location:Treatment  2    0.787 0.055 1.334  0.055
 #> 4           Residual 40   11.794 0.828    NA     NA
 #> 5              Total 45   14.249 1.000    NA     NA

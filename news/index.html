@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MicroBioMeta</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,6 +49,31 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.99.4" id="microbiometa-0994">MicroBioMeta 0.99.4<a class="anchor" aria-label="anchor" href="#microbiometa-0994"></a></h2>
+<p>Changes made during the Bioconductor review.</p>
+<p>NEW FEATURES</p>
+<ul><li>Every exported function accepts a <code>TreeSummarizedExperiment</code> (or <code>SummarizedExperiment</code>) as input, with <code>assay.type</code> to choose the assay; plain tables plus metadata are still accepted.</li>
+<li>
+<code><a href="../reference/collapse_table.html">collapse_table()</a></code> and <code><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy()</a></code> return a <code>TreeSummarizedExperiment</code> when given one.</li>
+<li>
+<code><a href="../reference/beta_test_table.html">beta_test_table()</a></code> returns the PERMANOVA/betadisper results as a table by default (<code>output = "table"</code>); <code>output = "plot"</code> gives the image.</li>
+</ul><p>SIGNIFICANT USER-VISIBLE CHANGES</p>
+<ul><li>Packages used by a single function (ANCOMBC, randomForest, ggvenn, ggVennDiagram, circlize, geosphere) moved from Imports to Suggests.</li>
+<li>Documentation of <code>save_table</code> states that nothing is written to disk unless <code>save_table = TRUE</code>.</li>
+<li>
+<code><a href="../reference/collapse_table.html">?collapse_table</a></code> explains how it differs from <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">mia::agglomerateByRank()</a></code>.</li>
+</ul><p>DOCUMENTATION</p>
+<ul><li>Vignettes use <code><a href="https://rdrr.io/pkg/BiocStyle/man/html_document.html" class="external-link">BiocStyle::html_document</a></code>, install with <code>BiocManager</code> only, open with an Introduction (purpose and input data) and build a <code>TreeSummarizedExperiment</code> near the top.</li>
+<li>The comparison vignette now includes <code>mia</code>/<code>miaViz</code> (bar plot and alpha diversity) next to <code>phyloseq</code> and <code>microbiome</code>, and explains <code><a href="../reference/collapse_table.html">collapse_table()</a></code> versus <code><a href="https://microbiome.github.io/mia/reference/agglomerate-methods.html" class="external-link">mia::agglomerateByRank()</a></code>.</li>
+<li>Package-level help page (<code><a href="../reference/MicroBioMeta-package.html">?MicroBioMeta</a></code>); <code>\donttest</code> removed from examples.</li>
+<li>Provenance of the taxonomy parser (adapted from <code>qiime2R</code>) and of the example traits and tree is documented.</li>
+</ul><p>INTERNAL</p>
+<ul><li>Helpers in <code>R/zzz.R</code> split into topic files (<code>utils_*.R</code>).</li>
+<li>Fewer <code><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings()</a></code>/<code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages()</a></code> calls.</li>
+<li>Code, tests and vignettes wrapped to 80 characters where possible.</li>
+<li>New tests check that each function gives the same result from a <code>TreeSummarizedExperiment</code> as from the equivalent tables.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.99.0" id="microbiometa-0990">MicroBioMeta 0.99.0<a class="anchor" aria-label="anchor" href="#microbiometa-0990"></a></h2>
 <p>NEW FEATURES</p>
 <ul><li>Initial submission to Bioconductor.</li>
@@ -63,7 +88,8 @@
 <li>Bacterial phylum names are shown with their validly published names (e.g. Proteobacteria -&gt; Pseudomonadota, Firmicutes -&gt; Bacillota) in every function that uses taxonomy, with a message listing the changes.</li>
 <li>Example 16S, 18S and Kraken2 datasets in <code>inst/extdata</code>, and vignettes in English and Spanish.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

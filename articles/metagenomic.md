@@ -633,7 +633,7 @@ sessionInfo()
     ## [15] generics_0.1.4                  MatrixGenerics_1.24.0          
     ## [17] matrixStats_1.5.0               ggplot2_4.0.3                  
     ## [19] tidyr_1.3.2                     dplyr_1.2.1                    
-    ## [21] MicroBioMeta_0.99.3             BiocStyle_2.40.0               
+    ## [21] MicroBioMeta_0.99.4             BiocStyle_2.40.0               
     ## 
     ## loaded via a namespace (and not attached):
     ##   [1] splines_4.6.1          tibble_3.3.1           cellranger_1.1.0      

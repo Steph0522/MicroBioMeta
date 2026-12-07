@@ -2,9 +2,9 @@
 
 ### All vignettes
 
-- [MicroBioMeta, phyloseq and microbiome: a short
+- [MicroBioMeta, phyloseq, microbiome and mia: a short
   comparison](https://steph0522.github.io/MicroBioMeta/articles/comparison.md):
-- [MicroBioMeta, phyloseq y microbiome: una comparación
+- [MicroBioMeta, phyloseq, microbiome y mia: una comparación
   breve](https://steph0522.github.io/MicroBioMeta/articles/comparison_es.md):
 - [Hill numbers: taxonomic, phylogenetic and functional
   diversity](https://steph0522.github.io/MicroBioMeta/articles/hill_diversity.md):
