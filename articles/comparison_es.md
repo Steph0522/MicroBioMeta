@@ -1,4 +1,4 @@
-# MicroBioMeta, phyloseq, microbiome y mia: una comparación breve
+# MicroBioMeta y otros paquetes de microbioma
 
 ## Introducción
 
@@ -118,6 +118,7 @@ abundance_bar_plot(
     metadata = metadata_fungi,
     level = "phylum",
     top_n = 10,
+    palette = "safe",
     x_col = "Type_of_soil",
     facet_by = "Treatment",
     add_remained = TRUE,
@@ -189,6 +190,7 @@ abundance_bar_plot(
     table = tse_fung,
     level = "phylum",
     top_n = 10,
+    palette = "safe",
     x_col = "Type_of_soil",
     facet_by = "Treatment",
     add_remained = TRUE,
@@ -277,6 +279,31 @@ kruskal.test(shannon_diversity ~ Type_of_soil,
     ## data:  shannon_diversity by Type_of_soil
     ## Kruskal-Wallis chi-squared = 20.321, df = 2, p-value = 3.866e-05
 
+## Personalizar las figuras
+
+La mayoría de las funciones de MicroBioMeta regresan un objeto de
+`ggplot2` (un objeto `patchwork` cuando hay varios paneles), así que los
+títulos, las etiquetas y el tema se pueden cambiar con las funciones de
+siempre de `ggplot2`. Las excepciones son los heatmaps, que regresan un
+objeto de grid, y el diagrama de Sankey, que es un widget HTML.
+
+``` r
+
+p <- abundance_bar_plot(
+    table = tse_fung,
+    level = "phylum",
+    top_n = 10,
+    palette = "safe",
+    x_col = "Type_of_soil",
+    label = "Phylum"
+)
+p +
+    labs(title = "Filos de hongos por tipo de suelo", x = NULL) +
+    theme(legend.position = "bottom", text = element_text(size = 14))
+```
+
+![](comparison_es_files/figure-html/theme-example-1.png)
+
 ## Qué agrega MicroBioMeta
 
 - **Entra con tablas simples.** Empieza de las tablas que exportan QIIME
@@ -289,6 +316,20 @@ kruskal.test(shannon_diversity ~ Type_of_soil,
   taxonómicos, filogenéticos o funcionales, con la misma llamada.
 - **Composicional por defecto.** La diversidad beta usa la distancia de
   Aitchison (CLR) a menos que se elija otra.
+- **Figuras listas para publicar.** Cada figura sale con su prueba
+  estadística, ejes y leyendas con nombre y un tema uniforme, así que
+  necesita pocos o ningún paso extra antes de ir a un manuscrito. Con
+  `phyloseq`, `microbiome` y `miaViz` la prueba, el promedio y el estilo
+  se agregan con más código, como muestran los ejemplos de arriba.
+- **Colores aptos para daltonismo.** Los colores de los grupos usan la
+  paleta Okabe-Ito por defecto, y también están `palette = "safe"`
+  (CARTO Safe) y `"viridis"`; las gráficas de barras de esta viñeta usan
+  `palette = "safe"`. Los colores también se pueden dar a mano con
+  `group_colors` o `taxa_colors`.
+- **Salida de ggplot2.** Las figuras se pueden editar con
+  [`theme()`](https://ggplot2.tidyverse.org/reference/theme.html),
+  [`labs()`](https://ggplot2.tidyverse.org/reference/labs.html) y las
+  demás funciones de `ggplot2` (ver *Personalizar las figuras*).
 
 Los paquetes también se pueden usar juntos:
 [`from_phyloseq()`](https://steph0522.github.io/MicroBioMeta/reference/from_phyloseq.md)

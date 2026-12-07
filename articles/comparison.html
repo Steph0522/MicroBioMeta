@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>MicroBioMeta, phyloseq, microbiome and mia: a short comparison • MicroBioMeta</title>
+<title>MicroBioMeta and other microbiome packages • MicroBioMeta</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="MicroBioMeta, phyloseq, microbiome and mia: a short comparison">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="MicroBioMeta and other microbiome packages">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -37,13 +37,13 @@
     <li><a class="dropdown-item" href="../articles/metabarcoding.html">Metabarcoding</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic.html">Metagenomic</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity.html">Hill numbers</a></li>
-    <li><a class="dropdown-item" href="../articles/comparison.html">Comparison with phyloseq and microbiome</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison.html">MicroBioMeta and other microbiome packages</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Español</h6></li>
     <li><a class="dropdown-item" href="../articles/metabarcoding_es.html">Amplicón</a></li>
     <li><a class="dropdown-item" href="../articles/metagenomic_es.html">Metagenómica</a></li>
     <li><a class="dropdown-item" href="../articles/hill_diversity_es.html">Números de Hill</a></li>
-    <li><a class="dropdown-item" href="../articles/comparison_es.html">Comparación con phyloseq y microbiome</a></li>
+    <li><a class="dropdown-item" href="../articles/comparison_es.html">MicroBioMeta y otros paquetes de microbioma</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -68,7 +68,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>MicroBioMeta, phyloseq, microbiome and mia: a short comparison</h1>
+      <h1>MicroBioMeta and other microbiome packages</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/Steph0522/MicroBioMeta/blob/HEAD/vignettes/comparison.Rmd" class="external-link"><code>vignettes/comparison.Rmd</code></a></small>
@@ -181,6 +181,7 @@ averaged by soil type and faceted by treatment.</p>
 <span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>    palette <span class="op">=</span> <span class="st">"safe"</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    add_remained <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -230,6 +231,7 @@ function:</p>
 <span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>    palette <span class="op">=</span> <span class="st">"safe"</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
 <span>    add_remained <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -292,6 +294,28 @@ plot them and run the test apart.</p>
 <span><span class="co">## Kruskal-Wallis chi-squared = 20.321, df = 2, p-value = 3.866e-05</span></span></code></pre>
 </div>
 <div class="section level2">
+<h2 id="customizing-the-figures">Customizing the figures<a class="anchor" aria-label="anchor" href="#customizing-the-figures"></a>
+</h2>
+<p>Most MicroBioMeta functions return a <code>ggplot2</code> object (a
+<code>patchwork</code> object when there are several panels), so titles,
+labels and the theme can be changed with the usual <code>ggplot2</code>
+functions. The exceptions are the heatmaps, which return a grid object,
+and the Sankey diagram, which is an HTML widget.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
+<span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
+<span>    top_n <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>    palette <span class="op">=</span> <span class="st">"safe"</span>,</span>
+<span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
+<span>    label <span class="op">=</span> <span class="st">"Phylum"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Fungal phyla by soil type"</span>, x <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span>, text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="comparison_files/figure-html/theme-example-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level2">
 <h2 id="what-microbiometa-adds">What MicroBioMeta adds<a class="anchor" aria-label="anchor" href="#what-microbiometa-adds"></a>
 </h2>
 <ul>
@@ -310,6 +334,24 @@ numbers, taxonomic, phylogenetic or functional, with the same call.</li>
 <li>
 <strong>Compositional by default.</strong> Beta diversity uses the
 Aitchison distance (CLR) unless another one is chosen.</li>
+<li>
+<strong>Ready-to-publish figures.</strong> Each figure comes with
+its statistical test, labelled axes and legends and a consistent theme,
+so it needs few or no extra steps before going into a manuscript. With
+<code>phyloseq</code>, <code>microbiome</code> and <code>miaViz</code>
+the test, the averaging and the styling are added with further code, as
+the examples above show.</li>
+<li>
+<strong>Colorblind-friendly colors.</strong> Group colors use the
+Okabe-Ito palette by default, and <code>palette = "safe"</code> (CARTO
+Safe) or <code>"viridis"</code> are also available; the bar plots in
+this vignette use <code>palette = "safe"</code>. Colors can also be set
+by hand with <code>group_colors</code> or <code>taxa_colors</code>.</li>
+<li>
+<strong>ggplot2 output.</strong> The figures can be edited with
+<code><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs()</a></code> and the other
+<code>ggplot2</code> functions (see <em>Customizing the
+figures</em>).</li>
 </ul>
 <p>The packages can also be used together: <code><a href="../reference/from_phyloseq.html">from_phyloseq()</a></code>
 turns a <code>phyloseq</code> object into MicroBioMeta tables, so data
@@ -319,7 +361,7 @@ function.</p>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.1 (2026-06-24 ucrt)</span></span>
 <span><span class="co">## Platform: x86_64-w64-mingw32/x64</span></span>

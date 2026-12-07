@@ -27,10 +27,12 @@ that are not available there as a single function: Hill numbers
 (taxonomic, phylogenetic and functional) by group with tests,
 turnover/nestedness partitions, distance-decay with a Mantel test,
 ALDEx2 and ANCOMBC2 figures, random forest importance, correlation
-heatmaps with environmental variables, and Venn and Sankey diagrams. The
-vignette *MicroBioMeta, phyloseq and microbiome: a short comparison*
-shows the same figures made with each package, and the section *Two ways
-to give the data* below shows how to use it from tables or from a TSE.
+heatmaps with environmental variables, and Venn and Sankey diagrams.
+
+The vignette *MicroBioMeta and other microbiome packages* shows the same
+figures made with MicroBioMeta, `phyloseq`, `microbiome` and
+`mia`/`miaViz`, and the section *Two ways to give the data* below shows
+how to use MicroBioMeta from tables or from a TSE.
 
 ## Installation
 

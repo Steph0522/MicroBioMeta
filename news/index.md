@@ -33,11 +33,14 @@ DOCUMENTATION
   [`BiocStyle::html_document`](https://rdrr.io/pkg/BiocStyle/man/html_document.html),
   install with `BiocManager` only, open with an Introduction (purpose
   and input data) and build a `TreeSummarizedExperiment` near the top.
-- The comparison vignette now includes `mia`/`miaViz` (bar plot and
-  alpha diversity) next to `phyloseq` and `microbiome`, and explains
+- The comparison vignette, renamed *MicroBioMeta and other microbiome
+  packages*, now includes `mia`/`miaViz` (bar plot and alpha diversity)
+  next to `phyloseq` and `microbiome`, explains
   [`collapse_table()`](https://steph0522.github.io/MicroBioMeta/reference/collapse_table.md)
   versus
-  [`mia::agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html).
+  [`mia::agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html),
+  uses colorblind-friendly palettes and shows how to edit a figure with
+  [`ggplot2::theme()`](https://ggplot2.tidyverse.org/reference/theme.html).
 - Package-level help page
   ([`?MicroBioMeta`](https://steph0522.github.io/MicroBioMeta/reference/MicroBioMeta-package.md));
   `\donttest` removed from examples.

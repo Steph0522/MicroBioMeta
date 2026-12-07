@@ -28,10 +28,12 @@ allí no están disponibles como una sola función: números de Hill
 particiones de recambio y anidamiento, decaimiento con la distancia con
 prueba de Mantel, figuras de ALDEx2 y ANCOMBC2, importancia por random
 forest, heatmaps de correlación con variables ambientales, y diagramas
-de Venn y de Sankey. La viñeta *MicroBioMeta, phyloseq y microbiome: una
-comparación breve* muestra las mismas figuras hechas con cada paquete, y
-la sección *Dos formas de dar los datos* más abajo muestra cómo usarlo
-desde tablas o desde un TSE.
+de Venn y de Sankey.
+
+La viñeta *MicroBioMeta y otros paquetes de microbioma* muestra las
+mismas figuras hechas con MicroBioMeta, `phyloseq`, `microbiome` y
+`mia`/`miaViz`, y la sección *Dos formas de dar los datos* más abajo
+muestra cómo usar MicroBioMeta desde tablas o desde un TSE.
 
 ## Instalación
 

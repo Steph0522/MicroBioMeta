@@ -76,8 +76,9 @@ tree is dropped).
 does a similar job; `collapse_table()` differs in that it keeps the
 features that are not resolved to `level` at their deepest assigned
 rank, and it uses the same taxonomy parsing as the rest of MicroBioMeta.
-Users working in mia can use `agglomerateByRank()` and pass the result
-to any MicroBioMeta function.
+Users working in mia can use
+[`agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
+and pass the result to any MicroBioMeta function.
 
 ## Examples
 

@@ -1,4 +1,4 @@
-# MicroBioMeta, phyloseq, microbiome and mia: a short comparison
+# MicroBioMeta and other microbiome packages
 
 ## Introduction
 
@@ -116,6 +116,7 @@ abundance_bar_plot(
     metadata = metadata_fungi,
     level = "phylum",
     top_n = 10,
+    palette = "safe",
     x_col = "Type_of_soil",
     facet_by = "Treatment",
     add_remained = TRUE,
@@ -186,6 +187,7 @@ abundance_bar_plot(
     table = tse_fung,
     level = "phylum",
     top_n = 10,
+    palette = "safe",
     x_col = "Type_of_soil",
     facet_by = "Treatment",
     add_remained = TRUE,
@@ -273,6 +275,31 @@ kruskal.test(shannon_diversity ~ Type_of_soil,
     ## data:  shannon_diversity by Type_of_soil
     ## Kruskal-Wallis chi-squared = 20.321, df = 2, p-value = 3.866e-05
 
+## Customizing the figures
+
+Most MicroBioMeta functions return a `ggplot2` object (a `patchwork`
+object when there are several panels), so titles, labels and the theme
+can be changed with the usual `ggplot2` functions. The exceptions are
+the heatmaps, which return a grid object, and the Sankey diagram, which
+is an HTML widget.
+
+``` r
+
+p <- abundance_bar_plot(
+    table = tse_fung,
+    level = "phylum",
+    top_n = 10,
+    palette = "safe",
+    x_col = "Type_of_soil",
+    label = "Phylum"
+)
+p +
+    labs(title = "Fungal phyla by soil type", x = NULL) +
+    theme(legend.position = "bottom", text = element_text(size = 14))
+```
+
+![](comparison_files/figure-html/theme-example-1.png)
+
 ## What MicroBioMeta adds
 
 - **Plain tables in.** It starts from the tables that QIIME 2 or Kraken2
@@ -284,6 +311,19 @@ kruskal.test(shannon_diversity ~ Type_of_soil,
   taxonomic, phylogenetic or functional, with the same call.
 - **Compositional by default.** Beta diversity uses the Aitchison
   distance (CLR) unless another one is chosen.
+- **Ready-to-publish figures.** Each figure comes with its statistical
+  test, labelled axes and legends and a consistent theme, so it needs
+  few or no extra steps before going into a manuscript. With `phyloseq`,
+  `microbiome` and `miaViz` the test, the averaging and the styling are
+  added with further code, as the examples above show.
+- **Colorblind-friendly colors.** Group colors use the Okabe-Ito palette
+  by default, and `palette = "safe"` (CARTO Safe) or `"viridis"` are
+  also available; the bar plots in this vignette use `palette = "safe"`.
+  Colors can also be set by hand with `group_colors` or `taxa_colors`.
+- **ggplot2 output.** The figures can be edited with
+  [`theme()`](https://ggplot2.tidyverse.org/reference/theme.html),
+  [`labs()`](https://ggplot2.tidyverse.org/reference/labs.html) and the
+  other `ggplot2` functions (see *Customizing the figures*).
 
 The packages can also be used together:
 [`from_phyloseq()`](https://steph0522.github.io/MicroBioMeta/reference/from_phyloseq.md)
