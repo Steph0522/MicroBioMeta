@@ -98,5 +98,5 @@ abundance_sankey_plot(
     taxRanks     = c("P", "C", "G", "S"),
     taxonomy_db  = "silva"
 )
-#> Sankey diagram saved to: C:\Users\Nestor\AppData\Local\Temp\Rtmp2vmTOb/sankey_output.html
+#> Sankey diagram saved to: C:\Users\Nestor\AppData\Local\Temp\RtmpWeQJOA/sankey_output.html
 ```

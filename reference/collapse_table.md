@@ -72,16 +72,14 @@ tree is dropped).
 
 For a `TreeSummarizedExperiment`,
 [`mia::agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
-does a similar job. By default,
-[`agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
-removes the features that are not assigned at the requested rank, while
+does a similar job. By default, `agglomerateByRank()` removes the
+features that are not assigned at the requested rank, while
 `collapse_table()` keeps them at their deepest assigned rank, so no
 reads are lost; `agglomerateByRank(empty.rm = FALSE)` gives the same
 grouping. `collapse_table()` also works on plain tables and uses the
 same taxonomy parsing as the rest of MicroBioMeta. Users working in mia
-can use
-[`agglomerateByRank()`](https://microbiome.github.io/mia/reference/agglomerate-methods.html)
-and pass the result to any MicroBioMeta function.
+can use `agglomerateByRank()` and pass the result to any MicroBioMeta
+function.
 
 ## Examples
 
