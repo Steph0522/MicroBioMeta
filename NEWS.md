@@ -2,6 +2,8 @@
 
 Changes made during the Bioconductor review.
 
+* Package accepted in Bioconductor (December 2026).
+
 NEW FEATURES
 
 * Every exported function accepts a `TreeSummarizedExperiment` (or

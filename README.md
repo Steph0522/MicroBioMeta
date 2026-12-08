@@ -42,21 +42,21 @@ the first column). They cover:
 
 ## 💻 Installation
 
-`MicroBioMeta` is not on Bioconductor yet. For now, install it from
-GitHub:
-
-``` r
-# install.packages("remotes")
-remotes::install_github("Steph0522/MicroBioMeta")
-```
-
-Once it is accepted in Bioconductor, it will be installed with:
+`MicroBioMeta` is available in
+[Bioconductor](https://bioconductor.org/packages/MicroBioMeta):
 
 ``` r
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
 BiocManager::install("MicroBioMeta")
+```
+
+The development version can be installed from GitHub:
+
+``` r
+# install.packages("remotes")
+remotes::install_github("Steph0522/MicroBioMeta")
 ```
 
 ## 📗 Documentation
