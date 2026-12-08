@@ -137,37 +137,42 @@ fungi).</p>
 <span><span class="va">metadata_fungi</span> <span class="op">&lt;-</span> <span class="va">metadata_fungi</span><span class="op">[</span><span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">table_fungi</span> <span class="op">&lt;-</span> <span class="va">table_fungi</span><span class="op">[</span>, <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">]</span></span></code></pre></div>
-<p>MicroBioMeta only needs the taxonomy added to the table:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">table_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">table_fungi</span>,</span>
-<span>    taxonomy <span class="op">=</span> <span class="va">taxonomy_fungi</span><span class="op">)</span></span></code></pre></div>
-<p><code>phyloseq</code> and <code>microbiome</code> need a
-<code>phyloseq</code> object, with the taxonomy split into one column
+<p>MicroBioMeta, <code>mia</code> and <code>miaViz</code> work on a
+<code>TreeSummarizedExperiment</code>, and <code>phyloseq</code> and
+<code>microbiome</code> on a <code>phyloseq</code> object. Both are
+built from the same tables. First, the taxonomy is split into one column
 per rank:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ranks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Domain"</span>, <span class="st">"Phylum"</span>, <span class="st">"Class"</span>, <span class="st">"Order"</span>, <span class="st">"Family"</span>, <span class="st">"Genus"</span>, <span class="st">"Species"</span><span class="op">)</span></span>
 <span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^Unassigned$"</span>, <span class="st">""</span>, <span class="va">taxonomy_fungi</span><span class="op">$</span><span class="va">Taxon</span><span class="op">)</span>, <span class="st">"; ?"</span><span class="op">)</span></span>
 <span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">tax</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^[a-z]__"</span>, <span class="st">""</span>, <span class="va">x</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">tax</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">taxonomy_fungi</span><span class="op">$</span><span class="va">Feature.ID</span>, <span class="va">ranks</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/phyloseq.html" class="external-link">phyloseq</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">tax</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">taxonomy_fungi</span><span class="op">$</span><span class="va">Feature.ID</span>, <span class="va">ranks</span><span class="op">)</span></span></code></pre></div>
+<p>The <code>TreeSummarizedExperiment</code>, used for MicroBioMeta,
+<code>mia</code> and <code>miaViz</code>, keeps the counts in an assay,
+the ranks and the original taxonomy string in <code>rowData</code> and
+the metadata in <code>colData</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tse_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/TreeSummarizedExperiment/man/TreeSummarizedExperiment-constructor.html" class="external-link">TreeSummarizedExperiment</a></span><span class="op">(</span></span>
+<span>    assays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    rowData <span class="op">=</span> <span class="fu">S4Vectors</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/S4Vectors/man/DataFrame-class.html" class="external-link">DataFrame</a></span><span class="op">(</span></span>
+<span>        <span class="va">tax</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, <span class="op">]</span>,</span>
+<span>        taxonomy <span class="op">=</span> <span class="va">taxonomy_fungi</span><span class="op">$</span><span class="va">Taxon</span><span class="op">[</span></span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, <span class="va">taxonomy_fungi</span><span class="op">$</span><span class="va">Feature.ID</span><span class="op">)</span></span>
+<span>        <span class="op">]</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    colData <span class="op">=</span> <span class="fu">S4Vectors</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/S4Vectors/man/DataFrame-class.html" class="external-link">DataFrame</a></span><span class="op">(</span><span class="va">metadata_fungi</span>,</span>
+<span>        row.names <span class="op">=</span> <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The <code>phyloseq</code> object, used for <code>phyloseq</code> and
+<code>microbiome</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/phyloseq.html" class="external-link">phyloseq</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/otu_table-methods.html" class="external-link">otu_table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, taxa_are_rows <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/tax_table-methods.html" class="external-link">tax_table</a></span><span class="op">(</span><span class="va">tax</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/pkg/phyloseq/man/sample_data-methods.html" class="external-link">sample_data</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">metadata_fungi</span>, row.names <span class="op">=</span> <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><code>mia</code> and <code>miaViz</code> work on a
-<code>TreeSummarizedExperiment</code> with the same ranks in
-<code>rowData</code>. MicroBioMeta accepts this object too, so it is
-used for both:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tse_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/TreeSummarizedExperiment/man/TreeSummarizedExperiment-constructor.html" class="external-link">TreeSummarizedExperiment</a></span><span class="op">(</span></span>
-<span>    assays <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    rowData <span class="op">=</span> <span class="fu">S4Vectors</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/S4Vectors/man/DataFrame-class.html" class="external-link">DataFrame</a></span><span class="op">(</span><span class="va">tax</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">table_fungi</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span>,</span>
-<span>    colData <span class="op">=</span> <span class="fu">S4Vectors</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/S4Vectors/man/DataFrame-class.html" class="external-link">DataFrame</a></span><span class="op">(</span><span class="va">metadata_fungi</span>,</span>
-<span>        row.names <span class="op">=</span> <span class="va">metadata_fungi</span><span class="op">$</span><span class="va">SAMPLEID</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -177,8 +182,7 @@ used for both:</p>
 averaged by soil type and faceted by treatment.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>    palette <span class="op">=</span> <span class="st">"safe"</span>,</span>
@@ -217,10 +221,15 @@ faceted by soil type.</p>
 <span>    col.var <span class="op">=</span> <span class="st">"Type_of_soil"</span>, facet.cols <span class="op">=</span> <span class="cn">TRUE</span>, scales <span class="op">=</span> <span class="st">"free_x"</span>,</span>
 <span>    ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <p><img src="comparison_files/figure-html/bar-mia-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>The same bar plot in MicroBioMeta can start from this TSE:</p>
+<p>MicroBioMeta also takes the plain tables: the feature table with its
+taxonomy and the metadata as a data frame. The bar plot above, from
+tables:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
+<code class="sourceCode R"><span><span class="va">table_fung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/merge_feature_taxonomy.html">merge_feature_taxonomy</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">table_fungi</span>,</span>
+<span>    taxonomy <span class="op">=</span> <span class="va">taxonomy_fungi</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/abundance_bar_plot.html">abundance_bar_plot</a></span><span class="op">(</span></span>
+<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
+<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
 <span>    level <span class="op">=</span> <span class="st">"phylum"</span>,</span>
 <span>    top_n <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>    palette <span class="op">=</span> <span class="st">"safe"</span>,</span>
@@ -230,7 +239,6 @@ faceted by soil type.</p>
 <span>    label <span class="op">=</span> <span class="st">"Phylum"</span>,</span>
 <span>    x_label_angle <span class="op">=</span> <span class="fl">45</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="comparison_files/figure-html/bar-mbm-tse-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
 <div class="section level3">
 <h3 id="collapse_table-and-agglomeratebyrank">
 <code>collapse_table()</code> and
@@ -272,8 +280,7 @@ soil type, faceted by treatment, with a Kruskal-Wallis test in each
 panel.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/alpha_hill_plot.html">alpha_hill_plot</a></span><span class="op">(</span></span>
-<span>    table <span class="op">=</span> <span class="va">table_fung</span>,</span>
-<span>    metadata <span class="op">=</span> <span class="va">metadata_fungi</span>,</span>
+<span>    table <span class="op">=</span> <span class="va">tse_fung</span>,</span>
 <span>    x_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    fill_col <span class="op">=</span> <span class="st">"Type_of_soil"</span>,</span>
 <span>    facet_by <span class="op">=</span> <span class="st">"Treatment"</span>,</span>
@@ -344,11 +351,6 @@ and the Sankey diagram, which is an HTML widget.</p>
 </h2>
 <ul>
 <li>
-<strong>Plain tables in.</strong> It starts from the tables that
-QIIME 2 or Kraken2 export; no object has to be built first (a
-<code>TreeSummarizedExperiment</code> is also accepted, see the
-Metabarcoding vignette).</li>
-<li>
 <strong>One call per figure.</strong> Grouping, averaging, faceting,
 colours and the statistical test are arguments of the same
 function.</li>
@@ -376,6 +378,10 @@ by hand with <code>group_colors</code> or <code>taxa_colors</code>.</li>
 <code><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs()</a></code> and the other
 <code>ggplot2</code> functions (see <em>Customizing the
 figures</em>).</li>
+<li>
+<strong>TSE or plain tables.</strong> The same functions take a
+<code>TreeSummarizedExperiment</code> or the tables that QIIME 2 or
+Kraken2 export, with the metadata as a data frame.</li>
 </ul>
 <p>The packages can also be used together: <code><a href="../reference/from_phyloseq.html">from_phyloseq()</a></code>
 turns a <code>phyloseq</code> object into MicroBioMeta tables, so data

@@ -62,16 +62,10 @@ metadata_fungi <- metadata_fungi[metadata_fungi$SAMPLEID %in%
 table_fungi <- table_fungi[, metadata_fungi$SAMPLEID]
 ```
 
-MicroBioMeta only needs the taxonomy added to the table:
-
-``` r
-
-table_fung <- merge_feature_taxonomy(table = table_fungi,
-    taxonomy = taxonomy_fungi)
-```
-
-`phyloseq` and `microbiome` need a `phyloseq` object, with the taxonomy
-split into one column per rank:
+MicroBioMeta, `mia` and `miaViz` work on a `TreeSummarizedExperiment`,
+and `phyloseq` and `microbiome` on a `phyloseq` object. Both are built
+from the same tables. First, the taxonomy is split into one column per
+rank:
 
 ``` r
 
@@ -82,25 +76,35 @@ tax <- t(vapply(tax, function(x) {
     c(x, rep(NA, 7))[seq_len(7)]
 }, character(7)))
 dimnames(tax) <- list(taxonomy_fungi$Feature.ID, ranks)
-
-ps <- phyloseq(
-    otu_table(as.matrix(table_fungi), taxa_are_rows = TRUE),
-    tax_table(tax),
-    sample_data(data.frame(metadata_fungi, row.names = metadata_fungi$SAMPLEID))
-)
 ```
 
-`mia` and `miaViz` work on a `TreeSummarizedExperiment` with the same
-ranks in `rowData`. MicroBioMeta accepts this object too, so it is used
-for both:
+The `TreeSummarizedExperiment`, used for MicroBioMeta, `mia` and
+`miaViz`, keeps the counts in an assay, the ranks and the original
+taxonomy string in `rowData` and the metadata in `colData`:
 
 ``` r
 
 tse_fung <- TreeSummarizedExperiment(
     assays = list(counts = as.matrix(table_fungi)),
-    rowData = S4Vectors::DataFrame(tax[rownames(table_fungi), ]),
+    rowData = S4Vectors::DataFrame(
+        tax[rownames(table_fungi), ],
+        taxonomy = taxonomy_fungi$Taxon[
+            match(rownames(table_fungi), taxonomy_fungi$Feature.ID)
+        ]
+    ),
     colData = S4Vectors::DataFrame(metadata_fungi,
         row.names = metadata_fungi$SAMPLEID)
+)
+```
+
+The `phyloseq` object, used for `phyloseq` and `microbiome`:
+
+``` r
+
+ps <- phyloseq(
+    otu_table(as.matrix(table_fungi), taxa_are_rows = TRUE),
+    tax_table(tax),
+    sample_data(data.frame(metadata_fungi, row.names = metadata_fungi$SAMPLEID))
 )
 ```
 
@@ -112,8 +116,7 @@ and faceted by treatment.
 ``` r
 
 abundance_bar_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     level = "phylum",
     top_n = 10,
     palette = "safe",
@@ -168,12 +171,17 @@ plotAbundance(tse_phylum[top_phyla, ], assay.type = "relabundance",
 
 ![](comparison_files/figure-html/bar-mia-1.png)
 
-The same bar plot in MicroBioMeta can start from this TSE:
+MicroBioMeta also takes the plain tables: the feature table with its
+taxonomy and the metadata as a data frame. The bar plot above, from
+tables:
 
 ``` r
 
+table_fung <- merge_feature_taxonomy(table = table_fungi,
+    taxonomy = taxonomy_fungi)
 abundance_bar_plot(
-    table = tse_fung,
+    table = table_fung,
+    metadata = metadata_fungi,
     level = "phylum",
     top_n = 10,
     palette = "safe",
@@ -184,8 +192,6 @@ abundance_bar_plot(
     x_label_angle = 45
 )
 ```
-
-![](comparison_files/figure-html/bar-mbm-tse-1.png)
 
 ### `collapse_table()` and `agglomerateByRank()`
 
@@ -233,8 +239,7 @@ by treatment, with a Kruskal-Wallis test in each panel.
 ``` r
 
 alpha_hill_plot(
-    table = table_fung,
-    metadata = metadata_fungi,
+    table = tse_fung,
     x_col = "Type_of_soil",
     fill_col = "Type_of_soil",
     facet_by = "Treatment",
@@ -329,9 +334,6 @@ p +
 
 ## What MicroBioMeta adds
 
-- **Plain tables in.** It starts from the tables that QIIME 2 or Kraken2
-  export; no object has to be built first (a `TreeSummarizedExperiment`
-  is also accepted, see the Metabarcoding vignette).
 - **One call per figure.** Grouping, averaging, faceting, colours and
   the statistical test are arguments of the same function.
 - **Hill numbers.** Alpha and beta diversity as effective numbers,
@@ -351,6 +353,9 @@ p +
   [`theme()`](https://ggplot2.tidyverse.org/reference/theme.html),
   [`labs()`](https://ggplot2.tidyverse.org/reference/labs.html) and the
   other `ggplot2` functions (see *Customizing the figures*).
+- **TSE or plain tables.** The same functions take a
+  `TreeSummarizedExperiment` or the tables that QIIME 2 or Kraken2
+  export, with the metadata as a data frame.
 
 The packages can also be used together:
 [`from_phyloseq()`](https://steph0522.github.io/MicroBioMeta/reference/from_phyloseq.md)
