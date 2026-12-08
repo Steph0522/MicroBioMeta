@@ -159,13 +159,10 @@ random_forest_lollipop_plot <- function(table,
     n_phyla <- length(unique(top_asvs.modified$Phylum))
     if (!is.null(group_colors)) {
         if (length(group_colors) < n_phyla) {
-            warning(sprintf(
-                paste0(
-                    "Custom palette has %d colors but %d are needed. ",
-                    "Recycling palette."
-                ),
-                length(group_colors), n_phyla
-            ))
+            warning(
+                "Custom palette has ", length(group_colors), " colors but ",
+                n_phyla, " are needed. Recycling palette."
+            )
             group_colors <- rep_len(group_colors, n_phyla)
         }
         fill_colors <- group_colors
