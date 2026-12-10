@@ -9,6 +9,8 @@ Authors@R: c(
            comment = c(ORCID = "0009-0000-3555-0692")),
     person("Karla", "Zarco González", , "estephania_zarcogg@cinvestav.mx", role = "aut",
            comment = c(ORCID = "0009-0003-3407-9036")),
+    person("Laura", "Afanador Barajas", , "laura.natali.afanador@ibt.unam.mx", role = "aut",
+           comment = c(ORCID = "0000-0002-8133-7048")),       
     person("Jordan", "Bisanz", role = "cph",
            comment = "qiime2R::parse_taxonomy(), adapted in the taxonomy parser (MIT License)"))
 Description: The goal of MicroBioMeta is to support beginners in microbiome
