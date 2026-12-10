@@ -5,6 +5,7 @@
 
 <!-- badges: start -->
 
+[![Bioconductor](https://bioconductor.org/shields/years-in-bioc/MicroBioMeta.svg)](https://bioconductor.org/packages/MicroBioMeta)
 [![R-CMD-check-bioc](https://github.com/Steph0522/MicroBioMeta/actions/workflows/check-bioc.yml/badge.svg)](https://github.com/Steph0522/MicroBioMeta/actions/workflows/check-bioc.yml)
 [![GitHub
 issues](https://img.shields.io/github/issues/Steph0522/MicroBioMeta)](https://github.com/Steph0522/MicroBioMeta/issues)
@@ -43,20 +44,29 @@ the first column). They cover:
 ## 💻 Installation
 
 `MicroBioMeta` is available in
-[Bioconductor](https://bioconductor.org/packages/MicroBioMeta):
+[Bioconductor](https://bioconductor.org/packages/MicroBioMeta) (devel,
+BioC 3.25). It will be available in the release version from
+Bioconductor 3.25 onward.
 
 ``` r
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
+BiocManager::install(version = "devel")
 BiocManager::install("MicroBioMeta")
 ```
 
-The development version can be installed from GitHub:
+> Note: the Bioconductor devel version requires R-devel (4.7).
+
+With the current R release, install it from GitHub. Using `BiocManager`
+also installs the Bioconductor dependencies (e.g. *ALDEx2*,
+*TreeSummarizedExperiment*):
 
 ``` r
-# install.packages("remotes")
-remotes::install_github("Steph0522/MicroBioMeta")
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("Steph0522/MicroBioMeta")
 ```
 
 ## 📗 Documentation
