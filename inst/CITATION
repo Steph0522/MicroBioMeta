@@ -10,7 +10,8 @@ bibentry(
     author  = c(
         person("Stephanie", "Hereira Pacheco"),
         person("Nina", "Montoya Ciriaco"),
-        person("Karla", "Zarco Gonzalez")
+        person("Karla", "Zarco Gonzalez"),
+        person("Laura", "Afanador Barajas")
     ),
     year    = format(Sys.Date(), "%Y"),
     url     = "http://www.bioconductor.org/packages/MicroBioMeta",
