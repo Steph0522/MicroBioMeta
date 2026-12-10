@@ -8,7 +8,7 @@ output: github_document
 
 <!-- badges: start -->
 
-[![Bioconductor](https://bioconductor.org/shields/years-in-bioc/MicroBioMeta.svg)](https://bioconductor.org/packages/MicroBioMeta)
+[![Bioconductor](https://img.shields.io/badge/Bioconductor-accepted%20%28devel%29-1a81c2)](https://bioconductor.org/packages/MicroBioMeta)
 [![R-CMD-check-bioc](https://github.com/Steph0522/MicroBioMeta/actions/workflows/check-bioc.yml/badge.svg)](https://github.com/Steph0522/MicroBioMeta/actions/workflows/check-bioc.yml)
 [![GitHub
 issues](https://img.shields.io/github/issues/Steph0522/MicroBioMeta)](https://github.com/Steph0522/MicroBioMeta/issues)
@@ -20,6 +20,11 @@ commit](https://img.shields.io/github/last-commit/Steph0522/MicroBioMeta)](https
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
 <!-- badges: end -->
+
+> 🎉 **`MicroBioMeta` has been accepted into
+> [Bioconductor](https://bioconductor.org/packages/MicroBioMeta)!**
+> It is currently in Bioconductor devel (3.25). See
+> [Installation](#-installation) for how to install it.
 
 The goal of `MicroBioMeta` is to support beginners in microbiome data
 analysis, whether working with metagenomic or metabarcoding datasets. It
