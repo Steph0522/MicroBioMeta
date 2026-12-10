@@ -43,30 +43,42 @@ the first column). They cover:
 
 ## 💻 Installation
 
-`MicroBioMeta` is available in
-[Bioconductor](https://bioconductor.org/packages/MicroBioMeta) (devel,
-BioC 3.25). It will be available in the release version from
-Bioconductor 3.25 onward.
+`MicroBioMeta` is part of Bioconductor. Package page:
+<https://bioconductor.org/packages/MicroBioMeta>
+
+First install `BiocManager` if needed:
 
 ``` r
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
     install.packages("BiocManager")
 }
+```
+
+**With R 4.6 (current release)**, install it from GitHub:
+
+``` r
+# install.packages("remotes")
+remotes::install_github("Steph0522/MicroBioMeta")
+```
+
+If Bioconductor dependencies fail to install, use instead:
+
+``` r
+BiocManager::install("Steph0522/MicroBioMeta")
+```
+
+**With R 4.7 (R-devel)**, install it from Bioconductor devel:
+
+``` r
 BiocManager::install(version = "devel")
 BiocManager::install("MicroBioMeta")
 ```
 
-> Note: the Bioconductor devel version requires R-devel (4.7).
-
-With the current R release, install it from GitHub. Using `BiocManager`
-also installs the Bioconductor dependencies (e.g. *ALDEx2*,
-*TreeSummarizedExperiment*):
+**From Bioconductor 3.25 onward** (R 4.7), it installs directly from
+Bioconductor:
 
 ``` r
-if (!requireNamespace("BiocManager", quietly = TRUE)) {
-    install.packages("BiocManager")
-}
-BiocManager::install("Steph0522/MicroBioMeta")
+BiocManager::install("MicroBioMeta")
 ```
 
 ## 📗 Documentation
