@@ -164,6 +164,22 @@ table and metadata that contain the same samples, in the same order. So
 basically at this point, we are going to filter tables to match with the
 metadata.
 
+⚠️ The metadata files describe more samples than this vignette analyzes.
+The code in each `SAMPLEID` gives the sample type: **NR** is bulk soil
+(soil between the plants of the cultivated plots), **US** is
+uncultivated soil (plots without plants), **RI** is rhizosphere and
+**RO** is roots. The bacterial metadata covers four sampling months (0,
+2, 4 and 6). The NR samples are labeled “Bulk soil” in months 2 and 6
+but “Non-Rizospheric” in months 0 and 4, and month 0 also has seed
+samples; `filter(Month == "2")` above keeps only month 2, so neither
+label appears. The microbial eukaryote metadata is not filtered by
+month: its non-rhizospheric, seed and all uncultivated samples are not
+in `table_fungi.txt`, so the matching step below drops them. This is why
+uncultivated soil appears in the bacterial results but not in the
+microbial eukaryote results. Use the matched objects (`table_bacteria`,
+`metadata_bacteria`, `table_fungi`, `metadata_fungi`) from here on, not
+the metadata as read from the files.
+
 For bacteria:
 
 ``` r
@@ -216,6 +232,11 @@ as row names) in `rowData` and the metadata in `colData`:
 ``` r
 
 library(TreeSummarizedExperiment)
+```
+
+    ## Warning: package 'generics' was built under R version 4.6.2
+
+``` r
 
 tse_bac <- TreeSummarizedExperiment(
     assays = list(
@@ -1885,73 +1906,72 @@ sessionInfo()
     ## other attached packages:
     ##  [1] doRNG_1.8.6.3                   rngtools_1.5.2                 
     ##  [3] foreach_1.5.2                   TreeSummarizedExperiment_2.20.0
-    ##  [5] Biostrings_2.80.1               XVector_0.52.0                 
+    ##  [5] Biostrings_2.80.2               XVector_0.52.0                 
     ##  [7] SingleCellExperiment_1.34.0     SummarizedExperiment_1.42.0    
     ##  [9] Biobase_2.72.0                  GenomicRanges_1.64.0           
     ## [11] Seqinfo_1.2.0                   IRanges_2.46.0                 
     ## [13] S4Vectors_0.50.1                BiocGenerics_0.58.1            
     ## [15] generics_0.1.4                  MatrixGenerics_1.24.0          
-    ## [17] matrixStats_1.5.0               ggplot2_4.0.3                  
+    ## [17] matrixStats_1.5.0               ggplot2_4.0.5                  
     ## [19] tibble_3.3.1                    dplyr_1.2.1                    
     ## [21] MicroBioMeta_0.99.4             BiocStyle_2.40.0               
     ## 
     ## loaded via a namespace (and not attached):
-    ##   [1] fs_2.1.0               httr_1.4.8             betapart_1.6.1        
+    ##   [1] fs_2.1.0               httr_1.4.9             betapart_1.6.1        
     ##   [4] RColorBrewer_1.1-3     doParallel_1.0.17      numDeriv_2016.8-1.1   
     ##   [7] tools_4.6.1            backports_1.5.1        R6_2.6.1              
     ##  [10] vegan_2.7-5            lazyeval_0.2.3         mgcv_1.9-4            
-    ##  [13] GetoptLong_1.1.1       permute_0.9-10         withr_3.0.3           
+    ##  [13] GetoptLong_1.1.1       permute_0.10-1         withr_3.0.3           
     ##  [16] gridExtra_2.3.1        cli_3.6.6              textshaping_1.1.0     
-    ##  [19] Cairo_1.7-0            sandwich_3.1-2         labeling_0.4.3        
-    ##  [22] sass_0.4.10            mvtnorm_1.4-2          S7_0.2.2              
+    ##  [19] Cairo_1.7-0            sandwich_3.1-3         labeling_0.4.3        
+    ##  [22] sass_0.5.0             mvtnorm_1.5-0          S7_1.0.1              
     ##  [25] randomForest_4.7-1.2   readr_2.2.0            proxy_0.4-29          
-    ##  [28] pkgdown_2.2.1          systemfonts_1.3.5      yulab.utils_0.2.4     
-    ##  [31] foreign_0.8-91         itertools_0.1-3        readxl_1.5.0          
+    ##  [28] pkgdown_2.2.1          systemfonts_1.3.5      yulab.utils_0.2.7     
+    ##  [31] foreign_0.8-92         itertools_0.1-3        readxl_1.6.0          
     ##  [34] rstudioapi_0.19.0      ggVennDiagram_1.5.7    shape_1.4.6.1         
     ##  [37] gtools_3.9.5           car_3.1-5              Matrix_1.7-5          
     ##  [40] interp_1.1-6           DescTools_0.99.60      abind_1.4-8           
-    ##  [43] lifecycle_1.0.5        multcomp_1.4-31        yaml_2.3.12           
+    ##  [43] lifecycle_1.0.5        multcomp_1.4-32        yaml_2.3.12           
     ##  [46] carData_3.0-6          SparseArray_1.12.2     grid_4.6.1            
-    ##  [49] crayon_1.5.3           lattice_0.22-9         haven_2.5.5           
+    ##  [49] crayon_1.5.3           lattice_0.22-9         haven_2.6.0           
     ##  [52] cowplot_1.2.0          magick_2.9.1           pillar_1.11.1         
-    ##  [55] knitr_1.51             ComplexHeatmap_2.28.0  rcdd_1.6-1            
+    ##  [55] knitr_1.52             ComplexHeatmap_2.28.0  rcdd_1.6-1            
     ##  [58] rjson_0.2.23           boot_1.3-32            gld_2.6.8             
-    ##  [61] codetools_0.2-20       fastmatch_1.1-8        picante_1.8.2         
-    ##  [64] glue_1.8.1             ggvenn_0.1.19          data.table_1.18.4     
+    ##  [61] codetools_0.2-20       fastmatch_1.1-8        picante_1.8.4         
+    ##  [64] glue_1.8.1             ggvenn_0.1.19          data.table_1.18.6.1   
     ##  [67] vctrs_0.7.3            png_0.1-9              treeio_1.36.1         
     ##  [70] Rdpack_2.6.6           cellranger_1.1.0       gtable_0.3.6          
     ##  [73] cachem_1.1.0           zigg_0.0.2             xfun_0.60             
     ##  [76] rbibutils_2.4.1        S4Arrays_1.12.0        Rfast_2.1.5.2         
-    ##  [79] reformulas_0.4.4       survival_3.8-9         hillR_0.5.2           
+    ##  [79] reformulas_0.4.4       survival_3.8-9         hillR_0.7.0           
     ##  [82] geometry_0.5.2         iterators_1.0.14       TH.data_1.1-5         
-    ##  [85] directlabels_2026.4.23 nlme_3.1-169           ANCOMBC_2.14.0        
-    ##  [88] data.tree_1.2.0        bslib_0.11.0           otel_0.2.0            
-    ##  [91] rpart_4.1.27           colorspace_2.1-3       Hmisc_5.2-6           
-    ##  [94] nnet_7.3-20            NADA_1.6-1.2           Exact_3.3             
+    ##  [85] directlabels_2026.8.27 nlme_3.1-169           ANCOMBC_2.14.0        
+    ##  [88] data.tree_1.2.0        bslib_0.12.0           otel_0.3.0            
+    ##  [91] rpart_4.1.27           colorspace_2.1-4       Hmisc_5.3-2           
+    ##  [94] nnet_7.3-21            NADA_1.6-1.2           Exact_3.3             
     ##  [97] tidyselect_1.2.1       compiler_4.6.1         htmlTable_2.5.0       
-    ## [100] expm_1.0-0             desc_1.4.3             DelayedArray_0.38.2   
-    ## [103] bookdown_0.47          checkmate_2.3.4        scales_1.4.0          
-    ## [106] quadprog_1.5-8         rappdirs_0.3.4         stringr_1.6.0         
-    ## [109] digest_0.6.39          minqa_1.2.8            rmarkdown_2.31        
-    ## [112] htmltools_0.5.9        pkgconfig_2.0.3        jpeg_0.1-11           
-    ## [115] base64enc_0.1-6        lme4_2.0-1             fastmap_1.2.0         
-    ## [118] rlang_1.3.0            GlobalOptions_0.1.4    htmlwidgets_1.6.4     
-    ## [121] zCompositions_1.6.2    ggh4x_0.3.1            farver_2.1.2          
-    ## [124] jquerylib_0.1.4        zoo_1.8-15             jsonlite_2.0.0        
-    ## [127] energy_1.7-12          BiocParallel_1.46.0    magrittr_2.0.5        
-    ## [130] Formula_1.2-5          patchwork_1.3.2        geosphere_1.6-8       
-    ## [133] Rcpp_1.1.2             ape_5.8-1              stringi_1.8.7         
-    ## [136] rootSolve_1.8.2.4      MASS_7.3-65            parallel_4.6.1        
-    ## [139] ggrepel_0.9.8          forcats_1.0.1          doSNOW_1.0.20         
-    ## [142] lmom_3.3               deldir_2.0-4           splines_4.6.1         
-    ## [145] multtest_2.68.0        hms_1.1.4              circlize_0.4.18       
-    ## [148] ALDEx2_1.44.0          igraph_2.3.3           ggpubr_1.0.0          
-    ## [151] ggsignif_0.6.4         magic_1.6-1            evaluate_1.0.5        
-    ## [154] latticeExtra_0.6-31    RcppParallel_5.1.11-2  BiocManager_1.30.27   
-    ## [157] nloptr_2.2.1           tzdb_0.5.0             networkD3_0.4.1       
-    ## [160] tidyr_1.3.2            purrr_1.2.2            clue_0.3-68           
-    ## [163] broom_1.0.13           e1071_1.7-17           tidytree_0.4.8        
-    ## [166] rstatix_1.1.0          viridisLite_0.4.3      class_7.3-23          
-    ## [169] ragg_1.5.2             gsl_2.1-9              truncnorm_1.0-9       
-    ## [172] snow_0.4-4             minpack.lm_1.2-4       lmerTest_3.2-1        
-    ## [175] cluster_2.1.8.2
+    ## [100] expm_1.0-1             desc_1.4.3             DelayedArray_0.38.2   
+    ## [103] bookdown_0.48          checkmate_2.3.4        scales_1.4.0          
+    ## [106] quadprog_1.5-8         stringr_1.6.0          digest_0.6.39         
+    ## [109] minqa_1.2.8            rmarkdown_2.32         htmltools_0.5.9       
+    ## [112] pkgconfig_2.0.3        jpeg_0.1-11            base64enc_0.1-6       
+    ## [115] lme4_2.1-0             fastmap_1.2.0          rlang_1.3.0           
+    ## [118] GlobalOptions_0.1.4    htmlwidgets_1.6.4      zCompositions_1.6.2   
+    ## [121] ggh4x_0.3.1            farver_2.1.2           jquerylib_0.1.4       
+    ## [124] zoo_1.9-1              jsonlite_2.0.0         energy_1.7-12         
+    ## [127] BiocParallel_1.46.0    magrittr_2.0.5         Formula_1.2-6         
+    ## [130] patchwork_1.3.2        geosphere_1.6-8        Rcpp_1.1.2            
+    ## [133] ape_5.8-1              stringi_1.8.9          rootSolve_1.8.2.4     
+    ## [136] MASS_7.3-65            parallel_4.6.1         ggrepel_0.9.8         
+    ## [139] forcats_1.0.1          doSNOW_1.0.20          lmom_3.3              
+    ## [142] deldir_2.0-4           splines_4.6.1          multtest_2.68.0       
+    ## [145] hms_1.1.4              circlize_0.4.18        ALDEx2_1.44.0         
+    ## [148] igraph_2.3.4           ggpubr_1.0.0           ggsignif_0.6.4        
+    ## [151] magic_1.6-1-1          evaluate_1.0.5         latticeExtra_0.6-31   
+    ## [154] RcppParallel_5.1.11-2  BiocManager_1.30.27    nloptr_2.2.1          
+    ## [157] tzdb_0.5.0             networkD3_0.4.1        tidyr_1.3.2           
+    ## [160] purrr_1.2.2            clue_0.3-68            broom_1.0.13          
+    ## [163] e1071_1.7-17           tidytree_0.5.0         rstatix_1.1.0         
+    ## [166] viridisLite_0.4.3      class_7.3-24           ragg_1.5.2            
+    ## [169] gsl_2.1-9              truncnorm_1.0-9        snow_0.4-4            
+    ## [172] minpack.lm_1.2-4       lmerTest_3.2-1         cluster_2.1.8.2

@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="index.html">MicroBioMeta</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.99.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,6 +73,9 @@
 <!-- badges: start -->
 
 <!-- badges: end -->
+<blockquote>
+<p>🎉 <strong><code>MicroBioMeta</code> has been accepted into <a href="https://bioconductor.org/packages/MicroBioMeta" class="external-link">Bioconductor</a>!</strong> It is currently in Bioconductor devel (3.25). See <a href="#id_-installation">Installation</a> for how to install it.</p>
+</blockquote>
 <p>The goal of <code>MicroBioMeta</code> is to support beginners in microbiome data analysis, whether working with metagenomic or metabarcoding datasets. It enables users with limited experience in R to explore, visualize, and analyze results with minimal coding and customization. This helps save time on scripting, while still producing statistically robust results and publication-ready figures in an intuitive and accessible way.</p>
 <p>The functions take a feature table (taxa in rows, samples in columns, with a <code>taxonomy</code> column at the end) and a metadata table (sample IDs in the first column). They cover:</p>
 <ul>
@@ -91,16 +94,26 @@
 <div class="section level2">
 <h2 id="computer-installation">💻 Installation<a class="anchor" aria-label="anchor" href="#computer-installation"></a>
 </h2>
-<p><code>MicroBioMeta</code> is not on Bioconductor yet. For now, install it from GitHub:</p>
+<p><code>MicroBioMeta</code> is part of Bioconductor. Package page: <a href="https://bioconductor.org/packages/MicroBioMeta" class="external-link uri">https://bioconductor.org/packages/MicroBioMeta</a></p>
+<p>First install <code>BiocManager</code> if needed:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"Steph0522/MicroBioMeta"</span><span class="op">)</span></span></code></pre></div>
-<p>Once it is accepted in Bioconductor, it will be installed with:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"BiocManager"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"BiocManager"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><strong>With R 4.6 (current release)</strong>, install it from GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"Steph0522/MicroBioMeta"</span><span class="op">)</span></span></code></pre></div>
+<p>If Bioconductor dependencies fail to install, use instead:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="st">"Steph0522/MicroBioMeta"</span><span class="op">)</span></span></code></pre></div>
+<p><strong>With R 4.7 (R-devel)</strong>, install it from Bioconductor devel:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span>version <span class="op">=</span> <span class="st">"devel"</span><span class="op">)</span></span>
 <span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="st">"MicroBioMeta"</span><span class="op">)</span></span></code></pre></div>
+<p><strong>From Bioconductor 3.25 onward</strong> (R 4.7), it installs directly from Bioconductor:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="st">"MicroBioMeta"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="green_book-documentation">📗 Documentation<a class="anchor" aria-label="anchor" href="#green_book-documentation"></a>
@@ -158,6 +171,7 @@
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
+<li><a href="https://www.bioconductor.org/packages/MicroBioMeta" class="external-link">View on Bioconductor</a></li>
 <li><a href="https://github.com/Steph0522/MicroBioMeta/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/Steph0522/MicroBioMeta/issues" class="external-link">Report a bug</a></li>
 </ul>
@@ -192,6 +206,7 @@
 <li>Stephanie Hereira Pacheco <br><small class="roles"> Author, maintainer </small> <a href="https://orcid.org/0000-0003-1433-8187" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Nina Montoya Ciriaco <br><small class="roles"> Author </small> <a href="https://orcid.org/0009-0000-3555-0692" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Karla Zarco González <br><small class="roles"> Author </small> <a href="https://orcid.org/0009-0003-3407-9036" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>Laura Afanador Barajas <br><small class="roles"> Author </small> <a href="https://orcid.org/0000-0002-8133-7048" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li><a href="authors.html">More about authors...</a></li>
 </ul>
 </div>
@@ -199,6 +214,7 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
+<li><a href="https://bioconductor.org/packages/MicroBioMeta" class="external-link"><img src="https://img.shields.io/badge/Bioconductor-accepted%20%28devel%29-1a81c2" alt="Bioconductor"></a></li>
 <li><a href="https://github.com/Steph0522/MicroBioMeta/actions/workflows/check-bioc.yml" class="external-link"><img src="https://github.com/Steph0522/MicroBioMeta/actions/workflows/check-bioc.yml/badge.svg" alt="R-CMD-check-bioc"></a></li>
 <li><a href="https://github.com/Steph0522/MicroBioMeta/issues" class="external-link"><img src="https://img.shields.io/github/issues/Steph0522/MicroBioMeta" alt="GitHub issues"></a></li>
 <li><a href="https://github.com/Steph0522/MicroBioMeta/pulls" class="external-link"><img src="https://img.shields.io/github/issues-pr/Steph0522/MicroBioMeta" alt="GitHub pulls"></a></li>
@@ -212,7 +228,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Stephanie Hereira Pacheco, Nina Montoya Ciriaco, Karla Zarco González.</p>
+  <p>Developed by Stephanie Hereira Pacheco, Nina Montoya Ciriaco, Karla Zarco González, Laura Afanador Barajas.</p>
 </div>
 
 <div class="pkgdown-footer-right">

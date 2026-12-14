@@ -571,7 +571,7 @@ sessionInfo()
     ## [8] base     
     ## 
     ## other attached packages:
-    ##  [1] TreeSummarizedExperiment_2.20.0 Biostrings_2.80.1              
+    ##  [1] TreeSummarizedExperiment_2.20.0 Biostrings_2.80.2              
     ##  [3] XVector_0.52.0                  SingleCellExperiment_1.34.0    
     ##  [5] SummarizedExperiment_1.42.0     Biobase_2.72.0                 
     ##  [7] GenomicRanges_1.64.0            Seqinfo_1.2.0                  
@@ -582,32 +582,31 @@ sessionInfo()
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1    dplyr_1.2.1         farver_2.1.2       
-    ##  [4] S7_0.2.2            fastmap_1.2.0       lazyeval_0.2.3     
+    ##  [4] S7_1.0.1            fastmap_1.2.0       lazyeval_0.2.3     
     ##  [7] digest_0.6.39       lifecycle_1.0.5     cluster_2.1.8.2    
-    ## [10] tidytree_0.4.8      magrittr_2.0.5      hillR_0.5.2        
-    ## [13] compiler_4.6.1      rlang_1.3.0         sass_0.4.10        
-    ## [16] tools_4.6.1         yaml_2.3.12         knitr_1.51         
+    ## [10] tidytree_0.5.0      magrittr_2.0.5      hillR_0.7.0        
+    ## [13] compiler_4.6.1      rlang_1.3.0         sass_0.5.0         
+    ## [16] tools_4.6.1         yaml_2.3.12         knitr_1.52         
     ## [19] ggsignif_0.6.4      labeling_0.4.3      S4Arrays_1.12.0    
     ## [22] htmlwidgets_1.6.4   DelayedArray_0.38.2 RColorBrewer_1.1-3 
     ## [25] abind_1.4-8         BiocParallel_1.46.0 withr_3.0.3        
     ## [28] purrr_1.2.2         desc_1.4.3          grid_4.6.1         
-    ## [31] ggh4x_0.3.1         ggpubr_1.0.0        ggplot2_4.0.3      
+    ## [31] ggh4x_0.3.1         ggpubr_1.0.0        ggplot2_4.0.5      
     ## [34] MASS_7.3-65         scales_1.4.0        cli_3.6.6          
-    ## [37] vegan_2.7-5         rmarkdown_2.31      crayon_1.5.3       
-    ## [40] ragg_1.5.2          treeio_1.36.1       otel_0.2.0         
+    ## [37] vegan_2.7-5         rmarkdown_2.32      crayon_1.5.3       
+    ## [40] ragg_1.5.2          treeio_1.36.1       otel_0.3.0         
     ## [43] rstudioapi_0.19.0   ape_5.8-1           cachem_1.1.0       
     ## [46] stringr_1.6.0       splines_4.6.1       parallel_4.6.1     
-    ## [49] BiocManager_1.30.27 vctrs_0.7.3         yulab.utils_0.2.4  
+    ## [49] BiocManager_1.30.27 vctrs_0.7.3         yulab.utils_0.2.7  
     ## [52] Matrix_1.7-5        jsonlite_2.0.0      carData_3.0-6      
-    ## [55] bookdown_0.47       car_3.1-5           patchwork_1.3.2    
-    ## [58] ggrepel_0.9.8       rstatix_1.1.0       Formula_1.2-5      
+    ## [55] bookdown_0.48       car_3.1-5           patchwork_1.3.2    
+    ## [58] ggrepel_0.9.8       rstatix_1.1.0       Formula_1.2-6      
     ## [61] systemfonts_1.3.5   tidyr_1.3.2         jquerylib_0.1.4    
     ## [64] glue_1.8.1          pkgdown_2.2.1       codetools_0.2-20   
-    ## [67] stringi_1.8.7       gtable_0.3.6        tibble_3.3.1       
-    ## [70] pillar_1.11.1       rappdirs_0.3.4      htmltools_0.5.9    
-    ## [73] R6_2.6.1            textshaping_1.1.0   evaluate_1.0.5     
-    ## [76] lattice_0.22-9      hilldiv3_3.2.1      backports_1.5.1    
-    ## [79] broom_1.0.13        bslib_0.11.0        Rcpp_1.1.2         
-    ## [82] permute_0.9-10      SparseArray_1.12.2  nlme_3.1-169       
-    ## [85] mgcv_1.9-4          xfun_0.60           fs_2.1.0           
-    ## [88] pkgconfig_2.0.3
+    ## [67] stringi_1.8.9       gtable_0.3.6        tibble_3.3.1       
+    ## [70] pillar_1.11.1       htmltools_0.5.9     R6_2.6.1           
+    ## [73] textshaping_1.1.0   evaluate_1.0.5      lattice_0.22-9     
+    ## [76] hilldiv3_3.2.1      backports_1.5.1     broom_1.0.13       
+    ## [79] bslib_0.12.0        Rcpp_1.1.2          permute_0.10-1     
+    ## [82] SparseArray_1.12.2  nlme_3.1-169        mgcv_1.9-4         
+    ## [85] xfun_0.60           fs_2.1.0            pkgconfig_2.0.3

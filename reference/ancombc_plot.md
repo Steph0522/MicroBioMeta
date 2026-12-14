@@ -162,8 +162,11 @@ if (requireNamespace("ANCOMBC", quietly = TRUE)) {
 #> PASS
 #> Obtaining initial estimates ...
 #> Estimating sample-specific biases ...
+#> Warning: package ‘doRNG’ was built under R version 4.6.2
 #> Loading required package: foreach
+#> Warning: package ‘foreach’ was built under R version 4.6.2
 #> Loading required package: rngtools
+#> Warning: package ‘rngtools’ was built under R version 4.6.2
 #> ANCOM-BC2 primary results ...
 #> Sensitivity analysis is currently turned off.
 #> Since sensitivity analysis is essential for reducing false positives,

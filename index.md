@@ -1,5 +1,10 @@
 # 🧬 MicroBioMeta ![MicroBioMeta logo](reference/figures/logo.jpg)
 
+> 🎉 **`MicroBioMeta` has been accepted into
+> [Bioconductor](https://bioconductor.org/packages/MicroBioMeta)!** It
+> is currently in Bioconductor devel (3.25). See
+> [Installation](#id_-installation) for how to install it.
+
 The goal of `MicroBioMeta` is to support beginners in microbiome data
 analysis, whether working with metagenomic or metabarcoding datasets. It
 enables users with limited experience in R to explore, visualize, and
@@ -26,8 +31,19 @@ the first column). They cover:
 
 ## 💻 Installation
 
-`MicroBioMeta` is not on Bioconductor yet. For now, install it from
-GitHub:
+`MicroBioMeta` is part of Bioconductor. Package page:
+<https://bioconductor.org/packages/MicroBioMeta>
+
+First install `BiocManager` if needed:
+
+``` r
+
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+```
+
+**With R 4.6 (current release)**, install it from GitHub:
 
 ``` r
 
@@ -35,13 +51,26 @@ GitHub:
 remotes::install_github("Steph0522/MicroBioMeta")
 ```
 
-Once it is accepted in Bioconductor, it will be installed with:
+If Bioconductor dependencies fail to install, use instead:
 
 ``` r
 
-if (!requireNamespace("BiocManager", quietly = TRUE)) {
-    install.packages("BiocManager")
-}
+BiocManager::install("Steph0522/MicroBioMeta")
+```
+
+**With R 4.7 (R-devel)**, install it from Bioconductor devel:
+
+``` r
+
+BiocManager::install(version = "devel")
+BiocManager::install("MicroBioMeta")
+```
+
+**From Bioconductor 3.25 onward** (R 4.7), it installs directly from
+Bioconductor:
+
+``` r
+
 BiocManager::install("MicroBioMeta")
 ```
 
