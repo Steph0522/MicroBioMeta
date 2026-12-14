@@ -176,6 +176,23 @@ metadatos que contengan la misma información y muestras, y en el mismo orden.
 Así que en este punto vamos a filtrar las tablas para que coincidan con los
 metadatos.
 
+⚠️ Los archivos de metadatos describen más muestras de las que analiza esta
+viñeta. El código de cada `SAMPLEID` indica el tipo de muestra: **NR** es
+suelo no rizosférico o *bulk soil* (suelo entre las plantas de las parcelas
+cultivadas), **US** es suelo no cultivado (parcelas sin plantas), **RI** es
+rizósfera y **RO** es raíz. El metadata de bacterias abarca cuatro meses de
+muestreo (0, 2, 4 y 6). Las muestras NR se llaman "Bulk soil" en los meses 2
+y 6, pero "Non-Rizospheric" en los meses 0 y 4, y el mes 0 además tiene
+muestras de semillas; el `filter(Month == "2")` de arriba deja solo el mes 2,
+así que ninguna de esas dos etiquetas aparece. El de eucariontes microbianos
+no se filtra por mes: sus muestras de suelo no rizosférico, de semillas y
+todas las de suelo no cultivado no están en `table_fungi.txt`, así que el paso
+de abajo, que cruza tabla y metadatos, las quita. Por eso el suelo no
+cultivado aparece en los resultados de bacterias, pero no en los de
+eucariontes microbianos. De aquí en adelante usa los objetos ya cruzados
+(`table_bacteria`, `metadata_bacteria`, `table_fungi`, `metadata_fungi`), no
+los metadatos tal como se leen de los archivos.
+
 Para bacterias:
 
 ```{r data-5}

@@ -173,6 +173,21 @@ Then, let's filter and manage the data. It is good practice to use a table and
 metadata that contain the same samples, in the same order. So basically at this
 point, we are going to filter tables to match with the metadata.
 
+⚠️ The metadata files describe more samples than this vignette analyzes. The
+code in each `SAMPLEID` gives the sample type: **NR** is bulk soil (soil
+between the plants of the cultivated plots), **US** is uncultivated soil
+(plots without plants), **RI** is rhizosphere and **RO** is roots. The
+bacterial metadata covers four sampling months (0, 2, 4 and 6). The NR
+samples are labeled "Bulk soil" in months 2 and 6 but "Non-Rizospheric" in
+months 0 and 4, and month 0 also has seed samples; `filter(Month == "2")`
+above keeps only month 2, so neither label appears. The microbial eukaryote
+metadata is not filtered by month: its non-rhizospheric, seed and all
+uncultivated samples are not in `table_fungi.txt`, so the matching step below
+drops them. This is why uncultivated soil appears in the bacterial results but
+not in the microbial eukaryote results. Use the matched objects
+(`table_bacteria`, `metadata_bacteria`, `table_fungi`, `metadata_fungi`) from
+here on, not the metadata as read from the files.
+
 For bacteria:
 
 ```{r data-5}
